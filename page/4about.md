@@ -21,7 +21,7 @@ IONChain离子链首席架构师，区块链技术社区——区块链兄弟联
 ## 工作经历
 
 - 2016年开始接触区块链
-- 2017年创建了一个中国最大的区块链技术交流论坛--区块链兄弟（ http://www.blockchainbrother.com ）
+- 2017年创建了一个中国最大的区块链技术交流论坛--区块链兄弟 [http://www.blockchainbrother.com](http://www.blockchainbrother.com)
 - 2017年向hyperledger基金会贡献了一个项目：blockchain-explorer
 - 2017年编写了两本区块链技术图书，预计2018年5月开始售卖
 
