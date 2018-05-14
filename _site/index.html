@@ -14,8 +14,8 @@
     <link rel="stylesheet" href="https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="https://at.alicdn.com/t/font_8v3czwksspqlg14i.css">
     <link rel="stylesheet" href="/css/main.css ">
-    <link rel="canonical" href="http://localhost:4000/">
-    <link rel="alternate" type="application/rss+xml" title="gcc2ge" href="http://localhost:4000/feed.xml ">
+    <link rel="canonical" href="https://gcc2ge.github.io/">
+    <link rel="alternate" type="application/rss+xml" title="gcc2ge" href="https://gcc2ge.github.io/feed.xml ">
 
 
     <script>
@@ -91,10 +91,6 @@
                             <i class="fa fa-heart"></i>About
                         </a>
                     </li>
-                    
-                
-                    
-                
                     
                 
                     
@@ -467,14 +463,13 @@
             
               <li>
                 <h2>
-                  <a class="post-link" href="/2016/10/16/shuffle-algorithm/">Fisher–Yates shuffle 洗牌算法</a>
+                  <a class="post-link" href="/2016/07/07/git-clone-not-master-branch/">Git 如何 clone 非 master 分支的代码</a>
                 </h2>
                 <div class="label">
                     <div class="label-card">
-                        <i class="fa fa-calendar"></i>2016-10-16
+                        <i class="fa fa-calendar"></i>2016-07-07
                     </div>
                     <div class="label-card">
-                        <i class="fa fa-user"></i>HyG
                         
                     </div>
                     <div class="label-card">
@@ -490,7 +485,7 @@
   <i class="fa fa-th-list"></i>
   
     
-        <a href="/category/#JavaScript" title="Category: JavaScript" rel="category">JavaScript</a>
+        <a href="/category/#GitHub" title="Category: GitHub" rel="category">GitHub</a>
     
   
 
@@ -507,13 +502,11 @@
   <i class="fa fa-tags"></i>
   
     
-        <a href="/tag/#算法" title="Tag: 算法" rel="tag">算法</a>&nbsp;
+        <a href="/tag/#Git" title="Tag: Git" rel="tag">Git</a>&nbsp;
     
-        <a href="/tag/#shuffle" title="Tag: shuffle" rel="tag">shuffle</a>&nbsp;
+        <a href="/tag/#GitHub" title="Tag: GitHub" rel="tag">GitHub</a>&nbsp;
     
-        <a href="/tag/#乱序" title="Tag: 乱序" rel="tag">乱序</a>&nbsp;
-    
-        <a href="/tag/#洗牌" title="Tag: 洗牌" rel="tag">洗牌</a>
+        <a href="/tag/#分支" title="Tag: 分支" rel="tag">分支</a>
     
   
 
@@ -522,17 +515,23 @@
                     </div>
                 </div>
                 <div class="excerpt">
-                    
-<p>简单来说 Fisher–Yates shuffle 算法是一个用来将一个有限集合生成一个随机排列的算法（数组随机排序）。这个算法生成的随机排列是等概率的。同时这个算法非常高效。</p>
+                    <ul id="markdown-toc">
+  <li><a href="#问题描述" id="markdown-toc-问题描述">问题描述</a></li>
+</ul>
 
-<p>本文主要介绍这个算法的来源、演变、原理。并举出一个例子为大家清晰的描述每次迭代过程。最后使用 JavaScript 代码将算法实现。</p>
+<h2 id="问题描述">问题描述</h2>
 
-<p><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Riffle_shuffle.jpg/320px-Riffle_shuffle.jpg" alt="" /></p>
+<p>我们每次使用命令</p>
+
+<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone git@gitlab.xxx.com:xxxxx.git
+</code></pre></div></div>
+
+<p>默认 clone 的是这个仓库的 master 分支。如果最新的代码不在 master 分支上，该如何拿到呢？如下图所示，最新的代码可能在<code class="highlighter-rouge">daily/1.4.1</code>分支上，我们希望拿到这个分支上的代码。</p>
 
 
                 </div>
                 <div class="read-all">
-                    <a  href="/2016/10/16/shuffle-algorithm/"><i class="fa fa-newspaper-o"></i>Read All</a>
+                    <a  href="/2016/07/07/git-clone-not-master-branch/"><i class="fa fa-newspaper-o"></i>Read All</a>
                 </div>
                 <hr>
               </li>
@@ -547,10 +546,10 @@
             <span class="previous disable"><i class="fa fa-angle-double-left"></i></span>
             <span class="previous disable"><i class="fa fa-angle-left"></i></span>
           
-          <span class="page_number ">1/4</span>
+          <span class="page_number ">1/2</span>
           
             <a href="/page2" class="next"><i class="fa fa-angle-right"></i></a>
-            <a href="/page4" class="next"><i class="fa fa-angle-double-right"></i></a>
+            <a href="/page2" class="next"><i class="fa fa-angle-double-right"></i></a>
           
         </div>
     </div>
@@ -574,15 +573,9 @@
                     
                         <li><a href="/2017/07/15/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%B8%80-%E5%88%86%E5%B8%83%E7%B3%BB%E7%BB%9F%E5%8F%8A%E5%85%B1%E8%AF%86%E4%BB%8B%E7%BB%8D/">【分布式共识一】分布系统及共识介绍</a></li>
                     
-                        <li><a href="/2016/10/16/shuffle-algorithm/">Fisher–Yates shuffle 洗牌算法</a></li>
-                    
                         <li><a href="/2016/07/07/git-clone-not-master-branch/">Git 如何 clone 非 master 分支的代码</a></li>
                     
-                        <li><a href="/2016/06/14/how-to-use-babel/">如何使用 babel</a></li>
-                    
-                        <li><a href="/2016/06/10/JavaScript-good-parts-note3/">JavaScript 语言精粹笔记3-方法、毒瘤等</a></li>
-                    
-                        <li><a href="/2016/06/08/JavaScript-good-parts-note2/">JavaScript 语言精粹笔记2-继承、数组、正则表达式</a></li>
+                        <li><a href="/2015/04/12/Syncing-a-fork/">同步一个 fork</a></li>
                     
                 </ul>
             </div>
@@ -596,38 +589,11 @@
                 <ul class="content-ul" cate>
                     
                     <li>
-                        <a href="/category/#jekyll" class="categories-list-item" cate="jekyll">
-                            <span class="name">
-                                jekyll
-                            </span>
-                            <span class="badge">3</span>
-                        </a>
-                    </li>
-                    
-                    <li>
                         <a href="/category/#GitHub" class="categories-list-item" cate="GitHub">
                             <span class="name">
                                 GitHub
                             </span>
                             <span class="badge">2</span>
-                        </a>
-                    </li>
-                    
-                    <li>
-                        <a href="/category/#Tools" class="categories-list-item" cate="Tools">
-                            <span class="name">
-                                Tools
-                            </span>
-                            <span class="badge">1</span>
-                        </a>
-                    </li>
-                    
-                    <li>
-                        <a href="/category/#JavaScript" class="categories-list-item" cate="JavaScript">
-                            <span class="name">
-                                JavaScript
-                            </span>
-                            <span class="badge">11</span>
                         </a>
                     </li>
                     
@@ -671,21 +637,7 @@
                       
                       
                       
-                      <a href="/tag/#jekyll" style="font-size: 12.5pt; color: #555;">jekyll</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#RubyGems" style="font-size: 11pt; color: #777;">RubyGems</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#GitHub" style="font-size: 11pt; color: #777;">GitHub</a>
+                      <a href="/tag/#GitHub" style="font-size: 12pt; color: #666;">GitHub</a>
                     
                       
                       
@@ -706,195 +658,6 @@
                       
                       
                       
-                      <a href="/tag/#tools" style="font-size: 9pt; color: #999;">tools</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#CSS" style="font-size: 11pt; color: #777;">CSS</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#reveal" style="font-size: 9pt; color: #999;">reveal</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#配色" style="font-size: 9pt; color: #999;">配色</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#JavaScript" style="font-size: 18pt; color: #000;">JavaScript</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#作用域" style="font-size: 11pt; color: #777;">作用域</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#慕课网" style="font-size: 16pt; color: #222;">慕课网</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#ife" style="font-size: 16pt; color: #222;">ife</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#函数" style="font-size: 12.5pt; color: #555;">函数</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#this" style="font-size: 11pt; color: #777;">this</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#闭包" style="font-size: 11pt; color: #777;">闭包</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#面向对象" style="font-size: 11pt; color: #777;">面向对象</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#端口" style="font-size: 9pt; color: #999;">端口</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#markdown" style="font-size: 9pt; color: #999;">markdown</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#Foxit" style="font-size: 9pt; color: #999;">Foxit</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#HTML" style="font-size: 9pt; color: #999;">HTML</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#正则" style="font-size: 11pt; color: #777;">正则</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#分组" style="font-size: 9pt; color: #999;">分组</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#Regular" style="font-size: 9pt; color: #999;">Regular</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#对象" style="font-size: 11pt; color: #777;">对象</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#继承" style="font-size: 9pt; color: #999;">继承</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#原型" style="font-size: 9pt; color: #999;">原型</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#Array" style="font-size: 9pt; color: #999;">Array</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#ES2015" style="font-size: 9pt; color: #999;">ES2015</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#ES6" style="font-size: 9pt; color: #999;">ES6</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#ES5" style="font-size: 9pt; color: #999;">ES5</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#babel" style="font-size: 9pt; color: #999;">babel</a>
-                    
-                      
-                      
-                      
-                      
-                      
                       <a href="/tag/#Git" style="font-size: 9pt; color: #999;">Git</a>
                     
                       
@@ -909,42 +672,14 @@
                       
                       
                       
-                      <a href="/tag/#算法" style="font-size: 9pt; color: #999;">算法</a>
+                      <a href="/tag/#分布式共识" style="font-size: 18pt; color: #000;">分布式共识</a>
                     
                       
                       
                       
                       
                       
-                      <a href="/tag/#shuffle" style="font-size: 9pt; color: #999;">shuffle</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#乱序" style="font-size: 9pt; color: #999;">乱序</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#洗牌" style="font-size: 9pt; color: #999;">洗牌</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#分布式共识" style="font-size: 14.5pt; color: #444;">分布式共识</a>
-                    
-                      
-                      
-                      
-                      
-                      
-                      <a href="/tag/#区块链共识算法" style="font-size: 14.5pt; color: #444;">区块链共识算法</a>
+                      <a href="/tag/#区块链共识算法" style="font-size: 18pt; color: #000;">区块链共识算法</a>
                     
                       
                       
