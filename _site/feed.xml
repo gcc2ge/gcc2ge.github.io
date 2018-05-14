@@ -5,9 +5,70 @@
     <description></description>
     <link>http://localhost:4000/</link>
     <atom:link href="http://localhost:4000/feed.xml" rel="self" type="application/rss+xml"/>
-    <pubDate>Mon, 14 May 2018 22:35:53 +0800</pubDate>
-    <lastBuildDate>Mon, 14 May 2018 22:35:53 +0800</lastBuildDate>
+    <pubDate>Mon, 14 May 2018 23:24:48 +0800</pubDate>
+    <lastBuildDate>Mon, 14 May 2018 23:24:48 +0800</lastBuildDate>
     <generator>Jekyll v3.8.1</generator>
+    
+      <item>
+        <title>暂停交易？ERC20合约整数溢出安全漏洞案例技术分析（一）</title>
+        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
+  &lt;li&gt;&lt;a href=&quot;#事件回顾&quot; id=&quot;markdown-toc-事件回顾&quot;&gt;事件回顾&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;事件回顾&quot;&gt;事件回顾&lt;/h2&gt;
+
+4月25日早间，火币Pro公告，SMT项目方反馈今日凌晨发现其交易存在异常问题，经初步排查，SMT的以太坊智能合约存在漏洞。火币Pro也同期检测到TXID为&lt;a href=&quot;https://etherscan.io/tx/0x0775e55c402281e8ff24cf37d6f2079bf2a768cf7254593287b5f8a0f621fb83&quot;&gt;https://etherscan.io/tx/0x0775e55c402281e8ff24cf37d6f2079bf2a768cf7254593287b5f8a0f621fb83&lt;/a&gt;的异常。受此影响，火币Pro现决定暂停所有币种的充提币业务，随后，火币Pro又发布公告称暂停SMT/USDT、SMT/BTC和SMT/ETH的交易。此外，OKEx，gate.io等交易平台也已经暂停了SMT的充提和交易。截止暂停交易，SMT在火币Pro的价格下跌近20%。
+
+</description>
+        <pubDate>Tue, 01 May 2018 00:00:00 +0800</pubDate>
+        <link>http://localhost:4000/2018/05/01/ERC20%E5%90%88%E7%BA%A6%E6%95%B4%E6%95%B0%E6%BA%A2%E5%87%BA%E5%AE%89%E5%85%A8%E6%BC%8F%E6%B4%9E%E6%A1%88%E4%BE%8B%E6%8A%80%E6%9C%AF%E5%88%86%E6%9E%90/</link>
+        <guid isPermaLink="true">http://localhost:4000/2018/05/01/ERC20%E5%90%88%E7%BA%A6%E6%95%B4%E6%95%B0%E6%BA%A2%E5%87%BA%E5%AE%89%E5%85%A8%E6%BC%8F%E6%B4%9E%E6%A1%88%E4%BE%8B%E6%8A%80%E6%9C%AF%E5%88%86%E6%9E%90/</guid>
+        
+        <category>智能合约</category>
+        
+        
+        <category>智能合约</category>
+        
+      </item>
+    
+      <item>
+        <title>【分布式共识二】拜占庭将军问题——口头协议</title>
+        <description>
+拜占庭将军问题是一个共识问题: 首先由Leslie Lamport与另外两人在1982年提出，被称为The Byzantine Generals Problem或者Byzantine Failure。核心描述是军中可能有叛徒，却要保证进攻一致，由此引申到计算领域，发展成了一种容错理论。随着比特币的出现和兴起，这个著名问题又重入大众视野。
+
+</description>
+        <pubDate>Sat, 15 Jul 2017 00:00:00 +0800</pubDate>
+        <link>http://localhost:4000/2017/07/15/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%BA%8C-%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98-%E5%8F%A3%E5%A4%B4%E5%8D%8F%E8%AE%AE/</link>
+        <guid isPermaLink="true">http://localhost:4000/2017/07/15/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%BA%8C-%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98-%E5%8F%A3%E5%A4%B4%E5%8D%8F%E8%AE%AE/</guid>
+        
+        <category>分布式共识</category>
+        
+        
+        <category>分布式共识</category>
+        
+      </item>
+    
+      <item>
+        <title>【分布式共识一】分布系统及共识介绍</title>
+        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
+  &lt;li&gt;&lt;a href=&quot;#分布式系统介绍&quot; id=&quot;markdown-toc-分布式系统介绍&quot;&gt;分布式系统介绍&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;分布式系统介绍&quot;&gt;分布式系统介绍&lt;/h2&gt;
+
+长期以来学习掌握分布式系统的知识非常庞杂混乱，要确定分布式系统算法的分类，主要依据是搞清楚算法的各种属性。例如计时模型timing model; 进程间通讯interprocess communication 和失败模型failure model等等。
+
+</description>
+        <pubDate>Sat, 15 Jul 2017 00:00:00 +0800</pubDate>
+        <link>http://localhost:4000/2017/07/15/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%B8%80-%E5%88%86%E5%B8%83%E7%B3%BB%E7%BB%9F%E5%8F%8A%E5%85%B1%E8%AF%86%E4%BB%8B%E7%BB%8D/</link>
+        <guid isPermaLink="true">http://localhost:4000/2017/07/15/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%B8%80-%E5%88%86%E5%B8%83%E7%B3%BB%E7%BB%9F%E5%8F%8A%E5%85%B1%E8%AF%86%E4%BB%8B%E7%BB%8D/</guid>
+        
+        <category>分布式共识</category>
+        
+        
+        <category>分布式共识</category>
+        
+      </item>
     
       <item>
         <title>前端如何写一个精确的倒计时</title>
@@ -195,98 +256,6 @@
         
         
         <category>JavaScript</category>
-        
-      </item>
-    
-      <item>
-        <title>JavaScript 语言精粹笔记1-语法、对象、函数</title>
-        <description>
-记录一下阅读蝴蝶书的笔记，本篇为第一部分包含书中前三章内容：语法、对象和函数。
-
-</description>
-        <pubDate>Tue, 07 Jun 2016 00:00:00 +0800</pubDate>
-        <link>http://localhost:4000/2016/06/07/JavaScript-good-parts-note1/</link>
-        <guid isPermaLink="true">http://localhost:4000/2016/06/07/JavaScript-good-parts-note1/</guid>
-        
-        <category>对象</category>
-        
-        <category>函数</category>
-        
-        <category>this</category>
-        
-        <category>闭包</category>
-        
-        <category>面向对象</category>
-        
-        <category>作用域</category>
-        
-        
-        <category>JavaScript</category>
-        
-      </item>
-    
-      <item>
-        <title>浅谈正则表达式中的分组和引用</title>
-        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
-  &lt;li&gt;&lt;a href=&quot;#问题&quot; id=&quot;markdown-toc-问题&quot;&gt;问题&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;
-
-由正则表达式如何匹配相同字符出发，讲讲正则表达式中的选择、分组和引用。
-
-&lt;h2 id=&quot;问题&quot;&gt;问题&lt;/h2&gt;
-
-在外刊君读者群中看到有人提出这样的一个需求：
-
-&lt;blockquote&gt;
-  把字符串切成连续相同字符的正则怎么写？比如&lt;code class=&quot;highlighter-rouge&quot;&gt;abbcccdddd&lt;/code&gt;切成&lt;code class=&quot;highlighter-rouge&quot;&gt;a,bb,ccc,dddd&lt;/code&gt;
-&lt;/blockquote&gt;
-
-之前我对正则表达式也是略有研究，想尝试一下。其实我对正则表达式的学习基本完全来源于犀牛书的第10章，真正看懂这一章，我觉得操作正则表达式应该不在话下。
-
-</description>
-        <pubDate>Fri, 06 May 2016 11:40:18 +0800</pubDate>
-        <link>http://localhost:4000/2016/05/06/regular-expression-group/</link>
-        <guid isPermaLink="true">http://localhost:4000/2016/05/06/regular-expression-group/</guid>
-        
-        <category>正则</category>
-        
-        <category>分组</category>
-        
-        <category>Regular</category>
-        
-        
-        <category>JavaScript</category>
-        
-      </item>
-    
-      <item>
-        <title>对这个 jekyll 博客主题的改版和重构</title>
-        <description>
-本文主要说明对这个博客主题的改版和代码重构的过程。这个简洁高雅的博客主题受到了很多朋友的喜欢。在写第一版界面时，我对前端并不是很熟悉，对&lt;code class=&quot;highlighter-rouge&quot;&gt;Jekyll&lt;/code&gt;也不熟悉。现在距离当时也一年了，对自己当时写的代码也不太满意了，同时&lt;code class=&quot;highlighter-rouge&quot;&gt;Jekyll&lt;/code&gt;如今也已经升级了，目前最新版为3.1.2。因此我在临近毕业尚未入职前做一下博客主题的代码重构和改版吧。
-
-主要想做这些事情有：添加归档，添加标签，添加分类页面，主页显示文章摘要，代码去除 jQuery 和 BootStrap，优化移动端显示，将所有变量写入配置文件&lt;code class=&quot;highlighter-rouge&quot;&gt;_config.yml&lt;/code&gt;中等。再优化一些细节吧。希望更多人会喜欢。
-
-</description>
-        <pubDate>Sat, 12 Mar 2016 11:40:18 +0800</pubDate>
-        <link>http://localhost:4000/2016/03/12/jekyll-theme-version-2.0/</link>
-        <guid isPermaLink="true">http://localhost:4000/2016/03/12/jekyll-theme-version-2.0/</guid>
-        
-        <category>jekyll</category>
-        
-        <category>端口</category>
-        
-        <category>markdown</category>
-        
-        <category>Foxit</category>
-        
-        <category>RubyGems</category>
-        
-        <category>HTML</category>
-        
-        <category>CSS</category>
-        
-        
-        <category>jekyll</category>
         
       </item>
     
