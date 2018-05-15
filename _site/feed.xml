@@ -5,8 +5,8 @@
     <description></description>
     <link>https://gcc2ge.github.io/</link>
     <atom:link href="https://gcc2ge.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-    <pubDate>Tue, 15 May 2018 08:44:49 +0800</pubDate>
-    <lastBuildDate>Tue, 15 May 2018 08:44:49 +0800</lastBuildDate>
+    <pubDate>Tue, 15 May 2018 09:01:08 +0800</pubDate>
+    <lastBuildDate>Tue, 15 May 2018 09:01:08 +0800</lastBuildDate>
     <generator>Jekyll v3.8.1</generator>
     
       <item>
@@ -28,58 +28,6 @@
         
         
         <category>智能合约</category>
-        
-      </item>
-    
-      <item>
-        <title>【分布式共识四】POW共识算法</title>
-        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
-  &lt;li&gt;&lt;a href=&quot;#比特币&quot; id=&quot;markdown-toc-比特币&quot;&gt;比特币&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;
-
-下面我来说说Bitcoin是如何通过Pow算法解决拜占庭将军问题的。
-
-&lt;h2 id=&quot;比特币&quot;&gt;比特币&lt;/h2&gt;
-
-2008年，中本聪介绍了一个点对点的电子现金系统–比特币。比特币的基石是拜占庭共识协议。比特币怎样实现了拜占庭共识协议将在接下来的章节中介绍。不过首先要先介绍一下比特币
-
-</description>
-        <pubDate>Sun, 16 Jul 2017 00:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2017/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E5%9B%9B-POW%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2017/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E5%9B%9B-POW%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/</guid>
-        
-        <category>分布式共识</category>
-        
-        <category>区块链共识算法</category>
-        
-        
-        <category>分布式共识</category>
-        
-      </item>
-    
-      <item>
-        <title>【分布式共识三】拜占庭将军问题——书面协议</title>
-        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
-  &lt;li&gt;&lt;a href=&quot;#书面协议&quot; id=&quot;markdown-toc-书面协议&quot;&gt;书面协议&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;h2 id=&quot;书面协议&quot;&gt;书面协议&lt;/h2&gt;
-
-Lamport在文中提出，之所以会出现在口头传达中的那些错误是因为一些叛徒可以说谎，这里通过签名就是为了防止说谎。在签名算法中加了两个条件：
-
-&lt;img src=&quot;/assets/2017-07-15/wp1.png&quot; alt=&quot;img&quot; /&gt;
-
-</description>
-        <pubDate>Sun, 16 Jul 2017 00:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2017/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%B8%89-%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98-%E4%B9%A6%E9%9D%A2%E5%8D%8F%E8%AE%AE/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2017/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%B8%89-%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98-%E4%B9%A6%E9%9D%A2%E5%8D%8F%E8%AE%AE/</guid>
-        
-        <category>分布式共识</category>
-        
-        <category>区块链共识算法</category>
-        
-        
-        <category>分布式共识</category>
         
       </item>
     
@@ -121,6 +69,58 @@ Lamport在文中提出，之所以会出现在口头传达中的那些错误是�
         <pubDate>Sat, 15 Jul 2017 00:00:00 +0800</pubDate>
         <link>https://gcc2ge.github.io/2017/07/15/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%B8%80-%E5%88%86%E5%B8%83%E7%B3%BB%E7%BB%9F%E5%8F%8A%E5%85%B1%E8%AF%86%E4%BB%8B%E7%BB%8D/</link>
         <guid isPermaLink="true">https://gcc2ge.github.io/2017/07/15/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%B8%80-%E5%88%86%E5%B8%83%E7%B3%BB%E7%BB%9F%E5%8F%8A%E5%85%B1%E8%AF%86%E4%BB%8B%E7%BB%8D/</guid>
+        
+        <category>分布式共识</category>
+        
+        <category>区块链共识算法</category>
+        
+        
+        <category>分布式共识</category>
+        
+      </item>
+    
+      <item>
+        <title>【分布式共识四】POW共识算法</title>
+        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
+  &lt;li&gt;&lt;a href=&quot;#比特币&quot; id=&quot;markdown-toc-比特币&quot;&gt;比特币&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+下面我来说说Bitcoin是如何通过Pow算法解决拜占庭将军问题的。
+
+&lt;h2 id=&quot;比特币&quot;&gt;比特币&lt;/h2&gt;
+
+2008年，中本聪介绍了一个点对点的电子现金系统–比特币。比特币的基石是拜占庭共识协议。比特币怎样实现了拜占庭共识协议将在接下来的章节中介绍。不过首先要先介绍一下比特币
+
+</description>
+        <pubDate>Sat, 16 Jul 2016 11:04:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2016/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E5%9B%9B-POW%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2016/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E5%9B%9B-POW%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/</guid>
+        
+        <category>分布式共识</category>
+        
+        <category>区块链共识算法</category>
+        
+        
+        <category>分布式共识</category>
+        
+      </item>
+    
+      <item>
+        <title>【分布式共识三】拜占庭将军问题——书面协议</title>
+        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
+  &lt;li&gt;&lt;a href=&quot;#书面协议&quot; id=&quot;markdown-toc-书面协议&quot;&gt;书面协议&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;书面协议&quot;&gt;书面协议&lt;/h2&gt;
+
+Lamport在文中提出，之所以会出现在口头传达中的那些错误是因为一些叛徒可以说谎，这里通过签名就是为了防止说谎。在签名算法中加了两个条件：
+
+&lt;img src=&quot;/assets/2017-07-15/wp1.png&quot; alt=&quot;img&quot; /&gt;
+
+</description>
+        <pubDate>Sat, 16 Jul 2016 11:03:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2016/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%B8%89-%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98-%E4%B9%A6%E9%9D%A2%E5%8D%8F%E8%AE%AE/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2016/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%B8%89-%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98-%E4%B9%A6%E9%9D%A2%E5%8D%8F%E8%AE%AE/</guid>
         
         <category>分布式共识</category>
         
