@@ -32,9 +32,9 @@ description_footer: 本站记录我区块链之旅的沿途风景！
 # disqus_shortname: #gaohaoyang
 
 #gitment
-comment_gitment_repo: gcc2ge_blog_comments
-comment_gitment_clientId: 71c70bdc5ee798ab7b6b
-comment_gitment_clientSecret: 48fc52f04efc4438b593a4c86fea94ddd8fa853b
+comment_gitment_repo: gcc2ge.github.io
+comment_gitment_clientId: b5b513fdcfe32ad185b6
+comment_gitment_clientSecret: eb13497ceaa861bc9d457ef0fd85e5d8fb4c8944
 
 # statistic analysis 统计代码
 # 百度统计 id，将统计代码替换为自己的百度统计id，即
