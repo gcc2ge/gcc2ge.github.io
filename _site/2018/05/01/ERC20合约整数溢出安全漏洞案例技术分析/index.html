@@ -523,11 +523,34 @@
 </div>
 
 
-        <!-- <h2 id="comments">Comments</h2>
+        <h2 id="comments">Comments</h2>
         
 
 
- -->
+
+
+
+
+
+
+
+<div id="gitmentContainer"></div>
+<link rel="stylesheet" href="https://imsun.github.io/gitment/style/default.css">
+<script src="https://imsun.github.io/gitment/dist/gitment.browser.js"></script>
+<script>
+    var gitment = new Gitment({
+        owner: 'gcc2ge',
+        repo: 'gcc2ge.github.io',
+        oauth: {
+            client_id: '71c70bdc5ee798ab7b6b',
+            client_secret: '48fc52f04efc4438b593a4c86fea94ddd8fa853b',
+        },
+    });
+    gitment.render('gitmentContainer')
+</script>
+
+
+
 
 
     </div>
@@ -541,8 +564,8 @@
                     Content
                 </div>
                 <ul id="content-side" class="content-ul">
-                    <!-- 
-                    <li><a href="#comments">Comments</a></li> -->
+                    <!--  -->
+                    <li><a href="#comments">评论</a></li>
                 </ul>
             </div>
             <!-- 其他div框放到这里 -->

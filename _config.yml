@@ -31,6 +31,11 @@ description_footer: 本站记录我区块链之旅的沿途风景！
 # duoshuo_shortname: #hygblog
 # disqus_shortname: #gaohaoyang
 
+#gitment
+comment_gitment_repo: gcc2ge.github.io
+comment_gitment_clientId: 71c70bdc5ee798ab7b6b
+comment_gitment_clientSecret: 48fc52f04efc4438b593a4c86fea94ddd8fa853b
+
 # statistic analysis 统计代码
 # 百度统计 id，将统计代码替换为自己的百度统计id，即
 # hm.src = "//hm.baidu.com/hm.js?xxxxxxxxxxxx";
