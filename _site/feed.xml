@@ -5,8 +5,8 @@
     <description></description>
     <link>https://gcc2ge.github.io/</link>
     <atom:link href="https://gcc2ge.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-    <pubDate>Tue, 15 May 2018 09:02:16 +0800</pubDate>
-    <lastBuildDate>Tue, 15 May 2018 09:02:16 +0800</lastBuildDate>
+    <pubDate>Tue, 15 May 2018 09:04:03 +0800</pubDate>
+    <lastBuildDate>Tue, 15 May 2018 09:04:03 +0800</lastBuildDate>
     <generator>Jekyll v3.8.1</generator>
     
       <item>
@@ -44,7 +44,7 @@
 2008年，中本聪介绍了一个点对点的电子现金系统–比特币。比特币的基石是拜占庭共识协议。比特币怎样实现了拜占庭共识协议将在接下来的章节中介绍。不过首先要先介绍一下比特币
 
 </description>
-        <pubDate>Sun, 16 Jul 2017 11:04:00 +0800</pubDate>
+        <pubDate>Sun, 16 Jul 2017 19:04:01 +0800</pubDate>
         <link>https://gcc2ge.github.io/2017/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E5%9B%9B-POW%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/</link>
         <guid isPermaLink="true">https://gcc2ge.github.io/2017/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E5%9B%9B-POW%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/</guid>
         
@@ -70,7 +70,7 @@ Lamport在文中提出，之所以会出现在口头传达中的那些错误是�
 &lt;img src=&quot;/assets/2017-07-15/wp1.png&quot; alt=&quot;img&quot; /&gt;
 
 </description>
-        <pubDate>Sun, 16 Jul 2017 11:03:00 +0800</pubDate>
+        <pubDate>Sun, 16 Jul 2017 19:03:01 +0800</pubDate>
         <link>https://gcc2ge.github.io/2017/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%B8%89-%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98-%E4%B9%A6%E9%9D%A2%E5%8D%8F%E8%AE%AE/</link>
         <guid isPermaLink="true">https://gcc2ge.github.io/2017/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%B8%89-%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98-%E4%B9%A6%E9%9D%A2%E5%8D%8F%E8%AE%AE/</guid>
         
