@@ -3,11 +3,88 @@
   <channel>
     <title>gcc2ge</title>
     <description></description>
-    <link>https://gcc2ge.github.io/</link>
-    <atom:link href="https://gcc2ge.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-    <pubDate>Tue, 15 May 2018 09:07:52 +0800</pubDate>
-    <lastBuildDate>Tue, 15 May 2018 09:07:52 +0800</lastBuildDate>
+    <link>http://localhost:4000/</link>
+    <atom:link href="http://localhost:4000/feed.xml" rel="self" type="application/rss+xml"/>
+    <pubDate>Wed, 03 Apr 2019 00:00:57 +0800</pubDate>
+    <lastBuildDate>Wed, 03 Apr 2019 00:00:57 +0800</lastBuildDate>
     <generator>Jekyll v3.8.1</generator>
+    
+      <item>
+        <title>IPOS共识算法设计</title>
+        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
+  &lt;li&gt;&lt;a href=&quot;#选型思路&quot; id=&quot;markdown-toc-选型思路&quot;&gt;选型思路&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#算法介绍&quot; id=&quot;markdown-toc-算法介绍&quot;&gt;算法介绍&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;选型思路&quot;&gt;选型思路&lt;/h2&gt;
+
+本文介绍的共识算法是ionchain中是用的POS算法，即IPOS，这里先简单描述一下我们当初为ionchain选择共识算法的一些考量。
+
+众所周知的是工作量证明算法（POW）是第一个在区块链中使用的共识算法，也被广泛的认证过的实现分布式共识的最好的算法，POW被广泛的用在如比特别，以太坊和一些其他的加密货币中，尽管POW算法有乳汁广泛的应用，但也存储在一些不容忽视的缺点：
+
+&lt;ul&gt;
+  &lt;li&gt;需要非常高的算力&lt;/li&gt;
+  &lt;li&gt;高能源消耗&lt;/li&gt;
+  &lt;li&gt;矿池带来的中心化问题&lt;/li&gt;
+&lt;/ul&gt;
+
+基于以上这些考虑，我们在选择算法时就忽略了POW，因为一旦我们的项目中使用POW作为共识算法还会带来一些我们无法控制的问题，例如：一些矿场将他们的算力切换到我们链上，挖取大量的货币并将货币在二级市场上抛售，这样我们的货币就有归零的风险。
+
+那么还有没有一种共识算法同时兼具POW的有点，同时也减少POW的缺点呢？有，这个算法就是权益证明（POS），在POW中矿工通过部署大量的矿机来争夺区块的打包权，那么在POS中，矿工是如何来竞争打包权？POS中矿工的算力是用权益来表示的，权益即矿工将所持有的加密货币一部分以保证金的形式存储在系统中，并处于锁定状态（不可以取出），如果以后不想挖矿了可以从系统中取出相应的保证金。在ionchain中是以合约的形式实现保证金的存储与赎回，矿工可以通过调用系统保证金合约来获取相关账户的权益，具体的实现方式可以参考github上开源的项目&lt;a href=&quot;http://github.com/ionchain/IPOSContract&quot;&gt;IPOSContract&lt;/a&gt;。
+
+权益的问题解决了，接下来要考虑如何选择合适的矿工打包区块，对于选择算法我们会有以下几个目标：
+
+&lt;ul&gt;
+  &lt;li&gt;用户拥有的保证金越多，那么该用户被选中的概率就越大&lt;/li&gt;
+  &lt;li&gt;算法选择过程中包含一定程度的概率，以避免出现富有的用户总是被选中生成区块，持续获得的奖励，富人越来越富&lt;/li&gt;
+  &lt;li&gt;目前POS中常用的选择算法有两种：1. 独立同分布随机算法，2. 币龄选择。如果采用币龄选择算法，会导致用户离线攒币龄，等币龄满足条件后才上线打包区块，这样会导致我们的链上的节点在线率不高，所有在IPOS中我们选择独立同分布随机作为选择节点的算法&lt;/li&gt;
+&lt;/ul&gt;
+
+如何选择节点打包区块的问题解决了，具体的算法将会在下一章节中做详细的介绍，接下来我们应该考虑的是激励的问题了，激励是区块链中一个非常重要的组成部分，在POW算法中对矿工的激励分成两部分：1. 打包生成区块的奖励。 2. 区块中的所有交易费用的奖励。 由于我们使用的是POS算法，在POS中是以权益作为算力的，所以在整个生态中我们需要确保货币不能超发即不能增发货币，所以在POS算法中我们对矿工的奖励只有交易费用这部分。
+
+&lt;h2 id=&quot;算法介绍&quot;&gt;算法介绍&lt;/h2&gt;
+
+在POW算法中是通过hash算力来获取区块的打包权的，POS是通过权益来获取打包权的，其实POS是对POW的一种改进，为了便于大家理解POS是如何工作的，在这里我们先介绍POW的工作原理，为了便于阐述，使用hash(…)表示所有的哈希函数，在不同的共识算法中的整数范围是不一样的，例如比特币中整数的范围是&lt;code class=&quot;highlighter-rouge&quot;&gt;$[0,2^{256}-1]$&lt;/code&gt;，为了便于描述我们使用&lt;code class=&quot;highlighter-rouge&quot;&gt;$[0,M]$&lt;/code&gt;表示整数范围。
+
+POW公式：
+
+&lt;script type=&quot;math/tex; mode=display&quot;&gt;hash(B) \leq M \div D           \qquad\qquad\qquad\qquad\qquad (1)&lt;/script&gt;
+
+其中：
+
+&lt;code class=&quot;highlighter-rouge&quot;&gt;$D \in [1,M]$&lt;/code&gt;表示目标难度，难度越高需要查找的次数也就越多
+
+&lt;code class=&quot;highlighter-rouge&quot;&gt;B&lt;/code&gt;表示nonce，这只能通过暴力搜索的方式来寻找合适的值
+
+在POW算法中，所有矿工看到的&lt;code class=&quot;highlighter-rouge&quot;&gt;D&lt;/code&gt;都是相同的，矿工唯一能改变的就是&lt;code class=&quot;highlighter-rouge&quot;&gt;B&lt;/code&gt;值，所有矿工通过不断的寻找合适的&lt;code class=&quot;highlighter-rouge&quot;&gt;nonce&lt;/code&gt;来满足上面的不等式。
+
+在POS算法中，需要对上面&lt;code class=&quot;highlighter-rouge&quot;&gt;(1)&lt;/code&gt;中的不等式做一点修改，假设有一个矿工账户为&lt;code class=&quot;highlighter-rouge&quot;&gt;A&lt;/code&gt;，账户&lt;code class=&quot;highlighter-rouge&quot;&gt;A&lt;/code&gt;在系统中的保证金余额为&lt;code class=&quot;highlighter-rouge&quot;&gt;bal(a)&lt;/code&gt;，那么我们可以通过以下不等式来定义POS算法
+
+POS公式：
+
+&lt;script type=&quot;math/tex; mode=display&quot;&gt;hash(hash(B_{prev},A) \leq S \ast Bal(a) \ast M \div D&lt;/script&gt;
+
+其中：
+
+$B_{prev}$
+
+&lt;code class=&quot;highlighter-rouge&quot;&gt;S&lt;/code&gt;
+
+&lt;code class=&quot;highlighter-rouge&quot;&gt;Bal(a)&lt;/code&gt;
+
+</description>
+        <pubDate>Tue, 02 Apr 2019 00:00:00 +0800</pubDate>
+        <link>http://localhost:4000/2019/04/02/IPOS%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95%E8%AE%BE%E8%AE%A1/</link>
+        <guid isPermaLink="true">http://localhost:4000/2019/04/02/IPOS%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95%E8%AE%BE%E8%AE%A1/</guid>
+        
+        <category>分布式共识</category>
+        
+        <category>区块链共识算法</category>
+        
+        
+        <category>分布式共识</category>
+        
+      </item>
     
       <item>
         <title>暂停交易？ERC20合约整数溢出安全漏洞案例技术分析（一）</title>
@@ -21,8 +98,8 @@
 
 </description>
         <pubDate>Tue, 01 May 2018 00:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2018/05/01/ERC20%E5%90%88%E7%BA%A6%E6%95%B4%E6%95%B0%E6%BA%A2%E5%87%BA%E5%AE%89%E5%85%A8%E6%BC%8F%E6%B4%9E%E6%A1%88%E4%BE%8B%E6%8A%80%E6%9C%AF%E5%88%86%E6%9E%90/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2018/05/01/ERC20%E5%90%88%E7%BA%A6%E6%95%B4%E6%95%B0%E6%BA%A2%E5%87%BA%E5%AE%89%E5%85%A8%E6%BC%8F%E6%B4%9E%E6%A1%88%E4%BE%8B%E6%8A%80%E6%9C%AF%E5%88%86%E6%9E%90/</guid>
+        <link>http://localhost:4000/2018/05/01/ERC20%E5%90%88%E7%BA%A6%E6%95%B4%E6%95%B0%E6%BA%A2%E5%87%BA%E5%AE%89%E5%85%A8%E6%BC%8F%E6%B4%9E%E6%A1%88%E4%BE%8B%E6%8A%80%E6%9C%AF%E5%88%86%E6%9E%90/</link>
+        <guid isPermaLink="true">http://localhost:4000/2018/05/01/ERC20%E5%90%88%E7%BA%A6%E6%95%B4%E6%95%B0%E6%BA%A2%E5%87%BA%E5%AE%89%E5%85%A8%E6%BC%8F%E6%B4%9E%E6%A1%88%E4%BE%8B%E6%8A%80%E6%9C%AF%E5%88%86%E6%9E%90/</guid>
         
         <category>智能合约</category>
         
@@ -45,8 +122,8 @@
 
 </description>
         <pubDate>Sun, 16 Jul 2017 19:04:01 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2017/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E5%9B%9B-POW%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2017/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E5%9B%9B-POW%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/</guid>
+        <link>http://localhost:4000/2017/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E5%9B%9B-POW%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/</link>
+        <guid isPermaLink="true">http://localhost:4000/2017/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E5%9B%9B-POW%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95/</guid>
         
         <category>分布式共识</category>
         
@@ -71,8 +148,8 @@ Lamport在文中提出，之所以会出现在口头传达中的那些错误是�
 
 </description>
         <pubDate>Sun, 16 Jul 2017 19:03:01 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2017/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%B8%89-%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98-%E4%B9%A6%E9%9D%A2%E5%8D%8F%E8%AE%AE/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2017/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%B8%89-%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98-%E4%B9%A6%E9%9D%A2%E5%8D%8F%E8%AE%AE/</guid>
+        <link>http://localhost:4000/2017/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%B8%89-%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98-%E4%B9%A6%E9%9D%A2%E5%8D%8F%E8%AE%AE/</link>
+        <guid isPermaLink="true">http://localhost:4000/2017/07/16/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%B8%89-%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98-%E4%B9%A6%E9%9D%A2%E5%8D%8F%E8%AE%AE/</guid>
         
         <category>分布式共识</category>
         
@@ -95,8 +172,8 @@ Lamport在文中提出，之所以会出现在口头传达中的那些错误是�
 
 </description>
         <pubDate>Sat, 15 Jul 2017 00:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2017/07/15/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%BA%8C-%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98-%E5%8F%A3%E5%A4%B4%E5%8D%8F%E8%AE%AE/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2017/07/15/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%BA%8C-%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98-%E5%8F%A3%E5%A4%B4%E5%8D%8F%E8%AE%AE/</guid>
+        <link>http://localhost:4000/2017/07/15/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%BA%8C-%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98-%E5%8F%A3%E5%A4%B4%E5%8D%8F%E8%AE%AE/</link>
+        <guid isPermaLink="true">http://localhost:4000/2017/07/15/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%BA%8C-%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98-%E5%8F%A3%E5%A4%B4%E5%8D%8F%E8%AE%AE/</guid>
         
         <category>分布式共识</category>
         
@@ -119,8 +196,8 @@ Lamport在文中提出，之所以会出现在口头传达中的那些错误是�
 
 </description>
         <pubDate>Sat, 15 Jul 2017 00:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2017/07/15/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%B8%80-%E5%88%86%E5%B8%83%E7%B3%BB%E7%BB%9F%E5%8F%8A%E5%85%B1%E8%AF%86%E4%BB%8B%E7%BB%8D/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2017/07/15/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%B8%80-%E5%88%86%E5%B8%83%E7%B3%BB%E7%BB%9F%E5%8F%8A%E5%85%B1%E8%AF%86%E4%BB%8B%E7%BB%8D/</guid>
+        <link>http://localhost:4000/2017/07/15/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%B8%80-%E5%88%86%E5%B8%83%E7%B3%BB%E7%BB%9F%E5%8F%8A%E5%85%B1%E8%AF%86%E4%BB%8B%E7%BB%8D/</link>
+        <guid isPermaLink="true">http://localhost:4000/2017/07/15/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%B8%80-%E5%88%86%E5%B8%83%E7%B3%BB%E7%BB%9F%E5%8F%8A%E5%85%B1%E8%AF%86%E4%BB%8B%E7%BB%8D/</guid>
         
         <category>分布式共识</category>
         
@@ -148,8 +225,8 @@ Lamport在文中提出，之所以会出现在口头传达中的那些错误是�
 
 </description>
         <pubDate>Thu, 07 Jul 2016 00:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2016/07/07/git-clone-not-master-branch/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2016/07/07/git-clone-not-master-branch/</guid>
+        <link>http://localhost:4000/2016/07/07/git-clone-not-master-branch/</link>
+        <guid isPermaLink="true">http://localhost:4000/2016/07/07/git-clone-not-master-branch/</guid>
         
         <category>Git</category>
         
@@ -169,8 +246,8 @@ fork 了别人的仓库后，原作者又更新了仓库，如何将自己的代
 
 </description>
         <pubDate>Sun, 12 Apr 2015 23:14:54 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2015/04/12/Syncing-a-fork/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2015/04/12/Syncing-a-fork/</guid>
+        <link>http://localhost:4000/2015/04/12/Syncing-a-fork/</link>
+        <guid isPermaLink="true">http://localhost:4000/2015/04/12/Syncing-a-fork/</guid>
         
         <category>GitHub</category>
         
