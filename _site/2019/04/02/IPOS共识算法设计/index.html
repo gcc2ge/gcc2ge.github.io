@@ -213,13 +213,20 @@
 
 <p>其中：</p>
 
-<p>$D \in [1,M]$表示目标难度，难度越高需要查找的次数也就越多</p>
-
-<p><code class="highlighter-rouge">B</code>表示nonce，这只能通过暴力搜索的方式来寻找合适的值</p>
-
-<p>在POW算法中，所有矿工看到的<code class="highlighter-rouge">D</code>都是相同的，矿工唯一能改变的就是<code class="highlighter-rouge">B</code>值，所有矿工通过不断的寻找合适的<code class="highlighter-rouge">nonce</code>来满足上面的不等式。</p>
-
-<p>在POS算法中，需要对上面<code class="highlighter-rouge">(1)</code>中的不等式做一点修改，假设有一个矿工账户为<code class="highlighter-rouge">K</code>，账户<code class="highlighter-rouge">K</code>在系统中的保证金余额为<code class="highlighter-rouge">bal(K)</code>，那么我们可以通过以下不等式来定义POS算法</p>
+<ul>
+  <li>
+    <p>$D \in [1,M]$表示目标难度，难度越高需要查找的次数也就越多</p>
+  </li>
+  <li>
+    <p><code class="highlighter-rouge">B</code>表示nonce，这只能通过暴力搜索的方式来寻找合适的值</p>
+  </li>
+  <li>
+    <p>在POW算法中，所有矿工看到的<code class="highlighter-rouge">D</code>都是相同的，矿工唯一能改变的就是<code class="highlighter-rouge">B</code>值，所有矿工通过不断的寻找合适的<code class="highlighter-rouge">nonce</code>来满足上面的不等式。</p>
+  </li>
+  <li>
+    <p>在POS算法中，需要对上面<code class="highlighter-rouge">(1)</code>中的不等式做一点修改，假设有一个矿工账户为<code class="highlighter-rouge">K</code>，账户<code class="highlighter-rouge">K</code>在系统中的保证金余额为<code class="highlighter-rouge">bal(K)</code>，那么我们可以通过以下不等式来定义POS算法</p>
+  </li>
+</ul>
 
 <p>POS公式：</p>
 
@@ -227,11 +234,17 @@
 
 <p>其中：</p>
 
-<p>$B_{prev}$  区块中的一个字段（生成签名），矿工使用生成签名字段与矿工的地址做hash运算生成一个随机数，具体过程在下文中有详细解释。</p>
-
-<p><code class="highlighter-rouge">S</code> 父区块到当前区块之间的时间差</p>
-
-<p><code class="highlighter-rouge">Bal(K)</code> 矿工K拥有的保证金余额</p>
+<ul>
+  <li>
+    <p>$B_{prev}$  区块中的一个字段（生成签名），矿工使用生成签名字段与矿工的地址做hash运算生成一个随机数，具体过程在下文中有详细解释。</p>
+  </li>
+  <li>
+    <p><code class="highlighter-rouge">S</code> 父区块到当前区块之间的时间差</p>
+  </li>
+  <li>
+    <p><code class="highlighter-rouge">Bal(K)</code> 矿工K拥有的保证金余额</p>
+  </li>
+</ul>
 
 <p>与(1)不同，矿工唯一可以改变的变量是不等式(2)右侧的时间戳S，因为矿工地址中的保证金被系统锁定。随着时间的流失不等式的右边的值会越来越大，不等式右边的增长幅度与矿工的保证金大小成正比，所以在未来的某一刻一定会到达满足不等式(2)成立的条件。从这个过程中可以看出，在POS中没有涉及到昂贵的计算，矿工的出块速度与其拥有的保证金大小成正相关。</p>
 
@@ -268,7 +281,9 @@
 
 <p>其中：</p>
 
-<p>$T_k$是当前矿工计算后的值，这个值会随着时间增加而增长</p>
+<ul>
+  <li>$T_k$是当前矿工计算后的值，这个值会随着时间增加而增长</li>
+</ul>
 
 <p>在上文中解释了IPOS中的随机数生成规则，同样这里使用$H_k$来替代不等式(2)左边的部分，不等式(2) 左边</p>
 
@@ -291,17 +306,26 @@ T_p - T_p \ast \gamma \ast \frac {10 - max(S,R_{min})}{15} &  {S \leq 15}
 
 <p>其中：</p>
 
-<p>$R_{max}$=22 当区块时间大于15秒时，目标降低的最大比率</p>
-
-<p>$R_{min}$=8 当块时间小于15秒时，目标增加的最小比率</p>
-
-<p>$\gamma$=0.64</p>
-
-<p><code class="highlighter-rouge">S</code> 是最近3个区块的平均时间，目前保证出块时间稳定在15秒左右</p>
-
-<p>$T_p$ 父区块的baseTarget</p>
-
-<p>$T_b$ 当前账户计算出的baseTarget</p>
+<ul>
+  <li>
+    <p>$R_{max}$=22 当区块时间大于15秒时，目标降低的最大比率</p>
+  </li>
+  <li>
+    <p>$R_{min}$=8 当块时间小于15秒时，目标增加的最小比率</p>
+  </li>
+  <li>
+    <p>$\gamma$=0.64</p>
+  </li>
+  <li>
+    <p><code class="highlighter-rouge">S</code> 是最近3个区块的平均时间，目前保证出块时间稳定在15秒左右</p>
+  </li>
+  <li>
+    <p>$T_p$ 父区块的baseTarget</p>
+  </li>
+  <li>
+    <p>$T_b$ 当前账户计算出的baseTarget</p>
+  </li>
+</ul>
 
 <h2 id="攻击">攻击</h2>
 
