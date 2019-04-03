@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>IPOS共识算法设计</title>
-    <meta name="description" content="  选型思路  算法介绍选型思路本文介绍的共识算法是ionchain中是用的POS算法，即IPOS，这里先简单描述一下我们当初为ionchain选择共识算法的一些考量。众所周知的是工作量证明算法（POW）是第一个在区块链中使用的共识算法，也被广泛的认证过的实现分布式共识的最好的算法，POW被广泛的用在如比特别，以...">
+    <meta name="description" content="  选型思路选型思路本文介绍的共识算法是ionchain中是用的POS算法，即IPOS，这里先简单描述一下我们当初为ionchain选择共识算法的一些考量。">
 
     <link rel="shortcut icon" href="/favicon.ico?111" type="image/x-icon">
     <link rel="icon" href="/favicon.ico?" type="image/x-icon">
@@ -168,7 +168,11 @@
         <article itemscope itemtype="http://schema.org/BlogPosting">
         <ul id="markdown-toc">
   <li><a href="#选型思路" id="markdown-toc-选型思路">选型思路</a></li>
-  <li><a href="#算法介绍" id="markdown-toc-算法介绍">算法介绍</a></li>
+  <li><a href="#算法介绍" id="markdown-toc-算法介绍">算法介绍</a>    <ul>
+      <li><a href="#b_prev-作用与生成方法" id="markdown-toc-b_prev-作用与生成方法">$B_{prev}$ 作用与生成方法</a></li>
+      <li><a href="#公式简化" id="markdown-toc-公式简化">公式简化</a></li>
+    </ul>
+  </li>
   <li><a href="#攻击" id="markdown-toc-攻击">攻击</a></li>
   <li><a href="#实现" id="markdown-toc-实现">实现</a></li>
 </ul>
@@ -201,33 +205,80 @@
 
 <h2 id="算法介绍">算法介绍</h2>
 
-<p>在POW算法中是通过hash算力来获取区块的打包权的，POS是通过权益来获取打包权的，其实POS是对POW的一种改进，为了便于大家理解POS是如何工作的，在这里我们先介绍POW的工作原理，为了便于阐述，使用hash(…)表示所有的哈希函数，在不同的共识算法中的整数范围是不一样的，例如比特币中整数的范围是<code class="highlighter-rouge">$[0,2^{256}-1]$</code>，为了便于描述我们使用<code class="highlighter-rouge">$[0,M]$</code>表示整数范围。</p>
+<p>在POW算法中是通过hash算力来获取区块的打包权的，POS是通过权益来获取打包权的，其实POS是对POW的一种改进，为了便于大家理解POS是如何工作的，在这里我们先介绍POW的工作原理，为了便于阐述，使用hash(…)表示所有的哈希函数，在不同的共识算法中的整数范围是不一样的，例如比特币中整数的范围是$[0,2^{256}-1]$，为了便于描述我们使用$[0,M]$表示整数范围。</p>
 
 <p>POW公式：</p>
 
-<script type="math/tex; mode=display">hash(B) \leq M \div D           \qquad\qquad\qquad\qquad\qquad (1)</script>
+<script type="math/tex; mode=display">hash(B) \leq M \div D   \qquad\qquad\qquad\qquad\qquad (1)</script>
 
 <p>其中：</p>
 
-<p><code class="highlighter-rouge">$D \in [1,M]$</code>表示目标难度，难度越高需要查找的次数也就越多</p>
+<p>$D \in [1,M]$表示目标难度，难度越高需要查找的次数也就越多</p>
 
 <p><code class="highlighter-rouge">B</code>表示nonce，这只能通过暴力搜索的方式来寻找合适的值</p>
 
 <p>在POW算法中，所有矿工看到的<code class="highlighter-rouge">D</code>都是相同的，矿工唯一能改变的就是<code class="highlighter-rouge">B</code>值，所有矿工通过不断的寻找合适的<code class="highlighter-rouge">nonce</code>来满足上面的不等式。</p>
 
-<p>在POS算法中，需要对上面<code class="highlighter-rouge">(1)</code>中的不等式做一点修改，假设有一个矿工账户为<code class="highlighter-rouge">A</code>，账户<code class="highlighter-rouge">A</code>在系统中的保证金余额为<code class="highlighter-rouge">bal(a)</code>，那么我们可以通过以下不等式来定义POS算法</p>
+<p>在POS算法中，需要对上面<code class="highlighter-rouge">(1)</code>中的不等式做一点修改，假设有一个矿工账户为<code class="highlighter-rouge">K</code>，账户<code class="highlighter-rouge">K</code>在系统中的保证金余额为<code class="highlighter-rouge">bal(K)</code>，那么我们可以通过以下不等式来定义POS算法</p>
 
 <p>POS公式：</p>
 
-<script type="math/tex; mode=display">hash(hash(B_{prev},A) \leq S \ast Bal(a) \ast M \div D</script>
+<script type="math/tex; mode=display">hash(B_{prev},K) \leq S \ast Bal(K) \ast M \div D  \qquad (2)</script>
 
 <p>其中：</p>
 
-<p>$B_{prev}$</p>
+<p>$B_{prev}$  区块中的一个字段（生成签名），矿工使用生成签名字段与矿工的地址做hash运算生成一个随机数，具体过程在下文中有详细解释。</p>
 
-<p><code class="highlighter-rouge">S</code></p>
+<p><code class="highlighter-rouge">S</code> 父区块到当前区块之间的时间差</p>
 
-<p><code class="highlighter-rouge">Bal(a)</code></p>
+<p><code class="highlighter-rouge">Bal(K)</code> 矿工K拥有的保证金余额</p>
+
+<p>与(1)不同，矿工唯一可以改变的变量是不等式(2)右侧的时间戳S，因为矿工地址中的保证金被系统锁定。随着时间的流失不等式的右边的值会越来越大，不等式右边的增长幅度与矿工的保证金大小成正比，所以在未来的某一刻一定会到达满足不等式(2)成立的条件。从这个过程中可以看出，在POS中没有涉及到昂贵的计算，矿工的出块速度与其拥有的保证金大小成正相关。</p>
+
+<h3 id="b_prev-作用与生成方法">$B_{prev}$ 作用与生成方法</h3>
+
+<p>在POW算法中所有矿工都解的是同一道题目，即如何使不等式(1)成立，在POS算法中我们需要满足之前所说的两个条件：</p>
+
+<ol>
+  <li>矿工被选中的概率，与矿工所持有的保证金数额成正比</li>
+  <li>在算法选择过程中包含一定程度的概率，以避免出现富有的矿工总是被选中生成区块，持续获得的奖励，富人越来越富</li>
+</ol>
+
+<p>第一个条件好满足，从不等式(2)中就可以看出，矿工持有的保证金额度越高不等式右边的增长幅度就越快。为了满足第二个条件，我们引入了$B_{prev}$生成签名，生成签名可以看作是一个不可预测的随机数，它为了不等式(2)的左边，这意味着每一个矿工所需要解决的题目是不相同的，这样就可以避免富有的矿工总是被选中。下面是$B_{prev}$的生成过程：</p>
+
+<ol>
+  <li>在区块头中有一个生成签名的字段$B_{prev}$</li>
+  <li>将当前矿工的地址与父区块的$B_{prev}$做hash运算，可以看出每一个矿工得到的值都是不一样的。</li>
+  <li>将运算后的结果取前八个字节作为不等式(2)左边的值</li>
+</ol>
+
+<h3 id="公式简化">公式简化</h3>
+
+<p>现在我们将不等式(2)做一点简化，IPOS中会在创始块中设置一个字段BaseTarget（基础目标），这个BaseTarget就相当于POW算法中的难度，在区块链系统中所有的节点都是可以自由加入、退出的，所以我们需要根据全网中的现有算力来调整难度，目的是维持出块速度保持稳定。</p>
+
+<p>baseTarget公式：</p>
+
+<script type="math/tex; mode=display">T_b=M \div D</script>
+
+<p>一旦BaseTarget初始化后，之后就会针对BaseTarget进行调整了，具体调整方法在下文中有详细的解释。</p>
+
+<p>相应的对不等式(2)右边进行相应的替代，不等式(2)右边：</p>
+
+<script type="math/tex; mode=display">{T_k}={T_b} \times {S} \times {B_k}</script>
+
+<p>其中：</p>
+
+<p>$T_k$是当前矿工计算后的值，这个值会随着时间增加而增长</p>
+
+<p>在上文中解释了IPOS中的随机数生成规则，同样这里使用$H_k$来替代不等式(2)左边的部分，不等式(2) 左边</p>
+
+<script type="math/tex; mode=display">H_k = hash(B_{prev},K)[0:8]</script>
+
+<p>新的不等式：</p>
+
+<script type="math/tex; mode=display">H_k \leq T_b \times S \times B_k \qquad\qquad\qquad (3)</script>
+
+<p>不等式(3)就是经过简化后的公式，上面提到过为了问题出块速度需要根据全网中的算力，对BaseTarget进行相关的调整，以下就是BaseTarget调整的公式。</p>
 
 <p>BaseTarget 调整公式:</p>
 
@@ -246,35 +297,16 @@ T_p - T_p \ast \gamma \ast \frac {10 - max(S,R_{min})}{15} &  {S \leq 15}
 
 <p>$\gamma$=0.64</p>
 
-<p>S 是最近3个区块的平均时间，目前保证出块时间稳定在15秒左右</p>
+<p><code class="highlighter-rouge">S</code> 是最近3个区块的平均时间，目前保证出块时间稳定在15秒左右</p>
 
 <p>$T_p$ 父区块的baseTarget</p>
 
 <p>$T_b$ 当前账户计算出的baseTarget</p>
 
-<blockquote>
-  <p>如果超过两个账户同时 挖出一个区块，那么产生冲突，冲突越少对网络越有利</p>
-</blockquote>
-
 <h2 id="攻击">攻击</h2>
 
 <h2 id="实现">实现</h2>
 
-<script type="math/tex; mode=display">T_b=M \div D
-
-{T_k}={T_b} \times {S} \times {B_k}
-
-H_k = hash(hash(B_{prev},K)[0:8]
-
-H_k \leq T_b \times S \times B_k</script>
-
-<p>什么是POS</p>
-
-<p>POS vs POW</p>
-
-<p>POS 如何做到公平</p>
-
-<p>POS的实现</p>
 
         </article>
         <hr>
