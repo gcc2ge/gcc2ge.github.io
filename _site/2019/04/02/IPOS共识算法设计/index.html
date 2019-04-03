@@ -173,7 +173,11 @@
       <li><a href="#公式简化" id="markdown-toc-公式简化">公式简化</a></li>
     </ul>
   </li>
-  <li><a href="#攻击" id="markdown-toc-攻击">攻击</a></li>
+  <li><a href="#攻击" id="markdown-toc-攻击">攻击</a>    <ul>
+      <li><a href="#零成本攻击nothing-at-stake" id="markdown-toc-零成本攻击nothing-at-stake">零成本攻击(Nothing at Stake)</a></li>
+      <li><a href="#历史攻击history-attacks" id="markdown-toc-历史攻击history-attacks">历史攻击(History Attacks)</a></li>
+    </ul>
+  </li>
   <li><a href="#实现" id="markdown-toc-实现">实现</a></li>
 </ul>
 
@@ -220,13 +224,11 @@
   <li>
     <p><code class="highlighter-rouge">B</code>表示nonce，这只能通过暴力搜索的方式来寻找合适的值</p>
   </li>
-  <li>
-    <p>在POW算法中，所有矿工看到的<code class="highlighter-rouge">D</code>都是相同的，矿工唯一能改变的就是<code class="highlighter-rouge">B</code>值，所有矿工通过不断的寻找合适的<code class="highlighter-rouge">nonce</code>来满足上面的不等式。</p>
-  </li>
-  <li>
-    <p>在POS算法中，需要对上面<code class="highlighter-rouge">(1)</code>中的不等式做一点修改，假设有一个矿工账户为<code class="highlighter-rouge">K</code>，账户<code class="highlighter-rouge">K</code>在系统中的保证金余额为<code class="highlighter-rouge">bal(K)</code>，那么我们可以通过以下不等式来定义POS算法</p>
-  </li>
 </ul>
+
+<p>在POW算法中，所有矿工看到的<code class="highlighter-rouge">D</code>都是相同的，矿工唯一能改变的就是<code class="highlighter-rouge">B</code>值，所有矿工通过不断的寻找合适的<code class="highlighter-rouge">nonce</code>来满足上面的不等式。</p>
+
+<p>在POS算法中，需要对上面不等式<code class="highlighter-rouge">(1)</code>做一点修改，假设有一个矿工账户为<code class="highlighter-rouge">K</code>，账户<code class="highlighter-rouge">K</code>在系统中的保证金余额为<code class="highlighter-rouge">bal(K)</code>，那么我们可以通过以下不等式来定义POS算法</p>
 
 <p>POS公式：</p>
 
@@ -328,6 +330,20 @@ T_p - T_p \ast \gamma \ast \frac {10 - max(S,R_{min})}{15} &  {S \leq 15}
 </ul>
 
 <h2 id="攻击">攻击</h2>
+
+<h3 id="零成本攻击nothing-at-stake">零成本攻击(Nothing at Stake)</h3>
+
+<p>在一个零成本攻击中，矿工试图在block的每个分支上都继续创建block，因为这个行为几乎对攻击者毫无成本；另外，忽略任何一个分支都可能会导致丢失奖励，一旦某一个分支因为最大的累计难度成为正式的区块链；</p>
+
+<p>现在这类攻击只是在理论上可能发生，并不实际；Ionchain网络不会经历长的block分支，低区块收益也无法提供非常强的利益刺激；进一步讲，为了很小的利益而影响网络的安全和信任是得不偿失的。</p>
+
+<p>作为ionchain发展路线图中的一部分，一个叫做“经济集合”概念的特性可以针对这种攻击提供保护，它通过强制要求交易创建时包含一个之前block的hash值来探测网络中非正常的行为并给予处罚（暂时失去挖矿能力)</p>
+
+<h3 id="历史攻击history-attacks">历史攻击(History Attacks)</h3>
+
+<p>在一个历史攻击中，某个人获得了一大笔货币，并出售，然后试图从交易前创建一个成功的分支替换区块链数据；如果失败了，对攻击者不会有任何损失，因为货币已经成功出售了；如果攻击成功，那么攻击者又拿回了他们已经出售的货币。这种攻击的一个极端例子就是攻击者需要获取账户的私钥，然后从创世块开始构建一个成功分支；</p>
+
+<p>在ionchain中，一般的历史攻击都会失败，因为所有可以用来挖矿的权益都需要停留区块达到5769个（一天的时间），这就限制了攻击者，从时间框架上无法实现成功的攻击。</p>
 
 <h2 id="实现">实现</h2>
 
