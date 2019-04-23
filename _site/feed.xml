@@ -5,9 +5,26 @@
     <description></description>
     <link>https://gcc2ge.github.io/</link>
     <atom:link href="https://gcc2ge.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-    <pubDate>Wed, 03 Apr 2019 18:31:53 +0800</pubDate>
-    <lastBuildDate>Wed, 03 Apr 2019 18:31:53 +0800</lastBuildDate>
+    <pubDate>Tue, 23 Apr 2019 20:13:28 +0800</pubDate>
+    <lastBuildDate>Tue, 23 Apr 2019 20:13:28 +0800</lastBuildDate>
     <generator>Jekyll v3.8.1</generator>
+    
+      <item>
+        <title>理解以太坊中智能合约中的存储</title>
+        <description>
+以太坊中的智能合约使用了一种不常见的存储模型，如果开发者想要对合约中的变量进行寻址，并修改相应的值，那么本文会给予你一些帮助。在接下来篇幅中，我将详细解释以太坊中合约的存储模型，并展示如何使用solidity编程语言使用它。
+
+</description>
+        <pubDate>Tue, 23 Apr 2019 00:00:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2019/04/23/%E7%90%86%E8%A7%A3%E4%BB%A5%E5%A4%AA%E5%9D%8A%E4%B8%AD%E6%99%BA%E8%83%BD%E5%90%88%E7%BA%A6%E4%B8%AD%E7%9A%84%E5%AD%98%E5%82%A8/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2019/04/23/%E7%90%86%E8%A7%A3%E4%BB%A5%E5%A4%AA%E5%9D%8A%E4%B8%AD%E6%99%BA%E8%83%BD%E5%90%88%E7%BA%A6%E4%B8%AD%E7%9A%84%E5%AD%98%E5%82%A8/</guid>
+        
+        <category>智能合约</category>
+        
+        
+        <category>智能合约</category>
+        
+      </item>
     
       <item>
         <title>IPOS共识算法设计</title>
