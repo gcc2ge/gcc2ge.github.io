@@ -5,9 +5,54 @@
     <description></description>
     <link>https://gcc2ge.github.io/</link>
     <atom:link href="https://gcc2ge.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-    <pubDate>Tue, 23 Apr 2019 20:17:50 +0800</pubDate>
-    <lastBuildDate>Tue, 23 Apr 2019 20:17:50 +0800</lastBuildDate>
+    <pubDate>Sun, 11 Aug 2019 20:06:47 +0800</pubDate>
+    <lastBuildDate>Sun, 11 Aug 2019 20:06:47 +0800</lastBuildDate>
     <generator>Jekyll v3.8.1</generator>
+    
+      <item>
+        <title>深入tendermint</title>
+        <description>
+现在将从三个方面深入介绍Tendermint
+
+&lt;ul&gt;
+  &lt;li&gt;共识算法
+    &lt;ul&gt;
+      &lt;li&gt;出块节点选择&lt;/li&gt;
+      &lt;li&gt;PBFT算法&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+  &lt;li&gt;状态机复制&lt;/li&gt;
+  &lt;li&gt;ABCI接口&lt;/li&gt;
+&lt;/ul&gt;
+
+</description>
+        <pubDate>Sun, 11 Aug 2019 20:00:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2019/08/11/%E6%B7%B1%E5%85%A5Tendermint/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2019/08/11/%E6%B7%B1%E5%85%A5Tendermint/</guid>
+        
+        <category>Tendermint</category>
+        
+        
+        <category>Tendermint</category>
+        
+      </item>
+    
+      <item>
+        <title>从软件分层开发角度理解tendermint</title>
+        <description>
+现在跨链相关技术很火热，也有很多人听说cosmos这个项目，cosmos的底层使用的技术是Tendermint，对于Tendermint是什么，我们能用Tendermint做什么估计有很多人不是很了解，如果你对Tendermint有兴趣，并想进一步了解Tendermint，那么这篇文章是一个不错的参考。
+
+</description>
+        <pubDate>Sun, 11 Aug 2019 17:00:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2019/08/11/%E4%BB%8E%E8%BD%AF%E4%BB%B6%E5%88%86%E5%B1%82%E5%BC%80%E5%8F%91%E8%A7%92%E5%BA%A6%E7%90%86%E8%A7%A3tendermint/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2019/08/11/%E4%BB%8E%E8%BD%AF%E4%BB%B6%E5%88%86%E5%B1%82%E5%BC%80%E5%8F%91%E8%A7%92%E5%BA%A6%E7%90%86%E8%A7%A3tendermint/</guid>
+        
+        <category>Tendermint</category>
+        
+        
+        <category>Tendermint</category>
+        
+      </item>
     
       <item>
         <title>理解以太坊中智能合约中的存储</title>
@@ -197,27 +242,6 @@ Lamport在文中提出，之所以会出现在口头传达中的那些错误是�
         <category>GitHub</category>
         
         <category>分支</category>
-        
-        
-        <category>GitHub</category>
-        
-      </item>
-    
-      <item>
-        <title>同步一个 fork</title>
-        <description>
-fork 了别人的仓库后，原作者又更新了仓库，如何将自己的代码和原仓库保持一致？本文将给你解答。
-
-</description>
-        <pubDate>Sun, 12 Apr 2015 23:14:54 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2015/04/12/Syncing-a-fork/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2015/04/12/Syncing-a-fork/</guid>
-        
-        <category>GitHub</category>
-        
-        <category>同步</category>
-        
-        <category>fork</category>
         
         
         <category>GitHub</category>
