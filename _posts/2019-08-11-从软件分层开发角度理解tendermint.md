@@ -61,7 +61,7 @@ Tendermint帮我们实现所有在区块链开发中通用的模块，让我们�
 
 如果我们的Tendermint的链开发好了，那么我们应该怎么去部署呢，下面这张图是我们cosmos官网上找到的，这张图是cosmos的网络部署图，由于cosmos也是基于Tendermint作为开发的，所以可以借鉴cosmos来部署我们的链。
 
-![network_deployment](../assets/2019-08-11/network_deploy.png)
+![network_deployment](/assets/2019-08-11/network_deploy.png)
 
 上图右侧一共部署了5个节点（五个绿块），这5个节点就是我们链节点，每个节点之间通过p2p协议进行互连，在图中左侧有一个轻节点与链进行连接，轻节点用来向区块链网络中发送交易请求。
 
