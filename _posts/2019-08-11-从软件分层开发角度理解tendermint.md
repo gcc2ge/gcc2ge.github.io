@@ -95,3 +95,12 @@ Tendermint帮我们实现所有在区块链开发中通用的模块，让我们�
   - 密码库（secp256k1，ed25519）
   - Merkel Tree，用于证明
   - iavl状态树（类似于以太坊中的Merkle Patricia tries）
+
+## 预告
+
+接下来将从以下两个方面深入Tendermint的细节中，感兴趣的读者可以继续保持关注。
+
+- 共识算法
+  - 出块节点选择
+  - PBFT算法
+- ABCI接口
