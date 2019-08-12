@@ -1,7 +1,7 @@
 ---
 layout: post
 title:  "深入Tendermint --- 出块节点选择"
-date:   2019-08-11 12:00:00
+date:   2019-08-12 9:00:00
 categories: Tendermint
 tags: Tendermint 区块链共识算法
 author: 吴寿鹤
