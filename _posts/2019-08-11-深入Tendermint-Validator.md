@@ -45,7 +45,7 @@ validator可以配置一个或多个，但只会有一个Validator被选中作�
 
 以此类推，大家有兴趣可以推算一下第二轮，第三轮，第四轮中A，B，C各自的votingPower的变化。
 
-## Tendermint出块节点总结
+## 总结
 
 
 
