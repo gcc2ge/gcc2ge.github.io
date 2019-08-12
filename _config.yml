@@ -41,8 +41,8 @@ comment_gitment_clientSecret: 3de0efd0cdbc2227c860d6b711a43410bb8d922d
 # 百度统计 id，将统计代码替换为自己的百度统计id，即
 # hm.src = "//hm.baidu.com/hm.js?xxxxxxxxxxxx";
 # xxxxx字符串
-baidu_tongji_id: 2cca3cad8cd5fd5db3aad9b7f44a1f79
-# google_analytics_id: UA-72449510-4 # google 分析追踪id
+baidu_tongji_id: 9af0452214522472f44968f5a652e2f0
+google_analytics_id: UA-145440251-1 # google 分析追踪id
 
 # Build settings
 markdown: kramdown
@@ -62,7 +62,7 @@ tag_dir: tag/
 excerpt_separator: "\n\n\n\n"
 
 # paginate
-gems: 
+gems:
   - jekyll-paginate
 
 paginate: 6

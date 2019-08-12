@@ -5,9 +5,29 @@
     <description></description>
     <link>https://gcc2ge.github.io/</link>
     <atom:link href="https://gcc2ge.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-    <pubDate>Sun, 11 Aug 2019 20:08:07 +0800</pubDate>
-    <lastBuildDate>Sun, 11 Aug 2019 20:08:07 +0800</lastBuildDate>
+    <pubDate>Mon, 12 Aug 2019 11:56:47 +0800</pubDate>
+    <lastBuildDate>Mon, 12 Aug 2019 11:56:47 +0800</lastBuildDate>
     <generator>Jekyll v3.8.1</generator>
+    
+      <item>
+        <title>2019-08-11 亲自动手实现一个公链</title>
+        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
+  &lt;li&gt;&lt;a href=&quot;#亲自动手实现一个公链&quot; id=&quot;markdown-toc-亲自动手实现一个公链&quot;&gt;亲自动手实现一个公链&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;亲自动手实现一个公链&quot;&gt;亲自动手实现一个公链&lt;/h2&gt;
+
+待续。。。。。
+</description>
+        <pubDate>Sun, 11 Aug 2019 23:00:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2019/08/11/%E4%BD%BF%E7%94%A8Tendermint%E5%AE%9E%E7%8E%B0%E4%B8%80%E4%B8%AA%E5%85%AC%E9%93%BE/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2019/08/11/%E4%BD%BF%E7%94%A8Tendermint%E5%AE%9E%E7%8E%B0%E4%B8%80%E4%B8%AA%E5%85%AC%E9%93%BE/</guid>
+        
+        <category>Tendermint</category>
+        
+        
+        <category>Tendermint</category>
+        
+      </item>
     
       <item>
         <title>深入tendermint</title>
@@ -31,6 +51,8 @@
         <guid isPermaLink="true">https://gcc2ge.github.io/2019/08/11/%E6%B7%B1%E5%85%A5Tendermint/</guid>
         
         <category>Tendermint</category>
+        
+        <category>区块链共识算法</category>
         
         
         <category>Tendermint</category>
@@ -214,37 +236,6 @@ Lamport在文中提出，之所以会出现在口头传达中的那些错误是�
         
         
         <category>分布式共识</category>
-        
-      </item>
-    
-      <item>
-        <title>Git 如何 clone 非 master 分支的代码</title>
-        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
-  &lt;li&gt;&lt;a href=&quot;#问题描述&quot; id=&quot;markdown-toc-问题描述&quot;&gt;问题描述&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;h2 id=&quot;问题描述&quot;&gt;问题描述&lt;/h2&gt;
-
-我们每次使用命令
-
-&lt;div class=&quot;highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;git clone git@gitlab.xxx.com:xxxxx.git
-&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
-
-默认 clone 的是这个仓库的 master 分支。如果最新的代码不在 master 分支上，该如何拿到呢？如下图所示，最新的代码可能在&lt;code class=&quot;highlighter-rouge&quot;&gt;daily/1.4.1&lt;/code&gt;分支上，我们希望拿到这个分支上的代码。
-
-</description>
-        <pubDate>Thu, 07 Jul 2016 00:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2016/07/07/git-clone-not-master-branch/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2016/07/07/git-clone-not-master-branch/</guid>
-        
-        <category>Git</category>
-        
-        <category>GitHub</category>
-        
-        <category>分支</category>
-        
-        
-        <category>GitHub</category>
         
       </item>
     
