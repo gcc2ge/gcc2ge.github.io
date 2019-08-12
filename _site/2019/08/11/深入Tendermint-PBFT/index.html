@@ -6,7 +6,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>深入tendermint</title>
+    <title>深入Tendermint --- PBFT共识算法</title>
     <meta name="description" content="现在将从三个方面深入介绍Tendermint  共识算法          出块节点选择      PBFT算法        状态机复制  ABCI接口">
 
     <link rel="shortcut icon" href="/favicon.ico?111" type="image/x-icon">
@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="https://at.alicdn.com/t/font_8v3czwksspqlg14i.css">
     <link rel="stylesheet" href="/css/main.css ">
-    <link rel="canonical" href="https://gcc2ge.github.io/2019/08/11/%E6%B7%B1%E5%85%A5Tendermint/">
+    <link rel="canonical" href="https://gcc2ge.github.io/2019/08/11/%E6%B7%B1%E5%85%A5Tendermint-PBFT/">
     <link rel="alternate" type="application/rss+xml" title="gcc2ge" href="https://gcc2ge.github.io/feed.xml ">
 
 
@@ -113,6 +113,8 @@
                 
                     
                 
+                    
+                
             </ul>
         </nav>
     </div>
@@ -121,7 +123,7 @@
 
         <div class="page clearfix" post>
     <div class="left">
-        <h1>深入tendermint</h1>
+        <h1>深入Tendermint --- PBFT共识算法</h1>
         <div class="label">
 
             <div class="label-card">
@@ -180,7 +182,8 @@
         <article itemscope itemtype="http://schema.org/BlogPosting">
         <ul id="markdown-toc">
   <li><a href="#共识算法" id="markdown-toc-共识算法">共识算法</a>    <ul>
-      <li><a href="#出块节点选择" id="markdown-toc-出块节点选择">出块节点选择</a></li>
+      <li><a href="#tendermint出块节点选择" id="markdown-toc-tendermint出块节点选择">Tendermint出块节点选择</a></li>
+      <li><a href="#tendermint出块节点总结" id="markdown-toc-tendermint出块节点总结">Tendermint出块节点总结</a></li>
       <li><a href="#pbft算法" id="markdown-toc-pbft算法">PBFT算法</a></li>
     </ul>
   </li>
@@ -205,7 +208,7 @@
 
 <p>分布式一致性算法一般可以分为两类：拜占庭容错和非拜占庭容错。 非拜占庭容错算法如 Paxos, Raft 等在当前的分布式系统中已经广泛使用，而拜占庭容错算法的实际应用范围相对来说小很多(特别是在区块链问世之前)。 Tendermint 属于拜占庭容错算法，它针对传统的 PBFT 算法做了优化，只需要有两轮投票即可达成共识，目前 Tendermint 算法主要应用在区块链系统中，这篇文章就从原理上来介绍 Tendermint 的共识机制。</p>
 
-<h4 id="出块节点选择">出块节点选择</h4>
+<h4 id="tendermint出块节点选择">Tendermint出块节点选择</h4>
 
 <p>Tendermint本身是BFT+POS共识，在BFT之前需要先通过POS方法选出一个proposer来进行提案，proposer是从Validator节点中选出的，Validator是在创世区块（genesis.json)中配置的。</p>
 
@@ -241,6 +244,16 @@
 
 <p>以此类推，大家有兴趣可以推算一下第二轮，第三轮，第四轮中A，B，C各自的votingPower的变化。</p>
 
+<h4 id="tendermint出块节点总结">Tendermint出块节点总结</h4>
+
+<p>优点：</p>
+
+<p>Proposer的选择方式是与stake相关的，所以应用层可以实现自己的共识（DPOS）,将应用层Validator的权重传递给Tendermint，Tendermint就会按照应用层需要的方式选择Proposer。</p>
+
+<p>缺点：</p>
+
+<p>Round-robin 策略太简单了，容易被坏人预测到下一个validator是谁，于是可以提前布局，对validator发起DDoS攻击或别的攻击。Tendermint的解决方法就是，把validator节点，全部放在 Sentry Node后面，对外不暴露IP地址。</p>
+
 <h4 id="pbft算法">PBFT算法</h4>
 
 <h3 id="状态机复制">状态机复制</h3>
@@ -266,6 +279,30 @@
                         </li>
                         
                         
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                        
+                        <li class="relatedPost">
+                            <a href="/2019/08/11/%E6%B7%B1%E5%85%A5Tendermint-Validator/">深入Tendermint --- 出块节点选择
+                            
+                            </a>
+                        </li>
+                        
+                        
+                    
+                
+                    
+                
+            
+                
                     
                 
                     
@@ -392,40 +429,10 @@
                     
                 
                     
-                        
-                        <li class="relatedPost">
-                            <a href="/2017/07/15/%E5%88%86%E5%B8%83%E5%BC%8F%E5%85%B1%E8%AF%86%E4%BA%8C-%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98-%E5%8F%A3%E5%A4%B4%E5%8D%8F%E8%AE%AE/">【分布式共识二】拜占庭将军问题——口头协议
-                            
-                            </a>
-                        </li>
-                        
-                        
-                    
                 
             
         
             
-            
-                
-                    
-                
-                    
-                
-            
-                
-                    
-                
-                    
-                
-            
-        
-            
-            
-                
-                    
-                
-                    
-                
             
                 
                     
@@ -453,7 +460,7 @@
     <div class="nex">
 
         
-        <p><strong>下一篇</strong> <a href="/2019/08/11/%E4%BD%BF%E7%94%A8Tendermint%E5%AE%9E%E7%8E%B0%E4%B8%80%E4%B8%AA%E5%85%AC%E9%93%BE/">2019-08-11 亲自动手实现一个公链</a></p>
+        <p><strong>下一篇</strong> <a href="/2019/08/11/%E6%B7%B1%E5%85%A5Tendermint-Validator/">深入Tendermint --- 出块节点选择</a></p>
         
     </div>
 </div>

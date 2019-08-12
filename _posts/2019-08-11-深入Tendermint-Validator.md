@@ -1,6 +1,6 @@
 ---
 layout: post
-title:  "深入tendermint"
+title:  "深入Tendermint --- 出块节点选择"
 date:   2019-08-11 12:00:00
 categories: Tendermint
 tags: Tendermint 区块链共识算法
@@ -10,28 +10,15 @@ author: 吴寿鹤
 * content
 {:toc}
 
-现在将从三个方面深入介绍Tendermint
-
-- 共识算法
-  - 出块节点选择
-  - PBFT算法
-- 状态机复制
-- ABCI接口
-
-
-
-
-### 共识算法
-
-分布式一致性算法一般可以分为两类：拜占庭容错和非拜占庭容错。 非拜占庭容错算法如 Paxos, Raft 等在当前的分布式系统中已经广泛使用，而拜占庭容错算法的实际应用范围相对来说小很多(特别是在区块链问世之前)。 Tendermint 属于拜占庭容错算法，它针对传统的 PBFT 算法做了优化，只需要有两轮投票即可达成共识，目前 Tendermint 算法主要应用在区块链系统中，这篇文章就从原理上来介绍 Tendermint 的共识机制。
-
-#### 出块节点选择
-
 Tendermint本身是BFT+POS共识，在BFT之前需要先通过POS方法选出一个proposer来进行提案，proposer是从Validator节点中选出的，Validator是在创世区块（genesis.json)中配置的。
 
 这里有两个概念区分一下：
 - validator：所有参与共识验证的节点
 - proposer：出块节点，validator中选出来的出块节点
+
+
+
+
 
 validator可以配置一个或多个，但只会有一个Validator被选中作为proposer出块，那么如何选择proposer呢？Tendermint采取round-robin策略选择proposer。round-robin是什么意思呢？当Validator初始化完成后，全网每个节点会存储一份Validator副本，放在一个循环数据中，当链上区块达到一个新的高度后，就会进行一次proposer选举，一般一个区块高度（height）大部分情况下只需要一轮(round)就能产生，网络不好的时候可能要多轮才能出一个块，无论如何，每一轮都会有一个新的validator作为proposer, 轮换规则就是很简单的依次递增，第一轮，会选择数组中第0个validator作为proposer, 第二轮选择第1个validator,以此类推，当到达最后一个后重置为0，这样无限循环。这种round-robin策略，能有效的略过超时的proposer节点，使算法能自动进行下去。
 
@@ -55,9 +42,12 @@ validator可以配置一个或多个，但只会有一个Validator被选中作�
 
 以此类推，大家有兴趣可以推算一下第二轮，第三轮，第四轮中A，B，C各自的votingPower的变化。
 
-#### PBFT算法
+#### Tendermint出块节点总结
 
+优点：
 
+Proposer的选择方式是与stake相关的，所以应用层可以实现自己的共识（DPOS）,将应用层Validator的权重传递给Tendermint，Tendermint就会按照应用层需要的方式选择Proposer。
 
-### 状态机复制
-### ABCI接口
+缺点：
+
+Round-robin 策略太简单了，容易被坏人预测到下一个validator是谁，于是可以提前布局，对validator发起DDoS攻击或别的攻击。Tendermint的解决方法就是，把validator节点，全部放在 Sentry Node后面，对外不暴露IP地址。
