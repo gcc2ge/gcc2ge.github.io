@@ -38,7 +38,7 @@ validator可以配置一个或多个，但只会有一个Validator被选中作�
 
 上面提到proposer是通过round-robin方式从Validator数据组选出来的，那么Validator数组中的Validator是以什么规则被选中的呢？proposer选择顺序与Validato的votingPower(投票力)有关，谁的VotingPower大谁优先被选中为proposer。如果每一轮都选择votingPower最大的，那么会不会出现votingPower大的Validator会一直被选中，而其他votingPower小的Validator会一直没有机会称为proposer呢？为了解决这个问题Tendermint提供了一个votingPower更新算法，算法的规则如下：
 
-- Validator的初始votingPower与其stake是相等的，如果Validator A在创世块中的stake是1，那么它的votingPower也会被初始化为1
+- Validator的初始votingPower与其stake是相等的，stake是什么？之前提到过Tendermint的共识算法是POS+BFT，这里的stake就是POS算法的权重，类似于POW算法的算力，用来衡量一个节点的权重的。如果Validator A在创世块中的stake是1，那么它的votingPower也会被初始化为1
 - 每一轮都会对Validator的votingPower做一次更新
   - 如果一个Validator在当前轮中没有被选中为proposer，那么它的votingPower将增加，增加的值为它初始的stake，例如Validator A的初始化stake为1，如果A没有被选中为proposer，那么它的votingPower=pre_votingPower+stake。
   - 如果一个Validator在当前轮中被选中为proposer，那么它的votingPower将减少，减少的值为数组中其他Validator的stake之和，例如：Validator集合={A:1,B:2,C:3}，如果C被选中为proposer，那么C的votingPower=pre_votingPower-(stake_a+stake_b)
@@ -49,7 +49,7 @@ validator可以配置一个或多个，但只会有一个Validator被选中作�
 
 例：Validator集合={A:1,B:2,C:3}
 
-首先假设我们在创世块中一个配置了三个Validator分别是A，B，C他们的stake分别是1，2，3。stake是什么？之前提到过Tendermint的共识算法是POS+BFT，这里的stake就是POS算法的权重，类似于POW算法的算力，用来衡量一个节点的权重的。
+首先假设我们在创世块中一个配置了三个Validator分别是A，B，C他们的stake分别是1，2，3。
 
 
 
