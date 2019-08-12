@@ -45,14 +45,16 @@ validator可以配置一个或多个，但只会有一个Validator被选中作�
 
 以此类推，大家有兴趣可以推算一下第二轮，第三轮，第四轮中A，B，C各自的votingPower的变化。
 
+从上图中可以看出，Validator C 在四轮中有两次被选中为proposer，这是由于每个Validator称为proposer的比率是与它的stake占所有Validator的stake比率有关，Validator C 的stake是3，其中总的stake为6，所以C称为proposer的比率是50%。
+
 ## 总结
 
+Tendermint在创世块中有一组Validator，当链上区块达到一个新的高度时会首先触发Proposer选举，Proposer选举是通过round-robin这种轮询的方式产生的，每一轮结束后Tendermint会调整一次votingPower，每一个Validator节点出块比例与它的stake占总的stake有关。
 
+优缺点总结：
 
-优点：
+- 优点：
+Proposer的选择方式是与stake相关的，所以应用层可以实现自己的共识（如：DPOS）,在应用层将计算好Validator的权重传递给Tendermint，Tendermint就会按照应用层需要的方式选择Proposer。
 
-Proposer的选择方式是与stake相关的，所以应用层可以实现自己的共识（DPOS）,将应用层Validator的权重传递给Tendermint，Tendermint就会按照应用层需要的方式选择Proposer。
-
-缺点：
-
+- 缺点：
 Round-robin 策略太简单了，容易被坏人预测到下一个validator是谁，于是可以提前布局，对validator发起DDoS攻击或别的攻击。Tendermint的解决方法就是，把validator节点，全部放在 Sentry Node后面，对外不暴露IP地址。
