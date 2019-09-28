@@ -1,6 +1,6 @@
 ---
 layout: post
-title:  "2019-08-11 亲自动手实现一个公链"
+title:  "亲自动手实现一个公链"
 date:   2019-08-18 15:00:00
 categories: Tendermint
 tags: Tendermint
