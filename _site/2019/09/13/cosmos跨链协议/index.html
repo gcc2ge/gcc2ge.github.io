@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Cosmos跨链协议</title>
+    <meta name="description" content="跨链交互根据所跨越的区块链底层技术平台的不同可以分为同构链跨链和异构链跨链：同构链之间安全机制、共识算法、网络拓扑、区块生成验证逻辑都一致，它们之间的跨链交互相对简单。而异构链的跨链交互相对复杂，比如比特币采用PoW算法而Tendermint采用PBFT共识算法，其区块的组成形式和确定性保证机制均有很大不同，直接...">
+
+    <link rel="shortcut icon" href="/favicon.ico?111" type="image/x-icon">
+    <link rel="icon" href="/favicon.ico?" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://at.alicdn.com/t/font_8v3czwksspqlg14i.css">
+    <link rel="stylesheet" href="/css/main.css ">
+    <link rel="canonical" href="https://gcc2ge.github.io/2019/09/13/cosmos%E8%B7%A8%E9%93%BE%E5%8D%8F%E8%AE%AE/">
+    <link rel="alternate" type="application/rss+xml" title="gcc2ge" href="https://gcc2ge.github.io/feed.xml ">
+
+
+    <script>
+    // 百度统计代码
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "//hm.baidu.com/hm.js?9af0452214522472f44968f5a652e2f0";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+
+
+    <script>
+    // google analytics
+      (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+      (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+      m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+      })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+      ga('create', 'UA-145440251-1', 'auto');
+      ga('send', 'pageview');
+
+    </script>
+
+
+
+</head>
+
+
+  <body>
+
+    <header id="top">
+    <div class="wrapper">
+        <a href="/" class="brand">gcc2ge</a>
+        <small>区块链早期先行者</small>
+        <button id="headerMenu" class="menu"><i class="fa fa-bars"></i></button>
+        <nav id="headerNav">
+            <ul>
+                <li>
+                    
+                    <a href="/">
+                    
+                        <i class="fa fa-home"></i>Home
+                    </a>
+                </li>
+
+                
+                    
+                    <li>
+                        
+                        <a href="/archive/">
+                        
+                            <i class="fa fa-archive"></i>Archives
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/category/">
+                        
+                            <i class="fa fa-th-list"></i>Categories
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/tag/">
+                        
+                            <i class="fa fa-tags"></i>Tags
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/about/">
+                        
+                            <i class="fa fa-heart"></i>About
+                        </a>
+                    </li>
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            </ul>
+        </nav>
+    </div>
+</header>
+
+
+        <div class="page clearfix" post>
+    <div class="left">
+        <h1>Cosmos跨链协议</h1>
+        <div class="label">
+
+            <div class="label-card">
+                <i class="fa fa-calendar"></i>2019-09-13
+            </div>
+
+            <div class="label-card">
+                <i class="fa fa-user"></i>吴寿鹤
+                
+            </div>
+
+            <div class="label-card">
+                
+            </div>
+
+            <div class="label-card">
+            
+
+
+<!-- <span class="point">•</span> -->
+<span class="categories">
+  <i class="fa fa-th-list"></i>
+  
+    
+        <a href="/category/#Tendermint" title="Category: Tendermint" rel="category">Tendermint</a>
+    
+  
+
+  <!-- <span class="point">•</span> -->
+</span>
+
+
+            </div>
+
+            <div class="label-card">
+            
+<!-- <span class="point">•</span> -->
+<span class="pageTag">
+  <i class="fa fa-tags"></i>
+  
+    
+        <!--a href="/tag/#Tendermint" title="Tag: Tendermint" rel="tag">Tendermint</a-->
+        <a href="/tag/#Tendermint" title="Tag: Tendermint" rel="tag">Tendermint</a>&nbsp;
+    
+        <!--a href="/tag/#%E5%8C%BA%E5%9D%97%E9%93%BE%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95" title="Tag: 区块链共识算法" rel="tag">区块链共识算法</a-->
+        <a href="/tag/#区块链共识算法" title="Tag: 区块链共识算法" rel="tag">区块链共识算法</a>
+    
+  
+
+</span>
+
+            </div>
+
+        </div>
+        <hr>
+        <article itemscope itemtype="http://schema.org/BlogPosting">
+        <ul id="markdown-toc">
+  <li><a href="#同构跨链怎么实现" id="markdown-toc-同构跨链怎么实现">同构跨链怎么实现？</a></li>
+  <li><a href="#同构跨链实现方法" id="markdown-toc-同构跨链实现方法">同构跨链实现方法</a>    <ul>
+      <li><a href="#跨链协议" id="markdown-toc-跨链协议">跨链协议</a>        <ul>
+          <li><a href="#ibcregisterchaintx" id="markdown-toc-ibcregisterchaintx">IBCRegisterChainTx</a></li>
+          <li><a href="#ibcupdatechaintx" id="markdown-toc-ibcupdatechaintx">IBCUpdateChainTx</a></li>
+          <li><a href="#ibcpacketcreatetx" id="markdown-toc-ibcpacketcreatetx">IBCPacketCreateTx</a></li>
+          <li><a href="#ibcpacketposttx" id="markdown-toc-ibcpacketposttx">IBCPacketPostTx</a></li>
+        </ul>
+      </li>
+      <li><a href="#plugin" id="markdown-toc-plugin">plugin</a></li>
+    </ul>
+  </li>
+  <li><a href="#异构跨链pegzone" id="markdown-toc-异构跨链pegzone">异构跨链PegZone</a></li>
+  <li><a href="#cosmos-hub的作用" id="markdown-toc-cosmos-hub的作用">cosmos hub的作用</a>    <ul>
+      <li><a href="#hub工作方式" id="markdown-toc-hub工作方式">hub工作方式</a></li>
+    </ul>
+  </li>
+</ul>
+
+<p>跨链交互根据所跨越的区块链底层技术平台的不同可以分为同构链跨链和异构链跨链：同构链之间安全机制、共识算法、网络拓扑、区块生成验证逻辑都一致，它们之间的跨链交互相对简单。而异构链的跨链交互相对复杂，比如比特币采用PoW算法而Tendermint采用PBFT共识算法，其区块的组成形式和确定性保证机制均有很大不同，直接跨链交互机制不易设计。异构链之间的跨链交互一般需要第三方辅助服务辅助跨链交互。</p>
+
+<h2 id="同构跨链怎么实现">同构跨链怎么实现？</h2>
+
+<p>基于Tendermint开发的链都可以用同构跨链，cosmos中同构链之间进行资产转移的原理如下。</p>
+
+<p>由于Tendermint采用PBFT+POS共识算法，每个区块都是经过全网2/3节点签名过的，所以得到Validator信息就可以通过对区块头进行校验来验证这个区块头是不是某一个链中的合法区块。ChainA，ChainB都是用Tendermint开发的链，现在ChainA，ChainB之间需要进行跨链资产转移，A,B两个链之间会相互进行注册，在注册的过程中，A，B两个链会将各自的创世区块以及ChainID（用于表示不同链）发送给对方，由于创世区块中含有Validator信息，所以通过注册后A，B两个链会有对方链的Validator信息，以及区块头信息。</p>
+
+<p>现在A中的资产需要向B中转移，首先发送一个跨链交易package到A中，A执行这个packageTx，将相关的资产进行销毁或锁定，接下来将packageTx写入egress中。</p>
+
+<p>接下来需要一个relayer将A链中发生的事件通知B链，relayer查询A链中egress中的packageTx，将这些信息打包成IBCPacketPostTx交易发送到B链上，并查询packageTx所在的区块头信息，将区块头信息打包成IBCUpdateChainTx发送到B链上， 注意这里relayer是需要支付IBCPacketPostTx，IBCUpdateChainTx执行的交易费用的。</p>
+
+<p>B链接收到IBCPacketPostTx交易后开始执行，首先通过A链中的Validator校验IBCUpdateChainTx中的区块头是否是A链的，然后校验IBCPacketPostTx中跨链交易的Merkle proof是否等于IBCUpdateChainTx中的区块头hash。当所有校验全部通过时B链开始执行相关操作。</p>
+
+<p><img src="/assets/2019-09-13/ibc_process.png" alt="ibc_process" /></p>
+
+<h2 id="同构跨链实现方法">同构跨链实现方法</h2>
+
+<h3 id="跨链协议">跨链协议</h3>
+
+<p>cosmos中的跨链是通过IBC协议实现，cosmos中一共定义以下几个IBC协议包:IBCRegisterChainTx,IBCUpdateChainTx,IBCPacketCreateTx,IBCPacketPostTx。</p>
+
+<h4 id="ibcregisterchaintx">IBCRegisterChainTx</h4>
+<p>在跨链开始用来注册，并发送创世区块，Validator给对方，这个只能执行一次，多次执行会报错。</p>
+
+<div class="language-golang highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">type</span><span class="x"> </span><span class="n">IBCRegisterChainTx</span><span class="x"> </span><span class="k">struct</span><span class="x"> </span><span class="p">{</span><span class="x">
+	</span><span class="n">BlockchainGenesis</span><span class="x">
+</span><span class="p">}</span><span class="x">
+
+</span><span class="k">type</span><span class="x"> </span><span class="n">BlockchainGenesis</span><span class="x"> </span><span class="k">struct</span><span class="x"> </span><span class="p">{</span><span class="x">
+	</span><span class="n">ChainID</span><span class="x"> </span><span class="kt">string</span><span class="x">
+	</span><span class="n">Genesis</span><span class="x"> </span><span class="kt">string</span><span class="x">
+</span><span class="p">}</span><span class="x">
+
+</span></code></pre></div></div>
+
+<h4 id="ibcupdatechaintx">IBCUpdateChainTx</h4>
+
+<p>向另外一个链推送当前链上区块最新信息，区块高度，区块头信息。</p>
+
+<div class="language-golang highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">type</span><span class="x"> </span><span class="n">IBCUpdateChainTx</span><span class="x"> </span><span class="k">struct</span><span class="x"> </span><span class="p">{</span><span class="x">
+	</span><span class="n">Header</span><span class="x"> </span><span class="n">tm</span><span class="o">.</span><span class="n">Header</span><span class="x">
+	</span><span class="n">Commit</span><span class="x"> </span><span class="n">tm</span><span class="o">.</span><span class="n">Commit</span><span class="x">
+	</span><span class="c">// TODO: NextValidators</span><span class="x">
+</span><span class="p">}</span><span class="x">
+</span></code></pre></div></div>
+
+<h4 id="ibcpacketcreatetx">IBCPacketCreateTx</h4>
+
+<p>当链收到这个交易包时会执行跨链交易，并将在egress中放入相关信息。</p>
+
+<div class="language-golang highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">type</span><span class="x"> </span><span class="n">IBCPacketCreateTx</span><span class="x"> </span><span class="k">struct</span><span class="x"> </span><span class="p">{</span><span class="x">
+	</span><span class="n">Packet</span><span class="x">
+</span><span class="p">}</span><span class="x">
+
+</span><span class="k">type</span><span class="x"> </span><span class="n">Packet</span><span class="x"> </span><span class="k">struct</span><span class="x"> </span><span class="p">{</span><span class="x">
+	</span><span class="n">SrcChainID</span><span class="x"> </span><span class="kt">string</span><span class="x">
+	</span><span class="n">DstChainID</span><span class="x"> </span><span class="kt">string</span><span class="x">
+	</span><span class="n">Sequence</span><span class="x">   </span><span class="kt">uint64</span><span class="x">
+	</span><span class="n">Type</span><span class="x">       </span><span class="kt">string</span><span class="x"> </span><span class="c">// redundant now that Type() is a method on Payload ?</span><span class="x">
+	</span><span class="n">Payload</span><span class="x">    </span><span class="n">Payload</span><span class="x">
+</span><span class="p">}</span><span class="x">
+</span></code></pre></div></div>
+
+<h4 id="ibcpacketposttx">IBCPacketPostTx</h4>
+
+<p>这个包中包含跨链交易执行后的Merkle proof，由relayer发送给另外一个链。</p>
+
+<div class="language-golang highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">type</span><span class="x"> </span><span class="n">IBCPacketPostTx</span><span class="x"> </span><span class="k">struct</span><span class="x"> </span><span class="p">{</span><span class="x">
+	</span><span class="n">FromChainID</span><span class="x">     </span><span class="kt">string</span><span class="x"> </span><span class="c">// The immediate source of the packet, not always Packet.SrcChainID</span><span class="x">
+	</span><span class="n">FromChainHeight</span><span class="x"> </span><span class="kt">uint64</span><span class="x"> </span><span class="c">// The block height in which Packet was committed, to check Proof</span><span class="x">
+	</span><span class="n">Packet</span><span class="x">
+	</span><span class="n">Proof</span><span class="x"> </span><span class="o">*</span><span class="n">merkle</span><span class="o">.</span><span class="n">IAVLProof</span><span class="x"> </span><span class="c">// Merkle证明</span><span class="x">
+</span><span class="p">}</span><span class="x">
+</span></code></pre></div></div>
+
+<h3 id="plugin">plugin</h3>
+
+<p>那么如何执行这些跨链协议，从上面协议的定义可以看出，这些协议包其实都是一个交易，Tendermint为了方便我们扩展，Tendermint中有一个插件模块，我们可以实现plugin中接口，在ibc插件中执行跨链交易。</p>
+
+<p><img src="/assets/2019-09-13/plugin.jpg" alt="plugin" /></p>
+
+<div class="language-golang highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">type</span><span class="x"> </span><span class="n">Plugin</span><span class="x"> </span><span class="k">interface</span><span class="x"> </span><span class="p">{</span><span class="x">
+
+	</span><span class="c">// Name of this plugin, should be short.</span><span class="x">
+	</span><span class="n">Name</span><span class="p">()</span><span class="x"> </span><span class="kt">string</span><span class="x">
+
+	</span><span class="c">// Run a transaction from ABCI DeliverTx</span><span class="x">
+	</span><span class="n">RunTx</span><span class="p">(</span><span class="n">store</span><span class="x"> </span><span class="n">KVStore</span><span class="p">,</span><span class="x"> </span><span class="n">ctx</span><span class="x"> </span><span class="n">CallContext</span><span class="p">,</span><span class="x"> </span><span class="n">txBytes</span><span class="x"> </span><span class="p">[]</span><span class="kt">byte</span><span class="p">)</span><span class="x"> </span><span class="p">(</span><span class="n">res</span><span class="x"> </span><span class="n">abci</span><span class="o">.</span><span class="n">Result</span><span class="p">)</span><span class="x">
+
+	</span><span class="c">// Other ABCI message handlers</span><span class="x">
+	</span><span class="n">SetOption</span><span class="p">(</span><span class="n">store</span><span class="x"> </span><span class="n">KVStore</span><span class="p">,</span><span class="x"> </span><span class="n">key</span><span class="p">,</span><span class="x"> </span><span class="n">value</span><span class="x"> </span><span class="kt">string</span><span class="p">)</span><span class="x"> </span><span class="p">(</span><span class="n">log</span><span class="x"> </span><span class="kt">string</span><span class="p">)</span><span class="x">
+	</span><span class="n">InitChain</span><span class="p">(</span><span class="n">store</span><span class="x"> </span><span class="n">KVStore</span><span class="p">,</span><span class="x"> </span><span class="n">vals</span><span class="x"> </span><span class="p">[]</span><span class="o">*</span><span class="n">abci</span><span class="o">.</span><span class="n">Validator</span><span class="p">)</span><span class="x">
+	</span><span class="n">BeginBlock</span><span class="p">(</span><span class="n">store</span><span class="x"> </span><span class="n">KVStore</span><span class="p">,</span><span class="x"> </span><span class="n">hash</span><span class="x"> </span><span class="p">[]</span><span class="kt">byte</span><span class="p">,</span><span class="x"> </span><span class="n">header</span><span class="x"> </span><span class="o">*</span><span class="n">abci</span><span class="o">.</span><span class="n">Header</span><span class="p">)</span><span class="x">
+	</span><span class="n">EndBlock</span><span class="p">(</span><span class="n">store</span><span class="x"> </span><span class="n">KVStore</span><span class="p">,</span><span class="x"> </span><span class="n">height</span><span class="x"> </span><span class="kt">uint64</span><span class="p">)</span><span class="x"> </span><span class="n">abci</span><span class="o">.</span><span class="n">ResponseEndBlock</span><span class="x">
+</span><span class="p">}</span><span class="x">
+</span></code></pre></div></div>
+<p>上面的代码时plugin接口的定义，可以看出plugin与abci接口很类似，所以在deliverTx时将ibc交易交给plugin</p>
+
+<div class="language-golang highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">// ABCI::DeliverTx</span><span class="x">
+</span><span class="k">func</span><span class="x"> </span><span class="p">(</span><span class="n">app</span><span class="x"> </span><span class="o">*</span><span class="n">BaseApp</span><span class="p">)</span><span class="x"> </span><span class="n">DeliverTx</span><span class="p">(</span><span class="n">txBytes</span><span class="x"> </span><span class="p">[]</span><span class="kt">byte</span><span class="p">)</span><span class="x"> </span><span class="p">(</span><span class="n">res</span><span class="x"> </span><span class="n">abci</span><span class="o">.</span><span class="n">Result</span><span class="p">)</span><span class="x"> </span><span class="p">{</span><span class="x">
+  </span><span class="c">// Exec tx</span><span class="x">
+  </span><span class="k">switch</span><span class="x"> </span><span class="n">tx</span><span class="x"> </span><span class="o">:=</span><span class="x"> </span><span class="n">tx</span><span class="o">.</span><span class="p">(</span><span class="k">type</span><span class="p">)</span><span class="x"> </span><span class="p">{</span><span class="x">
+  </span><span class="k">case</span><span class="x"> </span><span class="o">*</span><span class="n">types</span><span class="o">.</span><span class="n">SendTx</span><span class="o">:</span><span class="x">
+      </span><span class="c">// 执行正常交交易</span><span class="x">
+  </span><span class="k">case</span><span class="x"> </span><span class="o">*</span><span class="n">types</span><span class="o">.</span><span class="n">AppTx</span><span class="o">:</span><span class="x">
+    </span><span class="c">// 执行plugin中的交易</span><span class="x">
+    </span><span class="n">plugin</span><span class="x"> </span><span class="o">:=</span><span class="x"> </span><span class="n">pgz</span><span class="o">.</span><span class="n">GetByName</span><span class="p">(</span><span class="n">tx</span><span class="o">.</span><span class="n">Name</span><span class="p">)</span><span class="x">
+    </span><span class="n">res</span><span class="x"> </span><span class="o">=</span><span class="x"> </span><span class="n">plugin</span><span class="o">.</span><span class="n">RunTx</span><span class="p">(</span><span class="n">cache</span><span class="p">,</span><span class="x"> </span><span class="n">ctx</span><span class="p">,</span><span class="x"> </span><span class="n">tx</span><span class="o">.</span><span class="n">Data</span><span class="p">)</span><span class="x">
+    </span><span class="k">return</span><span class="x"> </span><span class="n">res</span><span class="x">
+
+  </span><span class="k">default</span><span class="o">:</span><span class="x">
+    </span><span class="k">return</span><span class="x"> </span><span class="n">abci</span><span class="o">.</span><span class="n">ErrBaseEncodingError</span><span class="o">.</span><span class="n">SetLog</span><span class="p">(</span><span class="s">"Unknown tx type"</span><span class="p">)</span><span class="x">
+  </span><span class="p">}</span><span class="x">
+	</span><span class="k">return</span><span class="x"> </span><span class="n">res</span><span class="x">
+</span><span class="p">}</span><span class="x">
+</span></code></pre></div></div>
+
+<h2 id="异构跨链pegzone">异构跨链PegZone</h2>
+
+<p>对于bitcoin,ethereum这类使用POW共识算法的链，如何与使用Tendermint的IBC协议进行跨链操作呢？由于这些链采用的POW算法那么我们无法通过Validator对这些链的区块头进行校验，进而无法使用Merkle proof来证明这些链上的跨链交易的合法行。其次POW共识算法产生的区块是属于概率最终性的，又被回滚的可能性，在进行跨链时我们需要保证跨链的交易是最终确定的且不会被回滚的。</p>
+
+<p>基于以上几点考虑，我们采用PegZone方案来进行异构跨链，PegZone本身其实是一条用Tendermint开发的代理链，实时跟踪原始链的状态，通过设定一个安全阀值，等待原始链区块增长数达到安全阀值时就认为原始链的状态达到了伪实时最终性（回滚概率小），这点和轻客户端钱包验证是相同的原理，例如比特币安全阀值通常设置为6，以太坊安全阀值可以设置为20或者100。而PegZone本身具备实时最终性，就可以通过IBC与Hub相连，从而实现跨链。</p>
+
+<p>接下来还是用例子来说明下，以Ethereum为例来看，有兴趣的朋友可参考Github上的<a href="https://github.com/cosmos/peggy">cosmos/Peggy</a>项目。示意图如下：</p>
+
+<p><img src="/assets/2019-09-13/cross_chain.jpg" alt="pegzone" /></p>
+
+<p>上图我们可以看出PegZone可以分为5个部分：</p>
+
+<ul>
+  <li>Smart Contract：资产托管的角色，保管以太坊中的代币和Cosmos中的代币。主要提供了lock、unlock、mint、burn四个方法。</li>
+  <li>Witness：是一个以太坊全节点，监听以太坊合约的event，并等待100个区块产生后，封装WitnessTx提交到PegZone中来证明在以太坊内状态更改。</li>
+  <li>PegZone：PegZone是基于Tendermint的区块链，负责维护用户的账户信息，允许用户之间资产的转移，并提供交易查询。</li>
+  <li>Signer：使用secp256k1对交易进行签名，以便签名能够高效的被智能合约验证，对应于智能合约的校验者公钥集合。</li>
+  <li>Relayer： 中继器负责交易转发。将所有Signer签名后的SignTx转发到smart contract中。</li>
+</ul>
+
+<h2 id="cosmos-hub的作用">cosmos hub的作用</h2>
+
+<p>在cosmos中自带的basecoin跨链demo中，两个链ChainA，ChainB，这两个链之间进行跨链，A，B两个链之间相互发送IBCRegisterChainTx进行注册。在跨链的时候直接发送IBC协议，进行资产跨链操作。这种直接连接的方式会有个问题，随着接入到网络中Zone的数量上升，以直连方式实现通信会导致链路数量呈平方级上升。以 100 个 Zone 接入到网络中为例，如果各个Zone直接都要建立起IBC连接，则网络中需要有n(n-1)/2=4950 条通信链路！如此快速的增长显然会令网络不堪重负。</p>
+
+<p>通过hub就可以解决连接爆发增长的问题，所有的zone都向hub进行注册，向hub发送IBC包。</p>
+
+<p><img src="/assets/2019-09-13/hub.jpg" alt="hub" /></p>
+
+<h3 id="hub工作方式">hub工作方式</h3>
+
+<p>hub管理着许多zone，所有的zone都需要向hub进行注册，由hub追踪各个zone的状态，每一个zone不停地把自身产出的新区快信息汇报给hub，同时每一个zone也需要同步hub的状态。每一个zone之间不是直接进行通信，而是通过向hub发送IBC间接进行通信。</p>
+
+<p>Hub与Zone直接通信，而Zone与Zone之间通过IBC间接通信。当Zone对 Hub建立起一个IBC连接，它可以自动访问其他连接到该Hub上的Zone ，这意味着Zone无需与其他Zone连接，而仅仅连接到Hub上即可。</p>
+
+<p>当一个Zone通过Hub收到来自其他Zone的代币时，它只需要信任Hub以及代币来源的Zone，而不需要信任网络中所有其它的Zone 。</p>
+
+        </article>
+        <hr>
+
+        <!-- 
+        
+            
+            
+                
+                    
+                        
+                        <h2 id="similar_posts">Similar Posts</h2>
+                        <ul>
+                        
+                        <li class="relatedPost">
+                            <a href="/2019/08/18/%E4%BD%BF%E7%94%A8Tendermint%E5%AE%9E%E7%8E%B0%E4%B8%80%E4%B8%AA%E5%85%AC%E9%93%BE/">亲自动手实现一个公链
+                            
+                            </a>
+                        </li>
+                        
+                        
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                        
+                        <li class="relatedPost">
+                            <a href="/2019/08/13/%E6%B7%B1%E5%85%A5Tendermint-ABCI/">深入Tendermint --- ABCI接口
+                            
+                            </a>
+                        </li>
+                        
+                        
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                        
+                        <li class="relatedPost">
+                            <a href="/2019/08/12/%E6%B7%B1%E5%85%A5Tendermint-PBFT/">深入Tendermint --- PBFT共识算法
+                            
+                            </a>
+                        </li>
+                        
+                        
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                        
+                        <li class="relatedPost">
+                            <a href="/2019/08/12/%E6%B7%B1%E5%85%A5Tendermint-Validator/">深入Tendermint --- 出块节点选择
+                            
+                            </a>
+                        </li>
+                        
+                        
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                        
+                        <li class="relatedPost">
+                            <a href="/2019/08/11/%E4%BB%8E%E8%BD%AF%E4%BB%B6%E5%88%86%E5%B1%82%E5%BC%80%E5%8F%91%E8%A7%92%E5%BA%A6%E7%90%86%E8%A7%A3tendermint/">从软件分层开发角度理解tendermint
+                            
+                            </a>
+                        </li>
+                        
+                        
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                        
+                        <li class="relatedPost">
+                            <a href="/2019/04/02/IPOS%E5%85%B1%E8%AF%86%E7%AE%97%E6%B3%95%E8%AE%BE%E8%AE%A1/">IPOS共识算法设计
+                            
+                            </a>
+                        </li>
+                        
+                        
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+            
+        
+        
+            </ul>
+         -->
+
+        <div class="post-recent">
+    <div class="pre">
+        
+        <p><strong>上一篇</strong> <a href="/2019/08/18/%E4%BD%BF%E7%94%A8Tendermint%E5%AE%9E%E7%8E%B0%E4%B8%80%E4%B8%AA%E5%85%AC%E9%93%BE/">亲自动手实现一个公链</a></p>
+        
+    </div>
+    <div class="nex">
+
+        
+    </div>
+</div>
+
+
+        <h2 id="comments">Comments</h2>
+        
+
+
+
+
+
+
+
+
+
+<div id="gitmentContainer"></div>
+<link rel="stylesheet" href="https://imsun.github.io/gitment/style/default.css">
+<script src="https://imsun.github.io/gitment/dist/gitment.browser.js"></script>
+<script>
+    var gitment = new Gitment({
+        id: '2019-09-13 20:00:00 +0800',
+        owner: 'shouhewu',
+        repo: 'gcc2ge_blog_comments',
+        oauth: {
+            client_id: '95558d24dce9ae0d619d',
+            client_secret: '3de0efd0cdbc2227c860d6b711a43410bb8d922d',
+        },
+    });
+    gitment.render('gitmentContainer')
+</script>
+
+
+
+
+
+    </div>
+    <button class="anchor"><i class="fa fa-anchor"></i></button>
+    <div class="right">
+        <div class="wrap">
+
+            <!-- Content -->
+            <div class="side content">
+                <div>
+                    Content
+                </div>
+                <ul id="content-side" class="content-ul">
+                    <!-- 
+                    <li><a href="#similar_posts">Similar Posts</a></li>
+                     -->
+                    <li><a href="#comments">评论</a></li>
+                </ul>
+            </div>
+            <!-- 其他div框放到这里 -->
+            <!-- <div class="side">bbbb</div> -->
+            <!-- <div class="side">
+                <div>
+                    <i class="fa fa-user"></i>
+                    公众号
+                </div>
+                <img width="100%" height="100%" src="/assets/qrcode.jpg">
+            </div> -->
+        </div>
+    </div>
+</div>
+<script>
+/**
+ * target _blank
+ */
+(function() {
+    var aTags = document.querySelectorAll('article a:not([id])')
+    for (var i = 0; i < aTags.length; i++) {
+        aTags[i].setAttribute('target', '_blank')
+    }
+}());
+</script>
+<script src="/js/pageContent.js " charset="utf-8"></script>
+
+
+    <footer class="site-footer">
+
+
+    <div class="wrapper">
+
+        <p class="description">
+             本站记录我区块链之旅的沿途风景！ 
+        </p>
+        <p class="contact">
+            Contact me at: 
+            <a href="https://github.com/gcc2ge" title="GitHub"><i class="fa fa-github" aria-hidden="true"></i></a>  
+            <a href="mailto:1414786333@qq.com" title="email"><i class="fa fa-envelope-o" aria-hidden="true"></i></a>  
+            <a href="http://weibo.com/1735192155" title="Weibo"><i class="fa fa-weibo" aria-hidden="true"></i></a>  
+            <a href="https://www.zhihu.com/people/wu-shou-he" title="Zhihu"><i class="iconfont icon-daoruzhihu"></i></a>  
+            <a href="https://twitter.com/gcc2ge" title="Twitter"><i class="fa fa-twitter" aria-hidden="true"></i></a>  
+            <a href="https://www.facebook.com/wushouhe" title="Facebook"><i class="fa fa-facebook-official" aria-hidden="true"></i></a>   
+            <a href="https://www.linkedin.com/in/gcc2ge" title="LinkedIn"><i class="fa fa-linkedin" aria-hidden="true"></i></a>  
+        </p>
+        <p>
+            本站总访问量<span id="busuanzi_value_site_pv"></span>次，本站访客数<span id="busuanzi_value_site_uv"></span>人次，本文总阅读量<span id="busuanzi_value_page_pv"></span>次
+        </p>
+        <p class="power">
+            <span>
+                Site powered by <a href="https://jekyllrb.com/">Jekyll</a> & <a href="https://pages.github.com/">Github Pages</a>.
+            </span>
+            <span>
+                Theme designed by <a href="https://github.com/gcc2ge">gcc2ge</a>.
+            </span>
+        </p>
+    </div>
+</footer>
+<script async src="https://dn-lbstatics.qbox.me/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+    <div class="back-to-top">
+    <a href="#top" data-scroll>
+        <i class="fa fa-arrow-up" aria-hidden="true"></i>
+    </a>
+</div>
+
+    <script src=" /js/main.js " charset="utf-8"></script>
+    <script src=" /js/smooth-scroll.min.js " charset="utf-8"></script>
+    <!-- <script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script> -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]}});
+    </script>
+    <script type="text/javascript" async src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS_CHTML">
+    </script>
+
+
+    <script type="text/javascript">
+      smoothScroll.init({
+        speed: 500, // Integer. How fast to complete the scroll in milliseconds
+        easing: 'easeInOutCubic', // Easing pattern to use
+        offset: 20, // Integer. How far to offset the scrolling anchor location in pixels
+      });
+    </script>
+    <!-- <script src=" /js/scroll.min.js " charset="utf-8"></script> -->
+  </body>
+
+</html>
