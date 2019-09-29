@@ -214,7 +214,7 @@
 
 <p>B链接收到IBCPacketPostTx交易后开始执行，首先通过A链中的Validator校验IBCUpdateChainTx中的区块头是否是A链的，然后校验IBCPacketPostTx中跨链交易的Merkle proof是否等于IBCUpdateChainTx中的区块头hash。当所有校验全部通过时B链开始执行相关操作。</p>
 
-<p><img src="/assets/2019-09-13/ibc_process.png" alt="ibc_process" /></p>
+<p><img src="/assets/2019-09-13/ibc_process.svg" alt="ibc_process" /></p>
 
 <h2 id="同构跨链实现方法">同构跨链实现方法</h2>
 
