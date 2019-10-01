@@ -30,6 +30,14 @@ round-based协议运行过程如下：
 
 ![round](/assets/2019-08-11/round.jpg)
 
+
+round-based协议是一个状态机，主要有 NewHeigh -> Propose -> Prevote -> Precommit -> Commit 一共 5 个状态。上述每个状态都被称为一个Step，首尾的 NewHeigh和Commit这两个Steps被称为特殊的 Step，而中间循环三个Steps 则被称为一个 Round，是共识阶段，也是也是算法的核心原理所在。一个块的最终提交（Commit）可能需要多个Round过程，这是因为有许多原因可能会导致当前Round不成功（比如出块节点Offline，提出的块是无效块，收到的Prevote或者Precommit票数不够 +2/3 等等），出现这些情况的话，解决方案就是移步到下一轮，或者增加 timeout 时间）。
+
+当区块链达到一个新的高度时进入NewHeight阶段，接下来Propose阶段会提交一个proposal，prevote阶段会对收到的proposal进行prevote投票，在precommit阶段收集到+2/3prevote投票后对block进行precommit投票，如果收集到+2/3precommit投票后进入commit阶段，如果没有收集到+2/3precommit投票会进入再次进入propose阶段。在共识阶段期间如果收到+2/3commit投票那么直接进入commit阶段。
+
+以上就是算法运行的整体过程，接下来分阶段来阐述各个阶段。
+
+
 ## Proposal
 
 在每一轮开始前会通过round-robin方式选出一个proposer，选出的proposal会提交这一轮的proposal。proposer的选择规则请查看之前的一篇文章[出块节点选择](http://www.whatsblockchain.com/2019/08/12/深入Tendermint-Validator/)
@@ -46,15 +54,22 @@ Round-based协议的第一个步骤是Propose，在propose开始阶段，被选�
 
 ## Precommit
 
-在precommit开始阶段，每个Validator会判断，是否
+在precommit开始阶段，每个Validator会判断，如果收集到了超过2/3 prevote投票，那么为这个区块签名并广播precommit投票，并且当前Validator会锁定在这个区块上，同时释放之前锁定的区块，一个Validator一次只能锁定在一个区块上。如果一个Validator收集到超过2/3空区块（nil)的prevote投票，那么释放之前锁定的区块。处于锁定状态的Validator会为锁定的区块收集prevote投票，并把这些投票打成包放入proof-of-lock中，proof-of-lock会在之后的propose阶段用到。如果一个Validator没有收集到超过2/3的prevote投票，那么它不会锁定在任何区块上。这里，介绍一个重要概念：PoLC，全称为 Proof of Lock Change，表示在某个特定的高度和轮数(height, round)，对某个块或 nil (空块)超过总结点 2/3 的Prevote投票集合，简单来说 PoLC 就是 Prevote 的投票集。
+
+在precommit阶段后期，如果Validator收集到超过2/3的precommit投票，那么Validator进入到commit阶段。否则进入下一轮的propose阶段。
 
 ## Commit
 
-![pbft](/assets/2019-08-11/pbft.png)
+commit阶段分为两个并行的步骤：
+1. Validator收到了被全网commit的区块，Validator会为这个区块广播一个commit投票。
+2. Validator需要为被全网络precommit的区块，收集到超过2/3commit投票。
 
-prevote 收到2/3 prevote投票，表示有2/3的Validator对proposal进行确认，但是这是不能直接进行commit，因为这时不能确认是否有2/3的Validator都收到2/3prevote。
-这时需要再发起一轮投票，确保有2/3的Validator都收到了
+一旦两个条件全部满足了，节点会将commitTime设置到当前时间上，并且会进入NewHeight阶段。
 
-## 不会分叉
+在整个共识过程的任何阶段，一旦节点收到超过2/3commit投票，那么它会立刻进入到commit阶段。
 
-## 总结
+## 为什么不会分叉
+
+如果小于1/3节点是拜占庭节点（如果大于等于1/3，那么共识就没法达成了）。当validator commit了区块B，那么表示有大于2/3的节点在R轮投了precommit，这表示至少有大于1/3节点（大于1/3节点哪儿来的呢，就是大于2/3减去小于1/3，为什么是这么算呢，有人说不是有大于2/3的节点投了precommit那么这些人不都是诚实节点吗，当然不是了，拜占庭节点的意思它工作随性，有时候正确有时候失败，假设这个时候所有的拜占庭节点正确的工作了，所以都算在在+2/3节点内，所以这么算了）被lock在了R‘>R。如果这个时候有针对同一区块高度的投票，那么由于这+1/3节点被lock在了R’轮，所以不会有+2/3的节点投prevote，也就不会在同一高度达成一个新的共识区块，所以就不会分叉。
+
+所以Tendermint不分叉是基于它是BFT共识，然后加上LockedBlock共同完成。
