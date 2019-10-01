@@ -1,6 +1,6 @@
 ---
 layout: post
-title:  "深入Tendermint---PBFT共识算法"
+title:  "深入Tendermint---共识算法"
 date:   2019-08-12 12:00:00
 categories: Tendermint
 tags: Tendermint 区块链共识算法
