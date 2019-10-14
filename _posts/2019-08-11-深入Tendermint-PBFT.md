@@ -18,7 +18,7 @@ author: 吴寿鹤
 
 ## Round-based协议
 
-在Tendermint中一共有三种类型的投票：prevote,precommit和commit。当一个block被全网络commit的话，以为着这个block已经被全网超过2/3的Validator签名并广播了。
+在Tendermint中一共有三种类型的投票：prevote,precommit和commit。当一个block被全网络commit的话，意味着这个block已经被全网超过2/3的Validator签名并广播了。
 
 vote数据结构如下：
 
