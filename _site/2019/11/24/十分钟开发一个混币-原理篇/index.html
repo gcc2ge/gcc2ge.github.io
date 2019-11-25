@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>十分钟开发一个混币-原理篇</title>
+    <meta name="description" content="混币的目的是切断加密货币交易中发送方与接受方的联系，提高加密货币的隐私性和匿名性，使第三方更难追踪加密货币的用途以及它属于谁。举个生活中的例子：游客向庙里功德箱中仍香火钱，所有的游客仍的都是同一个年份的一元硬币，这时有一个第三方在一旁观察，他可以知道谁在什么时间扔进去多少个硬币。但是当小沙弥从功德箱中取钱的时候，...">
+
+    <link rel="shortcut icon" href="/favicon.ico?111" type="image/x-icon">
+    <link rel="icon" href="/favicon.ico?" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://at.alicdn.com/t/font_8v3czwksspqlg14i.css">
+    <link rel="stylesheet" href="/css/main.css ">
+    <link rel="canonical" href="https://gcc2ge.github.io/2019/11/24/%E5%8D%81%E5%88%86%E9%92%9F%E5%BC%80%E5%8F%91%E4%B8%80%E4%B8%AA%E6%B7%B7%E5%B8%81-%E5%8E%9F%E7%90%86%E7%AF%87/">
+    <link rel="alternate" type="application/rss+xml" title="gcc2ge" href="https://gcc2ge.github.io/feed.xml ">
+
+
+    <script>
+    // 百度统计代码
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "//hm.baidu.com/hm.js?9af0452214522472f44968f5a652e2f0";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+
+
+    <script>
+    // google analytics
+      (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+      (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+      m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+      })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+      ga('create', 'UA-145440251-1', 'auto');
+      ga('send', 'pageview');
+
+    </script>
+
+
+
+</head>
+
+
+  <body>
+
+    <header id="top">
+    <div class="wrapper">
+        <a href="/" class="brand">gcc2ge</a>
+        <small>区块链早期先行者</small>
+        <button id="headerMenu" class="menu"><i class="fa fa-bars"></i></button>
+        <nav id="headerNav">
+            <ul>
+                <li>
+                    
+                    <a href="/">
+                    
+                        <i class="fa fa-home"></i>Home
+                    </a>
+                </li>
+
+                
+                    
+                    <li>
+                        
+                        <a href="/archive/">
+                        
+                            <i class="fa fa-archive"></i>Archives
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/category/">
+                        
+                            <i class="fa fa-th-list"></i>Categories
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/tag/">
+                        
+                            <i class="fa fa-tags"></i>Tags
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/about/">
+                        
+                            <i class="fa fa-heart"></i>About
+                        </a>
+                    </li>
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            </ul>
+        </nav>
+    </div>
+</header>
+
+
+        <div class="page clearfix" post>
+    <div class="left">
+        <h1>十分钟开发一个混币-原理篇</h1>
+        <div class="label">
+
+            <div class="label-card">
+                <i class="fa fa-calendar"></i>2019-11-24
+            </div>
+
+            <div class="label-card">
+                <i class="fa fa-user"></i>吴寿鹤
+                
+            </div>
+
+            <div class="label-card">
+                
+            </div>
+
+            <div class="label-card">
+            
+
+
+<!-- <span class="point">•</span> -->
+<span class="categories">
+  <i class="fa fa-th-list"></i>
+  
+    
+        <a href="/category/#零知识证明" title="Category: 零知识证明" rel="category">零知识证明</a>
+    
+  
+
+  <!-- <span class="point">•</span> -->
+</span>
+
+
+            </div>
+
+            <div class="label-card">
+            
+<!-- <span class="point">•</span> -->
+<span class="pageTag">
+  <i class="fa fa-tags"></i>
+  
+    
+        <!--a href="/tag/#%E9%9B%B6%E7%9F%A5%E8%AF%86%E8%AF%81%E6%98%8E" title="Tag: 零知识证明" rel="tag">零知识证明</a-->
+        <a href="/tag/#零知识证明" title="Tag: 零知识证明" rel="tag">零知识证明</a>
+    
+  
+
+</span>
+
+            </div>
+
+        </div>
+        <hr>
+        <article itemscope itemtype="http://schema.org/BlogPosting">
+        <ul id="markdown-toc">
+  <li><a href="#为什么需要混币隐私币" id="markdown-toc-为什么需要混币隐私币">为什么需要混币/隐私币</a>    <ul>
+      <li><a href="#匿名" id="markdown-toc-匿名">匿名</a></li>
+      <li><a href="#货币可互换行" id="markdown-toc-货币可互换行">货币可互换行</a></li>
+    </ul>
+  </li>
+  <li><a href="#用零知识证明解决隐私" id="markdown-toc-用零知识证明解决隐私">用零知识证明解决隐私</a>    <ul>
+      <li><a href="#零知识证明" id="markdown-toc-零知识证明">零知识证明</a></li>
+    </ul>
+  </li>
+  <li><a href="#总结" id="markdown-toc-总结">总结</a></li>
+</ul>
+
+<p>混币的目的是切断加密货币交易中发送方与接受方的联系，提高加密货币的隐私性和匿名性，使第三方更难追踪加密货币的用途以及它属于谁。</p>
+
+<p>举个生活中的例子：
+游客向庙里功德箱中仍香火钱，所有的游客仍的都是同一个年份的一元硬币，这时有一个第三方在一旁观察，他可以知道谁在什么时间扔进去多少个硬币。但是当小沙弥从功德箱中取钱的时候，他无法分别取出的硬币是由谁扔进去的。</p>
+
+<p>这里功德箱就起到一个混币的功能，游客使用功德箱可以快速高效地将自己的资金与其他的资金进行混合，这里功德箱有个缺陷，游客仍进去的币其实谁都可以取出没有限制，所以我们需要在提款人与混币后的加密货币之间创建随机的联系，我们将使用零知识证明来解决在不暴露相关信息的情况下，证明加密货币所有权的问题。</p>
+
+<h2 id="为什么需要混币隐私币">为什么需要混币/隐私币</h2>
+
+<p>最主要的原因是混币帮我们解决了匿名与隐私以及货币可互换性的问题。</p>
+
+<h3 id="匿名">匿名</h3>
+
+<p>目前公链（比特币）的匿名只起到假名的作用，例如现实生活中的人可以生成任意多的公私钥对，用这些公钥在链上发送或接受每笔交易，这些公钥就充当他们的假名。如果外界不知道你和公钥的关系，他们就无法把你和你的交易历史关联起来，只要有人能把你跟公钥联系起来，就可以顺藤摸瓜找到你过去的交易历史。目前不没有办法阻止第三方将我们和我们的公钥联系起来。</p>
+
+<p>为了直观理解上面的文字，举一个例子来说明：
+作家一般都会用一个假名与读者互动，比如，《哈利波特》的作者 乔安妮·罗琳 总是以“J.K.罗琳”的名义出版作品。她为什么这样做？很可能是因为她想过正常人的生活，不让别人发现她是一个知名作家。不幸的是，一旦你被曝光，假名就变得毫无意义。就好像一旦我知道 乔安妮·罗琳 就是 J.K.罗琳，我会立即把她与她写过的每一件作品联系起来，并且意识到她一年的版税可能都比我一辈子赚的钱还要多。</p>
+
+<p>到这里我们回答了需要隐私币的第一个理由：隐私币可以能实现完全匿名且不可追踪。</p>
+
+<h3 id="货币可互换行">货币可互换行</h3>
+
+<p>流通性使货币具有了内在可互换性，可互换性意味着商品/物品/货币可以完全互换。如果说1BTC如论如何都价值1BTC，无论它来自何处或之前被用于什么其他用途。但是加密货币具有极度透明性，我们可以追踪到与某一特定货币的所有相关历史交易，这样一来，人们一旦发现某个货币是“污点”货币（俗称“黑钱”）就可以拒绝接受这种货币。如果这种情况大规模发生，加密货币将不再是可互换的因为“干净”的货币比“污点”货币具有更大价值。</p>
+
+<p>不可互换的货币会给用户带来额外的负担，用户为了避免不小心买入“污点”货币，那么用户就会被迫检查他们购买的每笔货币的交易历史。</p>
+
+<p>到这里我们回答了需要隐私币的第二个理由：由于隐私币无法查看货币的交易记录，所以减少了货币不可互换性的问题。</p>
+
+<h2 id="用零知识证明解决隐私">用零知识证明解决隐私</h2>
+
+<p>为了在提款人与混币后的加密货币之间创建随机的联系，需要使用零知识证明来解决在不暴露相关信息的情况下，证明加密货币所有权的问题。那什么是零知识证明，为什么零知识证明可以在不揭露敏感信息的情况下也可以证明你知道某个秘密呢？</p>
+
+<h3 id="零知识证明">零知识证明</h3>
+
+<p>接下来只从使用零知识证明的角度来讲解，让大家能从一个宏观的视角看零知识证明是如何被使用的，至于零知识证明的细节，如果大家感兴趣可以持续关注我的公众号，在之后的文章中我会用通俗的方法来分享零知识证明 <code class="highlighter-rouge">^_^</code> 。</p>
+
+<p><img src="https://note.youdao.com/yws/public/resource/95666bfab01aa1132ec79394cf5bded1/xmlnote/WEBRESOURCE5c4d61045faadd469ddf4e82ffdcf90e/19177" alt="img" /></p>
+
+<p>上图是使用零知识证明的一般过程，这里我们将circuit看作是一个黑盒，在circuit中会执行一些约束，这些约束是与要解决的问题是相关的，比如x+y=5。接下来从Prover向circuit中传入两个值：Private input（值：2），public input （值：3），接下来circuit会进行一系列的运算并检查约束是否满足（2+3=5），然后输出一个proof。Proverb将proof以及public input发送给Verifier，Verifier使用proof，public input 进行运算来验证proof是否正确，如果正确则返回true，错误则返回false。</p>
+
+<p>这里Private input是不对外揭露的，只有prover自己知道这个值。public input是prover与Verifier之间共享的一个值。所以上面的过程可以总结为，prover 在不揭露Private input 的情况下向Verifier证明自己知道一个值能满足（x+3=5)。</p>
+
+<p>基于circuit的零知识证明被称为通用零知识证明，通用零知识证明会将一个计算问题转化成circuit，接下以zk-Snark为例来说明，下图是zk-Snark流程图：</p>
+
+<p><img src="https://note.youdao.com/yws/public/resource/95666bfab01aa1132ec79394cf5bded1/xmlnote/WEBRESOURCE7a0b79fb8637059f7011d415e134bb82/19201" alt="img" /></p>
+
+<p>首先，zk-SNARK不能直接用于解决任何计算问题，我们必须先把问题转换成正确的“形式”来处理，这种形式叫做 “quadratic arithmetic problem”(QAP)，在进行QAP 转换的同时，我们可以用Private input ，public input创建一个对应的解，称为QAP的witness。只有prover用这个witness来生成proof。</p>
+
+<p>如上图所示：</p>
+
+<ol>
+  <li>首先得有一个计算问题，这个问题一般是NP问题</li>
+  <li>然后将计算问题做一个等价转换变成QAP，步骤如下：
+    <ul>
+      <li>将计算问题拍平变成circuit</li>
+      <li>接下来我们要把circuit转化成 R1CS(rank-1 constraint system，一阶约束系统)。R1CS 是一个由三向量组 (a,b,c) 组成的序列，R1CS 有个解向量 s，s 必须满足符号表示向量的内积运算 a.s * b.s - c.s = 0，这里的解向量s就是witness</li>
+      <li>接下来我们要做的是将 R1CS 转化成 QAP 形式，这两者的区别是 QAP 使用多项式来代替点积运算，他们所实现的逻辑完全相同。</li>
+    </ul>
+  </li>
+  <li>接下的是比较重要的一步trusted setup，trusted setup会生成两个值PK，VK，truseted setup的目的是实现零交互验证，它生成的PK，VK相当于是一个“上帝”由它来帮我们做一些挑战，来验证prover。</li>
+  <li>prover会用PK已经witness生成一个proof交给Verifier</li>
+  <li>Verifier拿到这个proof会用VK做一些校验，这一步发生在链上，有链上的节点或智能合约来做校验。</li>
+</ol>
+
+<p>到这里，你已经基本掌握了zk-Snark的运作原理，虽然还有些细节不明白不过没关系，这并不影响你利用zk-snark来做项目，有关zk-snark的细节我将在之后的文章中有介绍。</p>
+
+<h2 id="总结">总结</h2>
+
+<p>混币的目的是切断加密货币交易中发送方与接受方的联系，发送方利用混币系统将自己的钱与其他人的钱进行混合，接受方利用零知识证明来证明有某一个混币的所有全，从而进行转账交易。</p>
+
+<p>现在已经将实现一个混币所需要的原理都已经全部说完了，在下一个篇中将开始进入实操阶段，动手实现一个混币。</p>
+
+        </article>
+        <hr>
+
+        <!-- 
+        
+            
+            
+                
+                    
+                
+            
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+            
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+            
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+            
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+            
+                
+                    
+                
+            
+        
+         -->
+
+        <div class="post-recent">
+    <div class="pre">
+        
+        <p><strong>上一篇</strong> <a href="/2019/09/13/cosmos%E8%B7%A8%E9%93%BE%E5%8D%8F%E8%AE%AE/">Cosmos跨链协议</a></p>
+        
+    </div>
+    <div class="nex">
+
+        
+    </div>
+</div>
+
+
+        <h2 id="comments">Comments</h2>
+        
+
+
+
+
+
+
+
+
+
+<div id="gitmentContainer"></div>
+<link rel="stylesheet" href="https://imsun.github.io/gitment/style/default.css">
+<script src="https://imsun.github.io/gitment/dist/gitment.browser.js"></script>
+<script>
+    var gitment = new Gitment({
+        id: '2019-11-24 20:00:00 +0800',
+        owner: 'shouhewu',
+        repo: 'gcc2ge_blog_comments',
+        oauth: {
+            client_id: '95558d24dce9ae0d619d',
+            client_secret: '3de0efd0cdbc2227c860d6b711a43410bb8d922d',
+        },
+    });
+    gitment.render('gitmentContainer')
+</script>
+
+
+
+
+
+    </div>
+    <button class="anchor"><i class="fa fa-anchor"></i></button>
+    <div class="right">
+        <div class="wrap">
+
+            <!-- Content -->
+            <div class="side content">
+                <div>
+                    Content
+                </div>
+                <ul id="content-side" class="content-ul">
+                    <!--  -->
+                    <li><a href="#comments">评论</a></li>
+                </ul>
+            </div>
+            <!-- 其他div框放到这里 -->
+            <!-- <div class="side">bbbb</div> -->
+            <!-- <div class="side">
+                <div>
+                    <i class="fa fa-user"></i>
+                    公众号
+                </div>
+                <img width="100%" height="100%" src="/assets/qrcode.jpg">
+            </div> -->
+        </div>
+    </div>
+</div>
+<script>
+/**
+ * target _blank
+ */
+(function() {
+    var aTags = document.querySelectorAll('article a:not([id])')
+    for (var i = 0; i < aTags.length; i++) {
+        aTags[i].setAttribute('target', '_blank')
+    }
+}());
+</script>
+<script src="/js/pageContent.js " charset="utf-8"></script>
+
+
+    <footer class="site-footer">
+
+
+    <div class="wrapper">
+
+        <p class="description">
+             本站记录我区块链之旅的沿途风景！ 
+        </p>
+        <p class="contact">
+            Contact me at: 
+            <a href="https://github.com/gcc2ge" title="GitHub"><i class="fa fa-github" aria-hidden="true"></i></a>  
+            <a href="mailto:1414786333@qq.com" title="email"><i class="fa fa-envelope-o" aria-hidden="true"></i></a>  
+            <a href="http://weibo.com/1735192155" title="Weibo"><i class="fa fa-weibo" aria-hidden="true"></i></a>  
+            <a href="https://www.zhihu.com/people/wu-shou-he" title="Zhihu"><i class="iconfont icon-daoruzhihu"></i></a>  
+            <a href="https://twitter.com/gcc2ge" title="Twitter"><i class="fa fa-twitter" aria-hidden="true"></i></a>  
+            <a href="https://www.facebook.com/wushouhe" title="Facebook"><i class="fa fa-facebook-official" aria-hidden="true"></i></a>   
+            <a href="https://www.linkedin.com/in/gcc2ge" title="LinkedIn"><i class="fa fa-linkedin" aria-hidden="true"></i></a>  
+        </p>
+        <p>
+            本站总访问量<span id="busuanzi_value_site_pv"></span>次，本站访客数<span id="busuanzi_value_site_uv"></span>人次，本文总阅读量<span id="busuanzi_value_page_pv"></span>次
+        </p>
+        <p class="power">
+            <span>
+                Site powered by <a href="https://jekyllrb.com/">Jekyll</a> & <a href="https://pages.github.com/">Github Pages</a>.
+            </span>
+            <span>
+                Theme designed by <a href="https://github.com/gcc2ge">gcc2ge</a>.
+            </span>
+        </p>
+    </div>
+</footer>
+<script async src="https://dn-lbstatics.qbox.me/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+    <div class="back-to-top">
+    <a href="#top" data-scroll>
+        <i class="fa fa-arrow-up" aria-hidden="true"></i>
+    </a>
+</div>
+
+    <script src=" /js/main.js " charset="utf-8"></script>
+    <script src=" /js/smooth-scroll.min.js " charset="utf-8"></script>
+    <!-- <script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script> -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]}});
+    </script>
+    <script type="text/javascript" async src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS_CHTML">
+    </script>
+
+
+    <script type="text/javascript">
+      smoothScroll.init({
+        speed: 500, // Integer. How fast to complete the scroll in milliseconds
+        easing: 'easeInOutCubic', // Easing pattern to use
+        offset: 20, // Integer. How far to offset the scrolling anchor location in pixels
+      });
+    </script>
+    <!-- <script src=" /js/scroll.min.js " charset="utf-8"></script> -->
+  </body>
+
+</html>
