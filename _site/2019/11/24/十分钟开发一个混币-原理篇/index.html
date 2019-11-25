@@ -226,7 +226,7 @@
 
 <p>接下来只从使用零知识证明的角度来讲解，让大家能从一个宏观的视角看零知识证明是如何被使用的，至于零知识证明的细节，如果大家感兴趣可以持续关注我的公众号，在之后的文章中我会用通俗的方法来分享零知识证明 <code class="highlighter-rouge">^_^</code> 。</p>
 
-<p><img src="https://note.youdao.com/yws/public/resource/95666bfab01aa1132ec79394cf5bded1/xmlnote/WEBRESOURCE5c4d61045faadd469ddf4e82ffdcf90e/19177" alt="img" /></p>
+<p><img src="../assets/2019-11-24/zkp.png" alt="img" /></p>
 
 <p>上图是使用零知识证明的一般过程，这里我们将circuit看作是一个黑盒，在circuit中会执行一些约束，这些约束是与要解决的问题是相关的，比如x+y=5。接下来从Prover向circuit中传入两个值：Private input（值：2），public input （值：3），接下来circuit会进行一系列的运算并检查约束是否满足（2+3=5），然后输出一个proof。Proverb将proof以及public input发送给Verifier，Verifier使用proof，public input 进行运算来验证proof是否正确，如果正确则返回true，错误则返回false。</p>
 
@@ -234,7 +234,7 @@
 
 <p>基于circuit的零知识证明被称为通用零知识证明，通用零知识证明会将一个计算问题转化成circuit，接下以zk-Snark为例来说明，下图是zk-Snark流程图：</p>
 
-<p><img src="https://note.youdao.com/yws/public/resource/95666bfab01aa1132ec79394cf5bded1/xmlnote/WEBRESOURCE7a0b79fb8637059f7011d415e134bb82/19201" alt="img" /></p>
+<p><img src="../assets/2019-11-24/snark.png" alt="img" /></p>
 
 <p>首先，zk-SNARK不能直接用于解决任何计算问题，我们必须先把问题转换成正确的“形式”来处理，这种形式叫做 “quadratic arithmetic problem”(QAP)，在进行QAP 转换的同时，我们可以用Private input ，public input创建一个对应的解，称为QAP的witness。只有prover用这个witness来生成proof。</p>
 
