@@ -202,17 +202,17 @@
 
 <p>首先回顾一下功德箱的第一个特点：“所有游客向功德箱中放入都是同一年份的一元硬币”，这个特性保证了在功德箱中的硬币都是一模一样的并且无法区分，这一特性是如何在<code class="highlighter-rouge">Merkle tree</code>中体现的？先看一下下面这张图，这张图中展示了所有与混币相关的操作，首先看一下如何让游客投入的硬币全部变成一模一样无法区分的硬币，这里用到的是<code class="highlighter-rouge">hash</code>算法，<code class="highlighter-rouge">hash</code>算法是不可逆的，也就是任何人都无法通过hash后的值推算出原始值是什么。利用<code class="highlighter-rouge">hash</code>函数的这一特点就可以将不同的硬币变成无法无法分辨的同质硬币了。具体操作看下面的图，图中最后一行是原始货币（游客要捐的香火钱），接下来原始货币会被<code class="highlighter-rouge">hash</code>函数进行处理变成<code class="highlighter-rouge">commitment</code>（混淆之后的货币），<code class="highlighter-rouge">commitment</code>会被添加到<code class="highlighter-rouge">Merkle tree</code>的叶子节点中，至此利用<code class="highlighter-rouge">Merkle tree</code>已经完成了功德箱的第一个特点。</p>
 
-<p><img src="https://note.youdao.com/yws/public/resource/95666bfab01aa1132ec79394cf5bded1/xmlnote/WEBRESOURCEedf0dfe6e82a0d75e3288c85ea4f75bd/19596" alt="img" /></p>
+<p><img src="/assets/2019-12-02/mt.png" alt="img" /></p>
 
 <p>接下来是功德箱的第二个特性：“使用零知识证明解决在不暴露相关信息的情况下，证明加密货币所有权的问题”。先看第一个问题如何证明加密货币所有权的问题，由于功德箱是通过<code class="highlighter-rouge">Merkle tree</code>实现，所以证明是否有某个货币所有权的问题就转化成是否可以证明你拥有<code class="highlighter-rouge">Merkle tree</code>上某个叶子节点的<code class="highlighter-rouge">preimage</code>（原始货币）同时能给出从这个叶子节点到<code class="highlighter-rouge">Merkle tree</code>根之间的路径也就是<code class="highlighter-rouge">Merkle path</code>。为了便于理解，接下来通过一个例子来说明，请看下图：</p>
 
-<p><img src="https://note.youdao.com/yws/public/resource/95666bfab01aa1132ec79394cf5bded1/xmlnote/WEBRESOURCE0894023f0cc75b1fc707185ed9fa4dfb/19554" alt="img" /></p>
+<p><img src="/assets/2019-12-02/mt_proof.png" alt="img" /></p>
 
 <p>当小沙弥来到功德箱前，并想取走图中绿色方块（<code class="highlighter-rouge">cmt2</code>）中的钱，那么他首先需要提供<code class="highlighter-rouge">cmt2</code>的<code class="highlighter-rouge">preimage</code>也就是图中的黄色小方块（<code class="highlighter-rouge">sk2</code>)，同时要提供一个从<code class="highlighter-rouge">cmt2</code>到<code class="highlighter-rouge">root</code>之间的<code class="highlighter-rouge">Merkle path</code>也就是图中标红的小方块（<code class="highlighter-rouge">cmt1</code>,<code class="highlighter-rouge">h2</code>)，还有一个<code class="highlighter-rouge">Merkle path索引(1,0)</code>索引是<code class="highlighter-rouge">(cmt1,h2)</code>在<code class="highlighter-rouge">Merkle tree</code>中的位置，索引看用于计算<code class="highlighter-rouge">nullifier</code>以及从<code class="highlighter-rouge">merkle path</code>计算<code class="highlighter-rouge">merkle root</code>。</p>
 
 <p>接下来需要解决的是如何在不暴露隐私的情况下能向他人证明我们拥有<code class="highlighter-rouge">cmt2</code>的<code class="highlighter-rouge">preimage</code>(<code class="highlighter-rouge">sk2</code>)，要解决这个问题就需要零知识证明。请看下面这张图，这张图的作用在上一篇中已经介绍过，这张图演示了零知识证明生成以及校验的过程，在生成零知识证明的时候需要有输入即：<code class="highlighter-rouge">Private input</code>，<code class="highlighter-rouge">Public Input</code>，然后经过电路运算后会产生一个<code class="highlighter-rouge">proof</code>，接下来将<code class="highlighter-rouge">proof</code>交给<code class="highlighter-rouge">verify</code>校验即可。</p>
 
-<p><img src="https://note.youdao.com/yws/public/resource/95666bfab01aa1132ec79394cf5bded1/xmlnote/WEBRESOURCE4292ca3184b2e2dc57b3bbecf3e410a6/19659" alt="img" /></p>
+<p><img src="/assets/2019-12-02/zkp_input.png" alt="img" /></p>
 
 <p>有关电路如何编写将在下个章节中介绍，这里先明确哪些是可以作为<code class="highlighter-rouge">public input</code>参数可以公开的，哪些是可以作为<code class="highlighter-rouge">private input</code>需要隐藏的。</p>
 
@@ -783,17 +783,17 @@ npm <span class="nb">install</span> <span class="nt">-g</span> snarkjs
   <li><code class="highlighter-rouge">Mixer</code>校验<code class="highlighter-rouge">proof</code>通过后，向<code class="highlighter-rouge">Bob</code>转0.01 ether</li>
 </ol>
 
-<p><img src="https://note.youdao.com/yws/public/resource/95666bfab01aa1132ec79394cf5bded1/xmlnote/E76788F0224248C0B59C7E7ED893B29E/20230" alt="img" /></p>
+<p><img src="/assets/2019-12-02/send_mixcoin.svg" alt="img" /></p>
 
 <p>下图是我在<code class="highlighter-rouge">ropsten</code>上先存储0.01 ether，然后在取回0.01 ether</p>
 
-<p><img src="https://note.youdao.com/yws/public/resource/95666bfab01aa1132ec79394cf5bded1/xmlnote/1604D25B2A0C41D397809930A07D60DB/20203" alt="img" /></p>
+<p><img src="/assets/2019-12-02/1.png" alt="img" /></p>
 
 <p>下图是在<code class="highlighter-rouge">ropsten</code>上调用<code class="highlighter-rouge">Mixer</code>合约<code class="highlighter-rouge">deposit</code>方法的交易记录：
-<img src="https://note.youdao.com/yws/public/resource/95666bfab01aa1132ec79394cf5bded1/xmlnote/80AB6B718A0542A1B7A1224CE83F3665/20205" alt="img" /></p>
+<img src="/assets/2019-12-02/2.png" alt="img" /></p>
 
 <p>下图是在<code class="highlighter-rouge">ropsten</code>上调用<code class="highlighter-rouge">Mixer</code>合约<code class="highlighter-rouge">withdraw</code>方法的交易记录：
-<img src="https://note.youdao.com/yws/public/resource/95666bfab01aa1132ec79394cf5bded1/xmlnote/6CD89CFAA24E4161ABFEC5E163F4842A/20239" alt="img" /></p>
+<img src="/assets/2019-12-02/3.png" alt="img" /></p>
 
 <p>终于写完了<code class="highlighter-rouge">^_^</code>，需要源码的小伙伴可以关注公众号。</p>
 
