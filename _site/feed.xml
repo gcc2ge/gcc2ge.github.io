@@ -5,19 +5,98 @@
     <description></description>
     <link>https://gcc2ge.github.io/</link>
     <atom:link href="https://gcc2ge.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-    <pubDate>Mon, 25 Nov 2019 21:54:57 +0800</pubDate>
-    <lastBuildDate>Mon, 25 Nov 2019 21:54:57 +0800</lastBuildDate>
+    <pubDate>Tue, 03 Dec 2019 12:57:59 +0800</pubDate>
+    <lastBuildDate>Tue, 03 Dec 2019 12:57:59 +0800</lastBuildDate>
     <generator>Jekyll v3.8.1</generator>
     
       <item>
-        <title>十分钟开发一个混币-原理篇</title>
+        <title>十分钟开发零知识证明之混币 实操篇</title>
+        <description>上一篇我们梳理了一下混币的基本原理，在这一篇中我们开始动手实现一个混币。
+
+&lt;h2 id=&quot;merkle-tree&quot;&gt;Merkle Tree&lt;/h2&gt;
+
+混币中最主要的数据结构就是&lt;code class=&quot;highlighter-rouge&quot;&gt;Merkle tree&lt;/code&gt;，现在还是借助功德箱来分析如何利用&lt;code class=&quot;highlighter-rouge&quot;&gt;Merkle tree&lt;/code&gt;来实现混币功能的。
+
+首先回顾一下功德箱的第一个特点：“所有游客向功德箱中放入都是同一年份的一元硬币”，这个特性保证了在功德箱中的硬币都是一模一样的并且无法区分，这一特性是如何在&lt;code class=&quot;highlighter-rouge&quot;&gt;Merkle tree&lt;/code&gt;中体现的？先看一下下面这张图，这张图中展示了所有与混币相关的操作，首先看一下如何让游客投入的硬币全部变成一模一样无法区分的硬币，这里用到的是&lt;code class=&quot;highlighter-rouge&quot;&gt;hash&lt;/code&gt;算法，&lt;code class=&quot;highlighter-rouge&quot;&gt;hash&lt;/code&gt;算法是不可逆的，也就是任何人都无法通过hash后的值推算出原始值是什么。利用&lt;code class=&quot;highlighter-rouge&quot;&gt;hash&lt;/code&gt;函数的这一特点就可以将不同的硬币变成无法无法分辨的同质硬币了。具体操作看下面的图，图中最后一行是原始货币（游客要捐的香火钱），接下来原始货币会被&lt;code class=&quot;highlighter-rouge&quot;&gt;hash&lt;/code&gt;函数进行处理变成&lt;code class=&quot;highlighter-rouge&quot;&gt;commitment&lt;/code&gt;（混淆之后的货币），&lt;code class=&quot;highlighter-rouge&quot;&gt;commitment&lt;/code&gt;会被添加到&lt;code class=&quot;highlighter-rouge&quot;&gt;Merkle tree&lt;/code&gt;的叶子节点中，至此利用&lt;code class=&quot;highlighter-rouge&quot;&gt;Merkle tree&lt;/code&gt;已经完成了功德箱的第一个特点。
+
+&lt;img src=&quot;https://note.youdao.com/yws/public/resource/95666bfab01aa1132ec79394cf5bded1/xmlnote/WEBRESOURCEedf0dfe6e82a0d75e3288c85ea4f75bd/19596&quot; alt=&quot;img&quot; /&gt;
+
+接下来是功德箱的第二个特性：“使用零知识证明解决在不暴露相关信息的情况下，证明加密货币所有权的问题”。先看第一个问题如何证明加密货币所有权的问题，由于功德箱是通过&lt;code class=&quot;highlighter-rouge&quot;&gt;Merkle tree&lt;/code&gt;实现，所以证明是否有某个货币所有权的问题就转化成是否可以证明你拥有&lt;code class=&quot;highlighter-rouge&quot;&gt;Merkle tree&lt;/code&gt;上某个叶子节点的&lt;code class=&quot;highlighter-rouge&quot;&gt;preimage&lt;/code&gt;（原始货币）同时能给出从这个叶子节点到&lt;code class=&quot;highlighter-rouge&quot;&gt;Merkle tree&lt;/code&gt;根之间的路径也就是&lt;code class=&quot;highlighter-rouge&quot;&gt;Merkle path&lt;/code&gt;。为了便于理解，接下来通过一个例子来说明，请看下图：
+
+&lt;img src=&quot;https://note.youdao.com/yws/public/resource/95666bfab01aa1132ec79394cf5bded1/xmlnote/WEBRESOURCE0894023f0cc75b1fc707185ed9fa4dfb/19554&quot; alt=&quot;img&quot; /&gt;
+
+当小沙弥来到功德箱前，并想取走图中绿色方块（&lt;code class=&quot;highlighter-rouge&quot;&gt;cmt2&lt;/code&gt;）中的钱，那么他首先需要提供&lt;code class=&quot;highlighter-rouge&quot;&gt;cmt2&lt;/code&gt;的&lt;code class=&quot;highlighter-rouge&quot;&gt;preimage&lt;/code&gt;也就是图中的黄色小方块（&lt;code class=&quot;highlighter-rouge&quot;&gt;sk2&lt;/code&gt;)，同时要提供一个从&lt;code class=&quot;highlighter-rouge&quot;&gt;cmt2&lt;/code&gt;到&lt;code class=&quot;highlighter-rouge&quot;&gt;root&lt;/code&gt;之间的&lt;code class=&quot;highlighter-rouge&quot;&gt;Merkle path&lt;/code&gt;也就是图中标红的小方块（&lt;code class=&quot;highlighter-rouge&quot;&gt;cmt1&lt;/code&gt;,&lt;code class=&quot;highlighter-rouge&quot;&gt;h2&lt;/code&gt;)，还有一个&lt;code class=&quot;highlighter-rouge&quot;&gt;Merkle path索引(1,0)&lt;/code&gt;索引是&lt;code class=&quot;highlighter-rouge&quot;&gt;(cmt1,h2)&lt;/code&gt;在&lt;code class=&quot;highlighter-rouge&quot;&gt;Merkle tree&lt;/code&gt;中的位置，索引看用于计算&lt;code class=&quot;highlighter-rouge&quot;&gt;nullifier&lt;/code&gt;以及从&lt;code class=&quot;highlighter-rouge&quot;&gt;merkle path&lt;/code&gt;计算&lt;code class=&quot;highlighter-rouge&quot;&gt;merkle root&lt;/code&gt;。
+
+接下来需要解决的是如何在不暴露隐私的情况下能向他人证明我们拥有&lt;code class=&quot;highlighter-rouge&quot;&gt;cmt2&lt;/code&gt;的&lt;code class=&quot;highlighter-rouge&quot;&gt;preimage&lt;/code&gt;(&lt;code class=&quot;highlighter-rouge&quot;&gt;sk2&lt;/code&gt;)，要解决这个问题就需要零知识证明。请看下面这张图，这张图的作用在上一篇中已经介绍过，这张图演示了零知识证明生成以及校验的过程，在生成零知识证明的时候需要有输入即：&lt;code class=&quot;highlighter-rouge&quot;&gt;Private input&lt;/code&gt;，&lt;code class=&quot;highlighter-rouge&quot;&gt;Public Input&lt;/code&gt;，然后经过电路运算后会产生一个&lt;code class=&quot;highlighter-rouge&quot;&gt;proof&lt;/code&gt;，接下来将&lt;code class=&quot;highlighter-rouge&quot;&gt;proof&lt;/code&gt;交给&lt;code class=&quot;highlighter-rouge&quot;&gt;verify&lt;/code&gt;校验即可。
+
+&lt;img src=&quot;https://note.youdao.com/yws/public/resource/95666bfab01aa1132ec79394cf5bded1/xmlnote/WEBRESOURCE4292ca3184b2e2dc57b3bbecf3e410a6/19659&quot; alt=&quot;img&quot; /&gt;
+
+有关电路如何编写将在下个章节中介绍，这里先明确哪些是可以作为&lt;code class=&quot;highlighter-rouge&quot;&gt;public input&lt;/code&gt;参数可以公开的，哪些是可以作为&lt;code class=&quot;highlighter-rouge&quot;&gt;private input&lt;/code&gt;需要隐藏的。
+
+首先&lt;code class=&quot;highlighter-rouge&quot;&gt;sk2&lt;/code&gt;是不能公开的，一旦公开其他人也可以利用&lt;code class=&quot;highlighter-rouge&quot;&gt;sk2&lt;/code&gt;进行&lt;code class=&quot;highlighter-rouge&quot;&gt;hash&lt;/code&gt;运算生成&lt;code class=&quot;highlighter-rouge&quot;&gt;cmt2&lt;/code&gt;并且构造出一个&lt;code class=&quot;highlighter-rouge&quot;&gt;merkle path&lt;/code&gt;，然后进行提款。第二个不能公开的是&lt;code class=&quot;highlighter-rouge&quot;&gt;merkle path&lt;/code&gt;，因为一旦公开了&lt;code class=&quot;highlighter-rouge&quot;&gt;merkle path&lt;/code&gt;，其他人就知道你在&lt;code class=&quot;highlighter-rouge&quot;&gt;merkle tree&lt;/code&gt;上的某个叶子节点(&lt;code class=&quot;highlighter-rouge&quot;&gt;cmt2&lt;/code&gt;)上取了钱，在结合之前的充钱记录，就可以将发送方与接收方联系起来了，因为向功德箱中放入钱是可以知道谁向&lt;code class=&quot;highlighter-rouge&quot;&gt;Merkle tree&lt;/code&gt;上添加了哪个叶子节点的。
+
+所以取款方的&lt;code class=&quot;highlighter-rouge&quot;&gt;Private input&lt;/code&gt;为：
+
+&lt;ul&gt;
+  &lt;li&gt;sk&lt;/li&gt;
+  &lt;li&gt;Merkle path&lt;/li&gt;
+  &lt;li&gt;Merkle path index&lt;/li&gt;
+&lt;/ul&gt;
+
+小沙弥利用&lt;code class=&quot;highlighter-rouge&quot;&gt;Private input&lt;/code&gt;结合&lt;code class=&quot;highlighter-rouge&quot;&gt;zk-snark&lt;/code&gt;生成的&lt;code class=&quot;highlighter-rouge&quot;&gt;proof&lt;/code&gt;可以向公德箱提款了，这里有个问题由于公德箱并没有记录提款记录，那么同一个&lt;code class=&quot;highlighter-rouge&quot;&gt;proof&lt;/code&gt;就可以多次提款，为了防止重复提币，还需要&lt;code class=&quot;highlighter-rouge&quot;&gt;nullifier&lt;/code&gt;，&lt;code class=&quot;highlighter-rouge&quot;&gt;nullifier&lt;/code&gt;是通过&lt;code class=&quot;highlighter-rouge&quot;&gt;sk&lt;/code&gt;与&lt;code class=&quot;highlighter-rouge&quot;&gt;Merkle path index&lt;/code&gt;进行&lt;code class=&quot;highlighter-rouge&quot;&gt;hash&lt;/code&gt;运算产生的，&lt;code class=&quot;highlighter-rouge&quot;&gt;nullifier=hash(sk,merkle_path_index)&lt;/code&gt;。另外&lt;code class=&quot;highlighter-rouge&quot;&gt;Merkle tree&lt;/code&gt;的&lt;code class=&quot;highlighter-rouge&quot;&gt;root&lt;/code&gt;需要公开，不然功德箱没办法校验小沙弥用的&lt;code class=&quot;highlighter-rouge&quot;&gt;Merkle path&lt;/code&gt;是不是确实存在于功德箱里的&lt;code class=&quot;highlighter-rouge&quot;&gt;Merkle tree&lt;/code&gt;上，小沙弥用一个假的&lt;code class=&quot;highlighter-rouge&quot;&gt;Merkle path&lt;/code&gt;也能校验通过。
+
+提款方的&lt;code class=&quot;highlighter-rouge&quot;&gt;public input&lt;/code&gt;为：
+
+&lt;ul&gt;
+  &lt;li&gt;nullifier&lt;/li&gt;
+  &lt;li&gt;root&lt;/li&gt;
+&lt;/ul&gt;
+
+到目前为止，我们利用&lt;code class=&quot;highlighter-rouge&quot;&gt;Merkle tree&lt;/code&gt;实现了功德箱的两个特性，接下来就是电路的设计，电路设计使用的&lt;code class=&quot;highlighter-rouge&quot;&gt;Circom&lt;/code&gt;。
+
+&lt;h2 id=&quot;circom&quot;&gt;Circom&lt;/h2&gt;
+
+&lt;code class=&quot;highlighter-rouge&quot;&gt;Circom&lt;/code&gt;是一种用于编写零知识证明的算术电路的语言，&lt;code class=&quot;highlighter-rouge&quot;&gt;Circom&lt;/code&gt;简化了创建&lt;code class=&quot;highlighter-rouge&quot;&gt;zk-snark&lt;/code&gt;电路的复杂度。&lt;code class=&quot;highlighter-rouge&quot;&gt;Circom&lt;/code&gt;有个&lt;code class=&quot;highlighter-rouge&quot;&gt;template&lt;/code&gt;关键字，&lt;code class=&quot;highlighter-rouge&quot;&gt;template&lt;/code&gt;类似于&lt;code class=&quot;highlighter-rouge&quot;&gt;java&lt;/code&gt;面向对象语言中的&lt;code class=&quot;highlighter-rouge&quot;&gt;class&lt;/code&gt;，与&lt;code class=&quot;highlighter-rouge&quot;&gt;class&lt;/code&gt;一样定义好的模板可以在不同的电路或其他的项目中重用。
+
+下面就是一个模板的&lt;code class=&quot;highlighter-rouge&quot;&gt;example&lt;/code&gt;：
+
+&lt;div class=&quot;language-js highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;&lt;span class=&quot;nx&quot;&gt;template&lt;/span&gt; &lt;span class=&quot;nx&quot;&gt;NAND&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt; &lt;span class=&quot;p&quot;&gt;{&lt;/span&gt;
+    &lt;span class=&quot;nx&quot;&gt;signal&lt;/span&gt; &lt;span class=&quot;kr&quot;&gt;private&lt;/span&gt; &lt;span class=&quot;nx&quot;&gt;input&lt;/span&gt; &lt;span class=&quot;nx&quot;&gt;a&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;;&lt;/span&gt; &lt;span class=&quot;c1&quot;&gt;// Private input 隐私输入&lt;/span&gt;
+    &lt;span class=&quot;nx&quot;&gt;signal&lt;/span&gt; &lt;span class=&quot;nx&quot;&gt;input&lt;/span&gt; &lt;span class=&quot;nx&quot;&gt;b&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;;&lt;/span&gt; &lt;span class=&quot;c1&quot;&gt;// public input  公开输入&lt;/span&gt;
+    &lt;span class=&quot;nx&quot;&gt;signal&lt;/span&gt; &lt;span class=&quot;nx&quot;&gt;output&lt;/span&gt; &lt;span class=&quot;nx&quot;&gt;out&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;;&lt;/span&gt;
+
+    &lt;span class=&quot;c1&quot;&gt;// 约束&lt;/span&gt;
+    &lt;span class=&quot;nx&quot;&gt;out&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;&amp;lt;==&lt;/span&gt; &lt;span class=&quot;mi&quot;&gt;1&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;nx&quot;&gt;a&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;*&lt;/span&gt;&lt;span class=&quot;nx&quot;&gt;b&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;;&lt;/span&gt;
+    &lt;span class=&quot;nx&quot;&gt;a&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;*&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;nx&quot;&gt;a&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;mi&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;===&lt;/span&gt; &lt;span class=&quot;mi&quot;&gt;0&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;;&lt;/span&gt;
+    &lt;span class=&quot;nx&quot;&gt;b&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;*&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;nx&quot;&gt;b&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;mi&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;===&lt;/span&gt; &lt;span class=&quot;mi&quot;&gt;0&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;;&lt;/span&gt;
+&lt;span class=&quot;p&quot;&gt;}&lt;/span&gt;
+
+&lt;span class=&quot;nx&quot;&gt;component&lt;/span&gt; &lt;span class=&quot;nx&quot;&gt;main&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;nx&quot;&gt;NAND&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;();&lt;/span&gt;
+
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;code class=&quot;highlighter-rouge&quot;&gt;circom&lt;/code&gt;的语法类似于&lt;code class=&quot;highlighter-rouge&quot;&gt;javascript&lt;/code&gt;，所以学习的门槛并不是很高，同时&lt;code class=&quot;highlighter-rouge&quot;&gt;circom&lt;/code&gt;提供5个额外的操作符用于定义约束。
+
+&lt;code class=&quot;highlighter-rouge&quot;&gt;&amp;lt;==,==&amp;gt;&lt;/code&gt;操作符用于给&lt;code class=&quot;highlighter-rouge&quot;&gt;signal&lt;/code&gt;赋值，同时会生成一个等于约束。
+
+&lt;code class=&quot;highlighter-rouge&quot;&gt;&amp;lt;--,--&amp;gt;&lt;/code&gt;操作为赋值符号，用于给&lt;code class=&quot;highlighter-rouge&quot;&gt;signal&lt;/code&gt;赋值，但不生成任何约束。通常为了强制约束，可以与操作符&lt;code class=&quot;highlighter-rouge&quot;&gt;===&lt;/code&gt;一起使用。
+
+&lt;code class=&quot;highlighter-rouge&quot;&gt;===&lt;/code&gt;操作符定义了等于约束，约束必须简化为&lt;code class=&quot;highlighter-rouge&quot;&gt;a*b+c=0&lt;/code&gt;的形式，其中&lt;code class=&quot;highlighter-rouge&quot;&gt;a&lt;/code&gt;、&lt;code class=&quot;highlighter-rouge&quot;&gt;b&lt;/code&gt;和&lt;code class=&quot;highlighter-rouge&quot;&gt;c&lt;/code&gt;是&lt;code class=&quot;highlighter-rouge&quot;&gt;signal&lt;/code&gt;的线性组合。
+
+如上面例子中&lt;code class=&quot;highlighter-rouge&quot;&gt;a*(a-1) === 0&lt;/code&gt;，&lt;code class=&quot;highlighter-rouge&quot;&gt;b(b-1) === 0&lt;/code&gt;强制所有的&lt;code class=&quot;highlighter-rouge&quot;&gt;input&lt;/code&gt;必须是&lt;code class=&quot;highlighter-rouge&quot;&gt;0&lt;/code&gt;或&lt;code class=&quot;highlighter-rouge&quot;&gt;1&lt;/code&gt;。
+
+</description>
+        <pubDate>Mon, 02 Dec 2019 00:00:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2019/12/02/%E5%8D%81%E5%88%86%E9%92%9F%E5%BC%80%E5%8F%91%E9%9B%B6%E7%9F%A5%E8%AF%86%E8%AF%81%E6%98%8E%E4%B9%8B%E6%B7%B7%E5%B8%81-%E5%AE%9E%E6%93%8D%E7%AF%87/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2019/12/02/%E5%8D%81%E5%88%86%E9%92%9F%E5%BC%80%E5%8F%91%E9%9B%B6%E7%9F%A5%E8%AF%86%E8%AF%81%E6%98%8E%E4%B9%8B%E6%B7%B7%E5%B8%81-%E5%AE%9E%E6%93%8D%E7%AF%87/</guid>
+        
+        
+      </item>
+    
+      <item>
+        <title>十分钟开发零知识证明之混币--原理篇</title>
         <description>
-混币的目的是切断加密货币交易中发送方与接受方的联系，提高加密货币的隐私性和匿名性，使第三方更难追踪加密货币的用途以及它属于谁。
-
-举个生活中的例子：
-游客向庙里功德箱中仍香火钱，所有的游客仍的都是同一个年份的一元硬币，这时有一个第三方在一旁观察，他可以知道谁在什么时间扔进去多少个硬币。但是当小沙弥从功德箱中取钱的时候，他无法分别取出的硬币是由谁扔进去的。
-
-这里功德箱就起到一个混币的功能，游客使用功德箱可以快速高效地将自己的资金与其他的资金进行混合，这里功德箱有个缺陷，游客仍进去的币其实谁都可以取出没有限制，所以我们需要在提款人与混币后的加密货币之间创建随机的联系，我们将使用零知识证明来解决在不暴露相关信息的情况下，证明加密货币所有权的问题。
+零知识证明很多人听过，但不明白它是干什么的？其实零知识证明可以用一句话来概括：“证明者（Alice）在不透露秘密的情况下，说服验证者（Bob）相信证明者（Alice）知道这个秘密”。为了更直观解释，接下来会用混币的例子来说明。
 
 </description>
         <pubDate>Sun, 24 Nov 2019 20:00:00 +0800</pubDate>
@@ -25,6 +104,8 @@
         <guid isPermaLink="true">https://gcc2ge.github.io/2019/11/24/%E5%8D%81%E5%88%86%E9%92%9F%E5%BC%80%E5%8F%91%E4%B8%80%E4%B8%AA%E6%B7%B7%E5%B8%81-%E5%8E%9F%E7%90%86%E7%AF%87/</guid>
         
         <category>零知识证明</category>
+        
+        <category>隐私币</category>
         
         
         <category>零知识证明</category>
@@ -185,28 +266,6 @@ Tendermint本身是BFT+POS共识，在BFT之前需要先通过POS方法选出一
         
         
         <category>分布式共识</category>
-        
-      </item>
-    
-      <item>
-        <title>暂停交易？ERC20合约整数溢出安全漏洞案例技术分析（一）</title>
-        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
-  &lt;li&gt;&lt;a href=&quot;#事件回顾&quot; id=&quot;markdown-toc-事件回顾&quot;&gt;事件回顾&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;h2 id=&quot;事件回顾&quot;&gt;事件回顾&lt;/h2&gt;
-
-4月25日早间，火币Pro公告，SMT项目方反馈今日凌晨发现其交易存在异常问题，经初步排查，SMT的以太坊智能合约存在漏洞。火币Pro也同期检测到TXID为&lt;a href=&quot;https://etherscan.io/tx/0x0775e55c402281e8ff24cf37d6f2079bf2a768cf7254593287b5f8a0f621fb83&quot;&gt;https://etherscan.io/tx/0x0775e55c402281e8ff24cf37d6f2079bf2a768cf7254593287b5f8a0f621fb83&lt;/a&gt;的异常。受此影响，火币Pro现决定暂停所有币种的充提币业务，随后，火币Pro又发布公告称暂停SMT/USDT、SMT/BTC和SMT/ETH的交易。此外，OKEx，gate.io等交易平台也已经暂停了SMT的充提和交易。截止暂停交易，SMT在火币Pro的价格下跌近20%。
-
-</description>
-        <pubDate>Tue, 01 May 2018 00:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2018/05/01/ERC20%E5%90%88%E7%BA%A6%E6%95%B4%E6%95%B0%E6%BA%A2%E5%87%BA%E5%AE%89%E5%85%A8%E6%BC%8F%E6%B4%9E%E6%A1%88%E4%BE%8B%E6%8A%80%E6%9C%AF%E5%88%86%E6%9E%90/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2018/05/01/ERC20%E5%90%88%E7%BA%A6%E6%95%B4%E6%95%B0%E6%BA%A2%E5%87%BA%E5%AE%89%E5%85%A8%E6%BC%8F%E6%B4%9E%E6%A1%88%E4%BE%8B%E6%8A%80%E6%9C%AF%E5%88%86%E6%9E%90/</guid>
-        
-        <category>智能合约</category>
-        
-        
-        <category>智能合约</category>
         
       </item>
     

@@ -6,8 +6,8 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>十分钟开发一个混币-原理篇</title>
-    <meta name="description" content="混币的目的是切断加密货币交易中发送方与接受方的联系，提高加密货币的隐私性和匿名性，使第三方更难追踪加密货币的用途以及它属于谁。举个生活中的例子：游客向庙里功德箱中仍香火钱，所有的游客仍的都是同一个年份的一元硬币，这时有一个第三方在一旁观察，他可以知道谁在什么时间扔进去多少个硬币。但是当小沙弥从功德箱中取钱的时候，...">
+    <title>十分钟开发零知识证明之混币--原理篇</title>
+    <meta name="description" content="零知识证明很多人听过，但不明白它是干什么的？其实零知识证明可以用一句话来概括：“证明者（Alice）在不透露秘密的情况下，说服验证者（Bob）相信证明者（Alice）知道这个秘密”。为了更直观解释，接下来会用混币的例子来说明。">
 
     <link rel="shortcut icon" href="/favicon.ico?111" type="image/x-icon">
     <link rel="icon" href="/favicon.ico?" type="image/x-icon">
@@ -123,7 +123,7 @@
 
         <div class="page clearfix" post>
     <div class="left">
-        <h1>十分钟开发一个混币-原理篇</h1>
+        <h1>十分钟开发零知识证明之混币--原理篇</h1>
         <div class="label">
 
             <div class="label-card">
@@ -166,7 +166,10 @@
   
     
         <!--a href="/tag/#%E9%9B%B6%E7%9F%A5%E8%AF%86%E8%AF%81%E6%98%8E" title="Tag: 零知识证明" rel="tag">零知识证明</a-->
-        <a href="/tag/#零知识证明" title="Tag: 零知识证明" rel="tag">零知识证明</a>
+        <a href="/tag/#零知识证明" title="Tag: 零知识证明" rel="tag">零知识证明</a>&nbsp;
+    
+        <!--a href="/tag/#%E9%9A%90%E7%A7%81%E5%B8%81" title="Tag: 隐私币" rel="tag">隐私币</a-->
+        <a href="/tag/#隐私币" title="Tag: 隐私币" rel="tag">隐私币</a>
     
   
 
@@ -178,6 +181,7 @@
         <hr>
         <article itemscope itemtype="http://schema.org/BlogPosting">
         <ul id="markdown-toc">
+  <li><a href="#什么是混币" id="markdown-toc-什么是混币">什么是混币？</a></li>
   <li><a href="#为什么需要混币隐私币" id="markdown-toc-为什么需要混币隐私币">为什么需要混币/隐私币</a>    <ul>
       <li><a href="#匿名" id="markdown-toc-匿名">匿名</a></li>
       <li><a href="#货币可互换性" id="markdown-toc-货币可互换性">货币可互换性</a></li>
@@ -190,6 +194,9 @@
   <li><a href="#总结" id="markdown-toc-总结">总结</a></li>
 </ul>
 
+<p>零知识证明很多人听过，但不明白它是干什么的？其实零知识证明可以用一句话来概括：“证明者（Alice）在不透露秘密的情况下，说服验证者（Bob）相信证明者（Alice）知道这个秘密”。为了更直观解释，接下来会用混币的例子来说明。</p>
+
+<h2 id="什么是混币">什么是混币？</h2>
 <p>混币的目的是切断加密货币交易中发送方与接受方的联系，提高加密货币的隐私性和匿名性，使第三方更难追踪加密货币的用途以及它属于谁。</p>
 
 <p>举个生活中的例子：
@@ -228,7 +235,7 @@
 
 <p><img src="/assets/2019-11-24/zkp.png" alt="img" /></p>
 
-<p>上图是使用零知识证明的一般过程，这里我们将circuit看作是一个黑盒，在circuit中会执行一些约束，这些约束是与要解决的问题是相关的，比如x+y=5。接下来从Prover向circuit中传入两个值：Private input（值：2），public input （值：3），接下来circuit会进行一系列的运算并检查约束是否满足（2+3=5），然后输出一个proof。Proverb将proof以及public input发送给Verifier，Verifier使用proof，public input 进行运算来验证proof是否正确，如果正确则返回true，错误则返回false。</p>
+<p>上图是使用零知识证明的一般过程，这里我们将circuit看作是一个黑盒，在circuit中会执行一些约束，这些约束是与要解决的问题是相关的，比如x+y=5。接下来从Prover向circuit中传入两个值：Private input（值：2），public input （值：3），接下来circuit会进行一系列的运算并检查约束是否满足（2+3=5），然后输出一个proof。Prover将proof以及public input发送给Verifier，Verifier使用proof，public input 进行运算来验证proof是否正确，如果正确则返回true，错误则返回false。</p>
 
 <p>这里Private input是不对外揭露的，只有prover自己知道这个值。public input是prover与Verifier之间共享的一个值。所以上面的过程可以总结为，prover 在不揭露Private input 的情况下向Verifier证明自己知道一个值能满足（x+3=5)。</p>
 
@@ -269,10 +276,17 @@
         
             
             
+        
+            
+            
+                
+                    
                 
                     
                 
             
+                
+                    
                 
                     
                 
@@ -283,11 +297,6 @@
                 
                     
                 
-            
-        
-            
-            
-                
                     
                 
             
@@ -296,8 +305,6 @@
             
                 
                     
-                
-            
                 
                     
                 
@@ -308,7 +315,11 @@
                 
                     
                 
+                    
+                
             
+                
+                    
                 
                     
                 
@@ -319,10 +330,11 @@
                 
                     
                 
+                    
+                
             
-        
-            
-            
+                
+                    
                 
                     
                 
@@ -333,7 +345,14 @@
                 
                     
                 
+                    
+                
             
+        
+            
+            
+                
+                    
                 
                     
                 
@@ -344,14 +363,20 @@
                 
                     
                 
+                    
+                
+            
+                
+                    
+                
+                    
+                
             
         
             
             
                 
                     
-                
-            
                 
                     
                 
@@ -367,6 +392,8 @@
     </div>
     <div class="nex">
 
+        
+        <p><strong>下一篇</strong> <a href="/2019/12/02/%E5%8D%81%E5%88%86%E9%92%9F%E5%BC%80%E5%8F%91%E9%9B%B6%E7%9F%A5%E8%AF%86%E8%AF%81%E6%98%8E%E4%B9%8B%E6%B7%B7%E5%B8%81-%E5%AE%9E%E6%93%8D%E7%AF%87/">十分钟开发零知识证明之混币 实操篇</a></p>
         
     </div>
 </div>
