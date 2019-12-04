@@ -200,7 +200,7 @@
 
 <p>混币中最主要的数据结构就是<code class="highlighter-rouge">Merkle tree</code>，现在还是借助功德箱来分析如何利用<code class="highlighter-rouge">Merkle tree</code>来实现混币功能的。</p>
 
-<p>首先回顾一下功德箱的第一个特点：“所有游客向功德箱中放入都是同一年份的一元硬币”，这个特性保证了在功德箱中的硬币都是一模一样的并且无法区分，这一特性是如何在<code class="highlighter-rouge">Merkle tree</code>中体现的？先看一下下面这张图，这张图中展示了所有与混币相关的操作，首先看一下如何让游客投入的硬币全部变成一模一样无法区分的硬币，这里用到的是<code class="highlighter-rouge">hash</code>算法，<code class="highlighter-rouge">hash</code>算法是不可逆的，也就是任何人都无法通过hash后的值推算出原始值是什么。利用<code class="highlighter-rouge">hash</code>函数的这一特点就可以将不同的硬币变成无法无法分辨的同质硬币了。具体操作看下面的图，图中最后一行是原始货币（游客要捐的香火钱），接下来原始货币会被<code class="highlighter-rouge">hash</code>函数进行处理变成<code class="highlighter-rouge">commitment</code>（混淆之后的货币），<code class="highlighter-rouge">commitment</code>会被添加到<code class="highlighter-rouge">Merkle tree</code>的叶子节点中，至此利用<code class="highlighter-rouge">Merkle tree</code>已经完成了功德箱的第一个特点。</p>
+<p>首先回顾一下功德箱的第一个特点：“所有游客向功德箱中放入都是同一年份的一元硬币”，这个特性保证了在功德箱中的硬币都是一模一样的并且无法区分，这一特性是如何在<code class="highlighter-rouge">Merkle tree</code>中体现的？先看一下下面这张图，这张图中展示了所有与混币相关的操作，首先看一下如何让游客投入的硬币全部变成一模一样无法区分的硬币，这里用到的是<code class="highlighter-rouge">hash</code>算法，<code class="highlighter-rouge">hash</code>算法是不可逆的，也就是任何人都无法通过hash后的值推算出原始值是什么。利用<code class="highlighter-rouge">hash</code>函数的这一特点就可以将不同的硬币变成无法分辨的同质硬币了。具体操作看下面的图，图中最后一行是原始货币（游客要捐的香火钱），接下来原始货币会被<code class="highlighter-rouge">hash</code>函数进行处理变成<code class="highlighter-rouge">commitment</code>（混淆之后的货币），<code class="highlighter-rouge">commitment</code>会被添加到<code class="highlighter-rouge">Merkle tree</code>的叶子节点中，至此利用<code class="highlighter-rouge">Merkle tree</code>已经完成了功德箱的第一个特点。</p>
 
 <p><img src="/assets/2019-12-02/mt.png" alt="img" /></p>
 
