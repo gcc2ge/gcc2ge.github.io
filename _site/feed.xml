@@ -5,18 +5,82 @@
     <description></description>
     <link>https://gcc2ge.github.io/</link>
     <atom:link href="https://gcc2ge.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-    <pubDate>Sun, 10 May 2020 22:37:55 +0800</pubDate>
-    <lastBuildDate>Sun, 10 May 2020 22:37:55 +0800</lastBuildDate>
+    <pubDate>Sun, 10 May 2020 22:41:19 +0800</pubDate>
+    <lastBuildDate>Sun, 10 May 2020 22:41:19 +0800</lastBuildDate>
     <generator>Jekyll v3.8.1</generator>
     
       <item>
-        <title>科普 什么是以太坊</title>
-        <description>
+        <title>科普：什么是以太坊</title>
+        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
+  &lt;li&gt;&lt;a href=&quot;#以太坊的诞生&quot; id=&quot;markdown-toc-以太坊的诞生&quot;&gt;以太坊的诞生&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#以太坊与比特币的区别&quot; id=&quot;markdown-toc-以太坊与比特币的区别&quot;&gt;以太坊与比特币的区别&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#什么是以太币&quot; id=&quot;markdown-toc-什么是以太币&quot;&gt;什么是以太币&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#怎么获得以太币&quot; id=&quot;markdown-toc-怎么获得以太币&quot;&gt;怎么获得以太币&lt;/a&gt;    &lt;ul&gt;
+      &lt;li&gt;&lt;a href=&quot;#钱包&quot; id=&quot;markdown-toc-钱包&quot;&gt;钱包&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href=&quot;#获取以太币&quot; id=&quot;markdown-toc-获取以太币&quot;&gt;获取以太币&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+
+你也许听说过比特币，2009年一个叫中本聪（satoshi nakamoto）的神秘人物或组织将比特币推向了世界，随着比特币的流行，加密货币，区块链这些词汇也渐渐的走进了大众的视野中，如果你已经非常熟悉加密货币世界，那么你可能听说过以太坊，它是全球第二大加密货币，即使你听说过以太坊，那么在解释它与比特币区别时，你也可能会感到困惑。
+
+&lt;h3 id=&quot;以太坊的诞生&quot;&gt;以太坊的诞生&lt;/h3&gt;
+
+以太坊是由加拿大人维塔利克·布特林(Vitalik Buterin)发明的,他出生在俄罗斯，十几岁就开始接触比特币，2013年，布特林发表了以太坊白皮书，为以太坊奠定了基础。发表白皮书时布特林只有19岁，这就是为什么布特林被誉为天才少年。
+
+2014年，布特林主持了一场众筹，为以太坊的推出众筹资金，并通过他的瑞士公司–以太坊瑞士股份有限公司（ethereum Switzerland GmbH)众筹了1800万美元。2015年7月30日，在区块链上创建了第一个创世区块，以太坊网络诞生了。
+
+&lt;h3 id=&quot;以太坊与比特币的区别&quot;&gt;以太坊与比特币的区别&lt;/h3&gt;
+
+比特币的诞生的目的是为了成为一种去中心化货币，替代中央银行系统和各国政府的法定货币。以太坊的目的是成为“世界计算机”，让开发者可以在以太坊上开发各种去中心应用（Dapps）。以太坊和比特币都是基于区块链技术，都具有自己的货币，以太坊上的货币叫以太币（ether）。
+
+&lt;h3 id=&quot;什么是以太币&quot;&gt;什么是以太币&lt;/h3&gt;
+
+以太坊上的原生货币叫以太币（ether），ether的缩写为“ETH”，以太币是用户在以太坊上用来支付的货币，与比特币类似以太币也具有匿名性，以太坊上的身份是通过密码地址来识别的（公钥），而不是双方在真实世界上的名字，所以交易双方在进行转账的时候，第三方只能看到一些公钥地址之间的转账，除非交易双方在网络上公开他们的真实身份，否则没有人会知道谁执行了哪些交易。如果你想要指导在以太坊网络上发生的所有交易，零可以通过一个&lt;a href=&quot;http://etherscan.io&quot;&gt;Etherscan&lt;/a&gt;网站查看所有用户在以太坊网络上的交易行为。
+
+&lt;img src=&quot;https://note.youdao.com/yws/public/resource/c927885b64d26e6ab71ff238c5146dff/xmlnote/AD53252754FC48B089DF3D97198A09BA/24687&quot; alt=&quot;img&quot; /&gt;
+
+&lt;h3 id=&quot;怎么获得以太币&quot;&gt;怎么获得以太币&lt;/h3&gt;
+
+&lt;h4 id=&quot;钱包&quot;&gt;钱包&lt;/h4&gt;
+在获取以太币之前你需要先有一个钱包，在以太坊网络上钱包是用来持有，支付以太币。以太坊中的钱包与现实生活中的钱包有点区别，在现实生活中钱包是用来装现金的，但在加密货币中的钱包不包含任何现金，它只是一个地址，当你需要在以太坊网络中进行交易的时候，你只需要通过钱包生成一个签名，向以太坊网络证明你拥有一些货币的使用权即可。
+
+当你需要创建一个以太坊钱包的时候，你真正需要做的是创建一个随机私钥，私钥是只能自己知道，不可以泄漏出去，一旦泄漏出去那么你的资产将会被其他人盗走，然后这个私钥会生成一个公钥地址，这个公钥地址就是你的钱包地址，钱包地址一般长成这样“0xa994db3ce7ad829617a2fa337aa34079d2b98304”，钱包的地址是可以公开的，如果你需要和另外一个人发生交易，你可以将你的钱包地址给他，这样其他人就可以向你的钱包地址发送以太币了。
+
+在以太坊上我们可以通过&lt;a href=&quot;https://www.myetherwallet.com&quot;&gt;myetherwallet&lt;/a&gt;网站创建钱包
+
+&lt;img src=&quot;https://note.youdao.com/yws/public/resource/c927885b64d26e6ab71ff238c5146dff/xmlnote/19ED890E3D114F23AD195B7E86033D7E/24680&quot; alt=&quot;img&quot; /&gt;
+我们可以通过myertherwallet创建一个助记词钱包，助记词类似于前面所说的私钥，用户可以将生成的助记词记录在纸上，或打印到纸上保存起来。还有一种更加安全的钱包是像Nano Ledger或Trezor这样的硬件钱包，硬件钱包可以让你离线存储私钥，远离黑客。
+
+&lt;blockquote&gt;
+  警告：如果你不小心丢失了存储助记词的纸张或硬件钱包，那么你将丢失你的私钥，这将意味着你永远失去了钱包里面的资产，并且一旦私钥丢失并没有方法来恢复。
+&lt;/blockquote&gt;
+
+&lt;img src=&quot;https://note.youdao.com/yws/public/resource/c927885b64d26e6ab71ff238c5146dff/xmlnote/CBABE23B10164B30B90DBB3C279C24A5/24683&quot; alt=&quot;img&quot; /&gt;
+
+&lt;h4 id=&quot;获取以太币&quot;&gt;获取以太币&lt;/h4&gt;
+
+获取以太坊有两种方式：
+&lt;ul&gt;
+  &lt;li&gt;运行一个以太坊全节点，成为一个矿工参与到以太坊网络中，这种方式需要很大的投入，如果你只是想获取一点以太币，可以采取第二中方式&lt;/li&gt;
+  &lt;li&gt;在加密货币中一个称为“交易所”的网站上通过真金白银来购买以太币。&lt;/li&gt;
+&lt;/ul&gt;
+
+加密货币中的交易所类似于我们现实生活中的股票市场，在股票市场中你可以购买各个公司的股票，同样在加密货币的交易所中你可以购买各种加密货币。在选择交易所中建议尽量选择一些合规，规模大的交易所，这里就不对具体的交易所进行推荐了。
+
+在交易所上，你可以不需要关注私钥的问题，你只要记住你的电子邮箱与密码就可以。这听起来很容易使用，非常符合我们平常使用网站的习惯，但这也包含一定的风险行，因为交易所实际上是存储你的私钥，如果有黑客侵入了交易所的系统，那么你的资产就可能被盗走，对你造成损失，比如之前的门头沟交易所被盗。
+
 </description>
-        <pubDate>Sun, 10 May 2020 00:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2020/05/10/%E7%A7%91%E6%99%AE-%E4%BB%80%E4%B9%88%E6%98%AF%E4%BB%A5%E5%A4%AA%E5%9D%8A/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2020/05/10/%E7%A7%91%E6%99%AE-%E4%BB%80%E4%B9%88%E6%98%AF%E4%BB%A5%E5%A4%AA%E5%9D%8A/</guid>
+        <pubDate>Mon, 02 Dec 2019 20:00:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2019/12/02/%E7%A7%91%E6%99%AE-%E4%BB%80%E4%B9%88%E6%98%AF%E4%BB%A5%E5%A4%AA%E5%9D%8A/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2019/12/02/%E7%A7%91%E6%99%AE-%E4%BB%80%E4%B9%88%E6%98%AF%E4%BB%A5%E5%A4%AA%E5%9D%8A/</guid>
         
+        <category>以太坊</category>
+        
+        <category>区块链</category>
+        
+        
+        <category>以太坊</category>
         
       </item>
     
