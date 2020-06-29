@@ -1,7 +1,7 @@
 ---
 layout: post
 title:  "zkRollup介绍 原理篇 "
-date:   2020-06-29 15:00:00
+date:   2020-06-29 00:00:00
 categories: 以太坊
 tags: 以太坊 区块链
 author: 吴寿鹤
@@ -90,24 +90,30 @@ author: 吴寿鹤
 - 每个交易的大小为：from（3 bytes) + to（3 bytes）+ value（6 bytes）+ fee（1 bytes）+ nonce（2 bytes）= 15 bytes
 - 伊斯坦布尔分叉前`calldata`的gas为每字节68 gas，所以给个交易的成本为：15 bytes * 68 gas/byte = 1020 gas
 - 零知识证明校验的gas费用计算公式为：
-```math
+
+$$
 \begin{aligned}
 VerificationGas =  n & * ScalarMulGas \\
                 + & PairingBaseGas   \\
                 + & 4 ∗  PairingPerPointGas \\
 \end{aligned}
-```
+$$
+
 `ScalarMulGas`表示一个椭圆曲线乘法消耗的gas，如果涉及到多个椭圆曲线乘法运算那么消耗的gas为：`n  * ScalarMulGas`，`PairingBaseGas`表示椭圆曲线双线性映射运算基础gas费用，`PairingPerPointGas`表示每个椭圆曲线双线性映射运算gas费用。
 
 在`zkRollup`中零知识证明算法使用的是`groth16`，下方是`groth16`校验证明的公式：
 
-```math
-[A]_1 \cdot [B]_2=[\alpha]_1 \cdot [\beta]_2 + \displaystyle \sum ^l _{i=0} a_i \lbrack \frac{\beta u_i(x) + \alpha v_i(x) + w_i(x)}{\gamma} \rbrack _1 \cdot \gamma _2 + [C]_1 \cdot [\delta]_2 \\
+$$
+[A]_1 \cdot [B]_2=[\alpha]_1 \cdot [\beta]_2 + \displaystyle \sum ^l _{i=0} a_i \lbrack \frac{\beta u_i(x) + \alpha v_i(x) + w_i(x)}{\gamma} \rbrack _1 \cdot \gamma _2 + [C]_1 \cdot [\delta]_2
+$$
 
-\Downarrow \\
+$$
+\Downarrow 
+$$
 
+$$
 e(\pi_A , \pi_B ) = e(\alpha, \beta) ⋅ e(pub, \gamma) ⋅ e(\pi_c , \delta)
-```
+$$
 
 `e(x,x)`表示一个椭圆曲线双线性映射运算，所以在`groth16`校验中一共涉及到4次椭圆曲线双线性映射运算。
 

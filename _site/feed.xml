@@ -5,9 +5,28 @@
     <description></description>
     <link>https://gcc2ge.github.io/</link>
     <atom:link href="https://gcc2ge.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-    <pubDate>Mon, 29 Jun 2020 12:14:46 +0800</pubDate>
-    <lastBuildDate>Mon, 29 Jun 2020 12:14:46 +0800</lastBuildDate>
+    <pubDate>Mon, 29 Jun 2020 12:22:04 +0800</pubDate>
+    <lastBuildDate>Mon, 29 Jun 2020 12:22:04 +0800</lastBuildDate>
     <generator>Jekyll v3.8.1</generator>
+    
+      <item>
+        <title>zkRollup介绍 原理篇 </title>
+        <description>
+17年出现了一款非常火爆的Dapp应用叫加密猫，加密猫曾造成以太坊主网大规模的拥堵，造成拥堵的原因是以太坊当时的TPS只有15，这意味着以太坊每秒只能处理15笔交易，如此低的TPS严重限制了区块链应用的大规模落地，所以有人开始研究区块链扩容的问题，目的就是为了提高链上的TPS。但区块链扩容受到&lt;code class=&quot;highlighter-rouge&quot;&gt;Vitalik&lt;/code&gt;提出的不可能三角的限制，不可能三角是指区块链系统设计无法同时兼顾可扩展性，去中心化和安全性，三者只能取其二。这是一个很让人失望的结论，但我们必须知道，一切事物都有自己的边界，公链不应该做所有的事情，公链应该做它该做的事情：“公链是以最高效率达成共识的工具，能够以最低成本来构建信任”。作为共识的工具，信任的引擎，公链不应该为了可扩展性放弃去中心化与安全性。那么公链的TPS这么低，该怎么使用呢？我们是否可以将大量的工作放到链下去解决，仅仅将最重要的数据提交到区块链主链上，让所有节点都能够验证这些链下的工作都是准确可靠的呢？社会的发展带来的是更精细化的分工，区块链的技术发展也是如此，在底层区块链（Layer1）上构建一个扩展层（Layer2)，Layer1来保证安全和去中心化，绝对可靠、可信；它能做到全球共识，并作为“加密法院”，通过智能合约设计的规则进行仲裁，以经济激励的形式将信任传递到Layer2 上，而Layer2追求极致的性能，它只能做到局部共识，但是能够满足各类商业场景的需求。
+
+</description>
+        <pubDate>Mon, 29 Jun 2020 08:00:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2020/06/29/zkRollup-introduction/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2020/06/29/zkRollup-introduction/</guid>
+        
+        <category>以太坊</category>
+        
+        <category>区块链</category>
+        
+        
+        <category>以太坊</category>
+        
+      </item>
     
       <item>
         <title>科普：什么是以太坊</title>
@@ -15,9 +34,9 @@
 你也许听说过比特币，2009年一个叫中本聪（satoshi nakamoto）的神秘人物或组织将比特币推向了世界，随着比特币的流行，加密货币，区块链这些词汇也渐渐的走进了大众的视野中，如果你已经非常熟悉加密货币世界，那么你可能听说过以太坊，它是全球第二大加密货币，即使你听说过以太坊，那么在解释它与比特币区别时，你也可能会感到困惑。
 
 </description>
-        <pubDate>Mon, 02 Dec 2019 20:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2019/12/02/%E7%A7%91%E6%99%AE-%E4%BB%80%E4%B9%88%E6%98%AF%E4%BB%A5%E5%A4%AA%E5%9D%8A/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2019/12/02/%E7%A7%91%E6%99%AE-%E4%BB%80%E4%B9%88%E6%98%AF%E4%BB%A5%E5%A4%AA%E5%9D%8A/</guid>
+        <pubDate>Sun, 10 May 2020 20:00:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2020/05/10/%E7%A7%91%E6%99%AE-%E4%BB%80%E4%B9%88%E6%98%AF%E4%BB%A5%E5%A4%AA%E5%9D%8A/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2020/05/10/%E7%A7%91%E6%99%AE-%E4%BB%80%E4%B9%88%E6%98%AF%E4%BB%A5%E5%A4%AA%E5%9D%8A/</guid>
         
         <category>以太坊</category>
         
@@ -181,23 +200,6 @@ Tendermint本身是BFT+POS共识，在BFT之前需要先通过POS方法选出一
         
         
         <category>Tendermint</category>
-        
-      </item>
-    
-      <item>
-        <title>理解以太坊中智能合约中的存储</title>
-        <description>
-以太坊中的智能合约使用了一种不常见的存储模型，如果开发者想要对合约中的变量进行寻址，并修改相应的值，那么本文会给予你一些帮助。在接下来篇幅中，我将详细解释以太坊中合约的存储模型，并展示如何使用solidity编程语言使用它。
-
-</description>
-        <pubDate>Tue, 23 Apr 2019 00:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2019/04/23/%E7%90%86%E8%A7%A3%E4%BB%A5%E5%A4%AA%E5%9D%8A%E4%B8%AD%E6%99%BA%E8%83%BD%E5%90%88%E7%BA%A6%E4%B8%AD%E7%9A%84%E5%AD%98%E5%82%A8/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2019/04/23/%E7%90%86%E8%A7%A3%E4%BB%A5%E5%A4%AA%E5%9D%8A%E4%B8%AD%E6%99%BA%E8%83%BD%E5%90%88%E7%BA%A6%E4%B8%AD%E7%9A%84%E5%AD%98%E5%82%A8/</guid>
-        
-        <category>智能合约</category>
-        
-        
-        <category>智能合约</category>
         
       </item>
     
