@@ -2,8 +2,8 @@
 layout: post
 title:  "zkRollup介绍 原理篇 "
 date:   2020-06-29 00:00:00
-categories: 以太坊
-tags: 以太坊 区块链
+categories: 零知识证明
+tags: 零知识证明 以太坊 区块链
 author: 吴寿鹤
 ---
 

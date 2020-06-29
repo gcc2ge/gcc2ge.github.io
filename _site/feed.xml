@@ -5,8 +5,8 @@
     <description></description>
     <link>https://gcc2ge.github.io/</link>
     <atom:link href="https://gcc2ge.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-    <pubDate>Mon, 29 Jun 2020 15:19:04 +0800</pubDate>
-    <lastBuildDate>Mon, 29 Jun 2020 15:19:04 +0800</lastBuildDate>
+    <pubDate>Mon, 29 Jun 2020 16:47:26 +0800</pubDate>
+    <lastBuildDate>Mon, 29 Jun 2020 16:47:26 +0800</lastBuildDate>
     <generator>Jekyll v3.8.1</generator>
     
       <item>
@@ -19,12 +19,14 @@
         <link>https://gcc2ge.github.io/2020/06/29/zkRollup-introduction/</link>
         <guid isPermaLink="true">https://gcc2ge.github.io/2020/06/29/zkRollup-introduction/</guid>
         
+        <category>零知识证明</category>
+        
         <category>以太坊</category>
         
         <category>区块链</category>
         
         
-        <category>以太坊</category>
+        <category>零知识证明</category>
         
       </item>
     
