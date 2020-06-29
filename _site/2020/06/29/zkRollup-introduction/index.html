@@ -208,19 +208,19 @@
 
 <p>下图表示<code class="highlighter-rouge">Operator</code>工作过程，黄色的表示用户发送的交易，绿色的表示<code class="highlighter-rouge">Operator</code>中维护的<code class="highlighter-rouge">merkle tree</code>，<code class="highlighter-rouge">Operator</code>执行交易后本地的<code class="highlighter-rouge">merkle tree root</code>会由<code class="highlighter-rouge">prev state root</code>转换成<code class="highlighter-rouge">post state root</code>，图中蓝色的表示<code class="highlighter-rouge">Operator</code>生成证明账户状态转移有效的零知识证明。</p>
 
-<p><img src="https://note.youdao.com/yws/public/resource/8a6f49c97f9ad06c72f3210137de818b/xmlnote/F190DA7A39AC4E6B80BF325CD85B9E43/26720" alt="" /></p>
+<p><img src="/assets/2020-06-29/op_state.png" alt="img" /></p>
 
 <p><code class="highlighter-rouge">Operator</code>把<code class="highlighter-rouge">prev state root</code>，<code class="highlighter-rouge">post state root</code>，交易数据和<code class="highlighter-rouge">proof</code>证明提交至链上合约，合约校验<code class="highlighter-rouge">proof</code>通过后会将来新的状态写入到链上，合约不需要单独校验每笔交易的合法性，只需要校验<code class="highlighter-rouge">proof</code>是否有效，降低了链上<code class="highlighter-rouge">gas</code>消耗，其中交易数据是存储在较便宜的位置<code class="highlighter-rouge">CALLDATA</code>上。链下每一次的状态转变都需要提供零知识证明，由主链上的合约进行验证，只有验证通过才能更改状态。即每一次状态转变都严格依赖密码学证明。</p>
 
 <p><code class="highlighter-rouge">zkRollup</code>生成的证明大小（很小），验证时间（很快基本上是常数），不会随着交易数量的增长而变大，所以<code class="highlighter-rouge">zkRollup</code>可以极大地提高TPS。影响<code class="highlighter-rouge">zkRollup</code>链上性能的只有链上<code class="highlighter-rouge">CALLDATA</code>存储数据的成本,随着以太坊<code class="highlighter-rouge">Istanbul</code>升级，<code class="highlighter-rouge">CALLDATA</code>使用成本降为原来的<code class="highlighter-rouge">1/4</code>，<code class="highlighter-rouge">zkRollup</code>的性能则获得<code class="highlighter-rouge">4</code>倍提升，<code class="highlighter-rouge">TPS</code>可达到近<code class="highlighter-rouge">2000</code>左右。</p>
 
-<p><img src="https://note.youdao.com/yws/public/resource/8a6f49c97f9ad06c72f3210137de818b/xmlnote/AE45FA4192D7463B88532097F7B843F9/26601" alt="" /></p>
+<p><img src="/assets/2020-06-29/chain.png" alt="img" /></p>
 
 <p>上链的数据中<code class="highlighter-rouge">prve state root</code>，<code class="highlighter-rouge">post state root</code>与<code class="highlighter-rouge">proof</code>基本上是不会随着交易增长变化的，只有上图中黄色交易部分会随着交易增长变大，所以为了能在一个区块链中容纳更多的交易，需要对上链的交易进行压缩。<code class="highlighter-rouge">zkRollup</code>使用<code class="highlighter-rouge">merkle tree</code>来记录地址，这样地址就可以表示成<code class="highlighter-rouge">merkle tree</code>的索引值，地址数据的大小就从原本的<code class="highlighter-rouge">20 bytes</code>减少到<code class="highlighter-rouge">3 bytes</code>，在以太坊上金额用<code class="highlighter-rouge">32</code>个字节<code class="highlighter-rouge">256</code>位的大整型来表示，这里压缩到<code class="highlighter-rouge">6</code>个字节，货币最小单位从<code class="highlighter-rouge">wei</code>变成<code class="highlighter-rouge">Mwei=10^6 wei</code>，手续费压缩到<code class="highlighter-rouge">1</code>个字节，<code class="highlighter-rouge">nonce</code>压缩到<code class="highlighter-rouge">2</code>个字节，<code class="highlighter-rouge">nonce</code>的范围<code class="highlighter-rouge">0~65535</code>，也就是说一个账户最多可以发送<code class="highlighter-rouge">65535</code>笔交易，交易的签名直接删除了，不出现交易中，因为每笔交易的合法性在链下都通过零知识证明的电路约束校验过了。</p>
 
 <p>下图是压缩后<code class="highlighter-rouge">zkRollup</code>每笔交易数据的格式：</p>
 
-<p><img src="https://note.youdao.com/yws/public/resource/8a6f49c97f9ad06c72f3210137de818b/xmlnote/4EC5739425E74957ABF6F8F441CE94A8/26564" alt="" /></p>
+<p><img src="/assets/2020-06-29/tx.png" alt="img" /></p>
 
 <h2 id="zkrollup性能">zkRollup性能</h2>
 

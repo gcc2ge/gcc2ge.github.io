@@ -25,19 +25,19 @@ author: 吴寿鹤
 
 下图表示`Operator`工作过程，黄色的表示用户发送的交易，绿色的表示`Operator`中维护的`merkle tree`，`Operator`执行交易后本地的`merkle tree root`会由`prev state root`转换成`post state root`，图中蓝色的表示`Operator`生成证明账户状态转移有效的零知识证明。
 
-![](https://note.youdao.com/yws/public/resource/8a6f49c97f9ad06c72f3210137de818b/xmlnote/F190DA7A39AC4E6B80BF325CD85B9E43/26720)
+![img](/assets/2020-06-29/op_state.png)
 
 `Operator`把`prev state root`，`post state root`，交易数据和`proof`证明提交至链上合约，合约校验`proof`通过后会将来新的状态写入到链上，合约不需要单独校验每笔交易的合法性，只需要校验`proof`是否有效，降低了链上`gas`消耗，其中交易数据是存储在较便宜的位置`CALLDATA`上。链下每一次的状态转变都需要提供零知识证明，由主链上的合约进行验证，只有验证通过才能更改状态。即每一次状态转变都严格依赖密码学证明。
 
 `zkRollup`生成的证明大小（很小），验证时间（很快基本上是常数），不会随着交易数量的增长而变大，所以`zkRollup`可以极大地提高TPS。影响`zkRollup`链上性能的只有链上`CALLDATA`存储数据的成本,随着以太坊`Istanbul`升级，`CALLDATA`使用成本降为原来的`1/4`，`zkRollup`的性能则获得`4`倍提升，`TPS`可达到近`2000`左右。
 
-![](https://note.youdao.com/yws/public/resource/8a6f49c97f9ad06c72f3210137de818b/xmlnote/AE45FA4192D7463B88532097F7B843F9/26601)
+![img](/assets/2020-06-29/chain.png)
 
 上链的数据中`prve state root`，`post state root`与`proof`基本上是不会随着交易增长变化的，只有上图中黄色交易部分会随着交易增长变大，所以为了能在一个区块链中容纳更多的交易，需要对上链的交易进行压缩。`zkRollup`使用`merkle tree`来记录地址，这样地址就可以表示成`merkle tree`的索引值，地址数据的大小就从原本的`20 bytes`减少到`3 bytes`，在以太坊上金额用`32`个字节`256`位的大整型来表示，这里压缩到`6`个字节，货币最小单位从`wei`变成`Mwei=10^6 wei`，手续费压缩到`1`个字节，`nonce`压缩到`2`个字节，`nonce`的范围`0~65535`，也就是说一个账户最多可以发送`65535`笔交易，交易的签名直接删除了，不出现交易中，因为每笔交易的合法性在链下都通过零知识证明的电路约束校验过了。
 
 下图是压缩后`zkRollup`每笔交易数据的格式：
 
-![](https://note.youdao.com/yws/public/resource/8a6f49c97f9ad06c72f3210137de818b/xmlnote/4EC5739425E74957ABF6F8F441CE94A8/26564)
+![img](/assets/2020-06-29/tx.png)
 
 ## zkRollup性能
 
@@ -108,7 +108,7 @@ $$
 $$
 
 $$
-\Downarrow 
+\Downarrow
 $$
 
 $$
