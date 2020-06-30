@@ -27,21 +27,21 @@ author: 吴寿鹤
 
 `Alice`当`Bob`的面拿起两个球，左手拿蓝球，右手拿红球，然后将双手放到背后，这样`Bob`就看不到`Alice`手上的球了，`Alice`在背后随机交换左右手上的球，交换完成后`Alice`将手伸出，并询问`Bob`两个球是否交换过位置，如果`Bob`能看到球上的颜色，那么每次`Alice`换过球的位置后，`Bob`都能正确回答出`Alice`的问题。
 
-![init](https://note.youdao.com/yws/public/resource/880858ee311f6ea2e3124bcf066e68d2/xmlnote/WEBRESOURCE5f75404a1f78e5a21d36efc8c87fa138/26120)
+![img](/assets/2020-06-30/1.png)
 
 
 第一次，`Alice`偷偷交换了手中球的位置，然后`Alice`问`Bob`是否交换了球的位置，如果`Bob`回答Yes，那么`Alice`有50%的概率相信`Bob`是可以区分这两个球的颜色，因为`Bob`有1/2的概率蒙对，所以`Alice`可以在进行一次测试。如果`Bob`回答No，那么`Alice`可以肯定`Bob`不能区分两个球的颜色。
 
-![yes](https://note.youdao.com/yws/public/resource/880858ee311f6ea2e3124bcf066e68d2/xmlnote/WEBRESOURCE8a86a6b01a625e092025905ab7aa444c/26144)
+![img](/assets/2020-06-30/2.png)
 
 第二次，`Alice`没有交换手中球的位置，然后`Alice`问`Bob`是否交换了球的位置。如果`Bob`回答No，那么`Alice`有75%的概率相信`Bob`是可以区分两个球的颜色。
 
-![no](https://note.youdao.com/yws/public/resource/880858ee311f6ea2e3124bcf066e68d2/xmlnote/WEBRESOURCE5d8ed29c4d38e98b807bef0dd18cc855/26143)
+![img](/assets/2020-06-30/3.png)
 
 
 这是上述情况的概率树：
 
-![概率树](https://note.youdao.com/yws/public/resource/880858ee311f6ea2e3124bcf066e68d2/xmlnote/35134AF1FA9C42408B195AFE968ABC05/26129)
+![概率树](/assets/2020-06-30/4.png)
 
 第一次迭代后，`Alice`可以说`Bob`陈述的断言为真的概率为50％。如果`Bob`第二次回答正确，那么`Alice`可以说`Bob`陈述为真的概率达75％。在第三次迭代后，它将是87.5％。如果连续`n`次`Bob`都通过了检查，则`Alice`有`1-(1/2)^n` 的概率可以认为 `Bob` 说的是真的，这两个球的确是有红蓝两种颜色。
 
@@ -65,7 +65,7 @@ author: 吴寿鹤
 
 数独是源自18世纪瑞士的一种数学游戏，是一种运用纸、笔进行演算的逻辑游戏。玩家需要根据9×9盘面上的已知数字，推理出所有剩余空格的数字，并满足每一行、每一列、每一个粗线宫（3*3）内的数字均含1-9，不重复。
 
-![](https://note.youdao.com/yws/public/resource/880858ee311f6ea2e3124bcf066e68d2/xmlnote/WEBRESOURCEff5e524cc5eaafb2908359a2fb8008f6/26258)
+![img](/assets/2020-06-30/5.png)
 
 `Alice`为了向`Bob`证明他已经解决了一个数独难题，为此`Alice`创建了一个防篡改的机器。`Alice`将生成好的数独答案放入到机器中，机器可以向`Bob`发送证明。`Alice`的机器遵循以下公开可验证的协议：
 
@@ -73,13 +73,13 @@ author: 吴寿鹤
 首先，`Alice`在机器中放入尚未被解决的原始数独题目，数独中的谜题卡片三张正面朝上，例如，单元格C3具有3张正面朝上的9号卡片。
 
 
-![](https://note.youdao.com/yws/public/resource/880858ee311f6ea2e3124bcf066e68d2/xmlnote/WEBRESOURCEf37f475e87416ad0d6b06cbe2534698c/26257)
+![img](/assets/2020-06-30/6.png)
 
 
 接下来，`Alice`上机器将他的答案正面朝下放置在相应的单元格上，同样也是每个单元格放三张。
 
 
-![](https://note.youdao.com/yws/public/resource/880858ee311f6ea2e3124bcf066e68d2/xmlnote/WEBRESOURCE84e3f6a4eab65ad4e9ad4bfc6f29bfd2/26261)
+![img](/assets/2020-06-30/7.png)
 
 
 最后`Bob`向机器获取证明，机器返回给`Bob`27个袋子：
@@ -87,11 +87,11 @@ author: 吴寿鹤
 - 机器将数独中每一列9张卡片取出，并分别混淆后放入一个袋子中，一共有9列，所以9个袋子
 - 机器将数独中每个粗线宫（3*3）内卡片取出，并分别混淆后放入一个袋子中，一共有9个，所以9个袋子
 
-![](https://note.youdao.com/yws/public/resource/880858ee311f6ea2e3124bcf066e68d2/xmlnote/WEBRESOURCE2501f9ef09c68a19051d6569106c360f/26260)
+![img](/assets/2020-06-30/8.png)
 
 `Bob`分别对这27个袋子进行检查，如果每个袋子中的卡片都包含数字1到9，而且没有任何数字丢失或重复，那么`Bob`可以确认`Alice`的确解开了数独，并且`Bob`并没有从机器返回的证明中获取任何关于数独解的知识，因为机器返回给`Bob`袋子中的数据是被随机打乱的。
 
-![](https://note.youdao.com/yws/public/resource/880858ee311f6ea2e3124bcf066e68d2/xmlnote/WEBRESOURCEf53b029facb84bccbea45414d89e8c52/26262)
+![img](/assets/2020-06-30/9.png)
 
 
 ## 零知识证明应用场景
@@ -133,7 +133,8 @@ ZK-Rollup就是基于零知识证明的二层扩容方案， ZK-Rollup方案起�
 运行过以太坊全节点的人都会有这样的感受：“同步以太坊全节点的过程太痛苦了”，往往同步以太坊全节点需要花费几天的时间，目前以太坊全节点已经达到`399,45Gb`。全节点对存储资源要求这样高，以至于很多个人电脑的硬盘空间和带宽都达不到运行全节点的要求，所以全节点变成了只有少部分实体能够运行的，区块链逐渐从去中心化变成了中心化运行。
 [etherscan以太坊全节点统计网址](https://etherscan.io/chartsync/chaindefault)
 
-![](https://note.youdao.com/yws/public/resource/880858ee311f6ea2e3124bcf066e68d2/xmlnote/0F9759CEF5C34F13BCD31255DA16F030/27084)
+
+![img](/assets/2020-06-30/10.png)
 
 全节点同步时间长的原因如下：
 - 全节点数据量太大，下载几百GB的数据需要很长时间。
@@ -143,8 +144,7 @@ ZK-Rollup就是基于零知识证明的二层扩容方案， ZK-Rollup方案起�
 
 目前有一个项目`Coda`，它采用零知识证明的方式将区块大小控制在`22kB`，且`Coda`的区块大小是固定的，不会随着时间增长而变大（递归零知识证明），从安全性角度来说，`Coda`的安全性不会低于传统区块链。
 
-
-![](https://note.youdao.com/yws/public/resource/880858ee311f6ea2e3124bcf066e68d2/xmlnote/B3A5CF93E62B467CAC31BCFBD5088D6D/27092)
+![img](/assets/2020-06-30/11.png)
 
 零知识证明压缩链上数据的好处：
 
@@ -157,7 +157,7 @@ ZK-Rollup就是基于零知识证明的二层扩容方案， ZK-Rollup方案起�
 
 递归零知识证明生成：使用前一个状态的`proof`以及当前交易作为输入，接下来验证前一个状态的`proof`以及当前交易是否有效，如果全部验证通过，程序会输出一个新的状态及一个`proof`，过程如下图所示：
 
-![](https://note.youdao.com/yws/public/resource/880858ee311f6ea2e3124bcf066e68d2/xmlnote/C79F6E61D5174E36A4121DF5AC3ED507/27171)
+![img](/assets/2020-06-30/12.png)
 
 递归零知识证明验证：只要验证前一个状态的`proof`就可以验证整个链的状态，比如：当验证`proof #5`状态是正确的，相当于递归验证了`proof #4`，`proof #3`。
 
