@@ -5,9 +5,30 @@
     <description></description>
     <link>https://gcc2ge.github.io/</link>
     <atom:link href="https://gcc2ge.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-    <pubDate>Mon, 29 Jun 2020 16:47:26 +0800</pubDate>
-    <lastBuildDate>Mon, 29 Jun 2020 16:47:26 +0800</lastBuildDate>
+    <pubDate>Tue, 30 Jun 2020 11:20:02 +0800</pubDate>
+    <lastBuildDate>Tue, 30 Jun 2020 11:20:02 +0800</lastBuildDate>
     <generator>Jekyll v3.8.1</generator>
+    
+      <item>
+        <title>零知识证明介绍 </title>
+        <description>
+关于零知识证明是什么，也许你不一定很了解，但说到应用零知识证明技术的区块链产品，你也许并不陌生。zcash就是使用零知识证明技术的隐私币，以太坊上的混币合约也是零知识证明技术的一个应用，还有在今年比较热门的链下扩容技术&lt;code class=&quot;highlighter-rouge&quot;&gt;zkRollup&lt;/code&gt;也是零知识证明技术的一个应用。这时你也许会很好奇零知识证明究竟是一个什么样的技术，为什么既可以用在隐私方面，也可以用于扩容。在接下来一个系列的文章中将为你一一介绍，从零知识证明的概念一直到零知识证明背后的密码学实现。
+
+</description>
+        <pubDate>Tue, 30 Jun 2020 08:00:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2020/06/30/zkp-introduction/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2020/06/30/zkp-introduction/</guid>
+        
+        <category>零知识证明</category>
+        
+        <category>以太坊</category>
+        
+        <category>区块链</category>
+        
+        
+        <category>零知识证明</category>
+        
+      </item>
     
       <item>
         <title>zkRollup介绍 原理篇 </title>
@@ -182,23 +203,6 @@ Tendermint本身是BFT+POS共识，在BFT之前需要先通过POS方法选出一
         <category>Tendermint</category>
         
         <category>区块链共识算法</category>
-        
-        
-        <category>Tendermint</category>
-        
-      </item>
-    
-      <item>
-        <title>从软件分层开发角度理解tendermint</title>
-        <description>
-现在跨链相关技术很火热，也有很多人听说cosmos这个项目，cosmos的底层使用的技术是Tendermint，对于Tendermint是什么，我们能用Tendermint做什么估计有很多人不是很了解，如果你对Tendermint有兴趣，并想进一步了解Tendermint，那么这篇文章是一个不错的参考。
-
-</description>
-        <pubDate>Sun, 11 Aug 2019 17:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2019/08/11/%E4%BB%8E%E8%BD%AF%E4%BB%B6%E5%88%86%E5%B1%82%E5%BC%80%E5%8F%91%E8%A7%92%E5%BA%A6%E7%90%86%E8%A7%A3tendermint/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2019/08/11/%E4%BB%8E%E8%BD%AF%E4%BB%B6%E5%88%86%E5%B1%82%E5%BC%80%E5%8F%91%E8%A7%92%E5%BA%A6%E7%90%86%E8%A7%A3tendermint/</guid>
-        
-        <category>Tendermint</category>
         
         
         <category>Tendermint</category>
