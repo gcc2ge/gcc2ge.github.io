@@ -111,12 +111,6 @@
                 
                     
                 
-                    
-                
-                    
-                
-                    
-                
             </ul>
         </nav>
     </div>
@@ -194,10 +188,10 @@
 
 <p>我们每次使用命令</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone git@gitlab.xxx.com:xxxxx.git
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone git@gitlab.xxx.com:xxxxx.git
 </code></pre></div></div>
 
-<p>默认 clone 的是这个仓库的 master 分支。如果最新的代码不在 master 分支上，该如何拿到呢？如下图所示，最新的代码可能在<code class="highlighter-rouge">daily/1.4.1</code>分支上，我们希望拿到这个分支上的代码。</p>
+<p>默认 clone 的是这个仓库的 master 分支。如果最新的代码不在 master 分支上，该如何拿到呢？如下图所示，最新的代码可能在<code class="language-plaintext highlighter-rouge">daily/1.4.1</code>分支上，我们希望拿到这个分支上的代码。</p>
 
 <p><img src="https://ooo.0o0.ooo/2016/07/07/577e349ab42ed.png" alt="7f07c8f6deef169ef6be5103bbd3e932f8676bb1.png" /></p>
 
@@ -207,16 +201,16 @@
 
 <p>直接使用命令</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git branch -r #查看远程分支
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git branch -r #查看远程分支
 </code></pre></div></div>
 <p>或</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git branch -a #查看所有分支
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git branch -a #查看所有分支
 </code></pre></div></div>
 
 <p>会显示</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>origin/HEAD -&gt; origin/master
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>origin/HEAD -&gt; origin/master
 origin/daily/1.2.2
 origin/daily/1.3.0
 origin/daily/1.4.1
@@ -227,7 +221,7 @@ origin/master
 
 <p>然后直接</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git checkout origin/daily/1.4.1
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git checkout origin/daily/1.4.1
 </code></pre></div></div>
 
 <p>就好了。。。</p>
@@ -238,18 +232,18 @@ origin/master
 
 <p>我们在本地先建立一个分支，建议名称和远程的想要同步的分支名称一样。</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git branch daily/1.4.1
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git branch daily/1.4.1
 </code></pre></div></div>
 
 <p>在切换到这个本地分支</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git checkout daily/1.4.1
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git checkout daily/1.4.1
 # Switched to branch 'daily/1.4.1'
 </code></pre></div></div>
 
-<p>接下来就可以去建立上游分支的关联了，但是这个命令比较长，不好记，我们可以直接先<code class="highlighter-rouge">pull</code>一下，git 会提示我们相应的操作和命令。</p>
+<p>接下来就可以去建立上游分支的关联了，但是这个命令比较长，不好记，我们可以直接先<code class="language-plaintext highlighter-rouge">pull</code>一下，git 会提示我们相应的操作和命令。</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull
 There is no tracking information for the current branch.
 Please specify which branch you want to merge with.
 See git-pull(1) for details.
@@ -263,13 +257,13 @@ If you wish to set tracking information for this branch you can do so with:
 
 <p>我们看到最后一行，执行这个命令，即可完成与上游分支的关联。</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git branch --set-upstream-to=origin/daily/1.4.1 daily/1.4.1
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git branch --set-upstream-to=origin/daily/1.4.1 daily/1.4.1
 # Branch daily/1.4.1 set up to track remote branch daily/1.4.1 from origin.
 </code></pre></div></div>
 
-<p>然后再<code class="highlighter-rouge">pull</code>一下就好了！</p>
+<p>然后再<code class="language-plaintext highlighter-rouge">pull</code>一下就好了！</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull
 </code></pre></div></div>
 
         </article>
@@ -349,17 +343,6 @@ If you wish to set tracking information for this branch you can do so with:
                     
                 
             
-        
-            
-            
-                
-                    
-                
-                    
-                
-                    
-                
-            
                 
                     
                 
@@ -417,9 +400,6 @@ If you wish to set tracking information for this branch you can do so with:
                     
                 
             
-        
-            
-            
                 
                     
                 
@@ -438,6 +418,28 @@ If you wish to set tracking information for this branch you can do so with:
                 
                     
                 
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
             
                 
                     

@@ -1,0 +1,5 @@
+I"}
+<p>上一篇我们梳理了一下混币的基本原理，在这一篇中我们开始动手实现一个混币。</p>
+
+<p>混币中最主要的数据结构就是<code class="language-plaintext highlighter-rouge">Merkle tree</code>，现在还是借助功德箱来分析如何利用<code class="language-plaintext highlighter-rouge">Merkle tree</code>来实现混币功能的。</p>
+:ET

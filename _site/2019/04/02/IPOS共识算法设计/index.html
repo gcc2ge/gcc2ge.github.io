@@ -111,12 +111,6 @@
                 
                     
                 
-                    
-                
-                    
-                
-                    
-                
             </ul>
         </nav>
     </div>
@@ -229,7 +223,7 @@
 
 <p>POW公式：</p>
 
-<script type="math/tex; mode=display">hash(B) \leq M \div D   \qquad\qquad\qquad\qquad\qquad (1)</script>
+\[hash(B) \leq M \div D   \qquad\qquad\qquad\qquad\qquad (1)\]
 
 <p>其中：</p>
 
@@ -238,17 +232,17 @@
     <p>$D \in [1,M]$表示目标难度，难度越高需要查找的次数也就越多</p>
   </li>
   <li>
-    <p><code class="highlighter-rouge">B</code>表示nonce，这只能通过暴力搜索的方式来寻找合适的值</p>
+    <p><code class="language-plaintext highlighter-rouge">B</code>表示nonce，这只能通过暴力搜索的方式来寻找合适的值</p>
   </li>
 </ul>
 
-<p>在POW算法中，所有矿工看到的<code class="highlighter-rouge">D</code>都是相同的，矿工唯一能改变的就是<code class="highlighter-rouge">B</code>值，所有矿工通过不断的寻找合适的<code class="highlighter-rouge">nonce</code>来满足上面的不等式。</p>
+<p>在POW算法中，所有矿工看到的<code class="language-plaintext highlighter-rouge">D</code>都是相同的，矿工唯一能改变的就是<code class="language-plaintext highlighter-rouge">B</code>值，所有矿工通过不断的寻找合适的<code class="language-plaintext highlighter-rouge">nonce</code>来满足上面的不等式。</p>
 
-<p>在POS算法中，需要对上面不等式<code class="highlighter-rouge">(1)</code>做一点修改，假设有一个矿工账户为<code class="highlighter-rouge">K</code>，账户<code class="highlighter-rouge">K</code>在系统中的保证金余额为<code class="highlighter-rouge">bal(K)</code>，那么我们可以通过以下不等式来定义POS算法</p>
+<p>在POS算法中，需要对上面不等式<code class="language-plaintext highlighter-rouge">(1)</code>做一点修改，假设有一个矿工账户为<code class="language-plaintext highlighter-rouge">K</code>，账户<code class="language-plaintext highlighter-rouge">K</code>在系统中的保证金余额为<code class="language-plaintext highlighter-rouge">bal(K)</code>，那么我们可以通过以下不等式来定义POS算法</p>
 
 <p>POS公式：</p>
 
-<script type="math/tex; mode=display">hash(B_{prev},K) \leq S \ast Bal(K) \ast M \div D  \qquad (2)</script>
+\[hash(B_{prev},K) \leq S \ast Bal(K) \ast M \div D  \qquad (2)\]
 
 <p>其中：</p>
 
@@ -257,10 +251,10 @@
     <p>$B_{prev}$  区块中的一个字段（生成签名），矿工使用生成签名字段与矿工的地址做hash运算生成一个随机数，具体过程在下文中有详细解释。</p>
   </li>
   <li>
-    <p><code class="highlighter-rouge">S</code> 父区块到当前区块之间的时间差</p>
+    <p><code class="language-plaintext highlighter-rouge">S</code> 父区块到当前区块之间的时间差</p>
   </li>
   <li>
-    <p><code class="highlighter-rouge">Bal(K)</code> 矿工K拥有的保证金余额</p>
+    <p><code class="language-plaintext highlighter-rouge">Bal(K)</code> 矿工K拥有的保证金余额</p>
   </li>
 </ul>
 
@@ -289,13 +283,13 @@
 
 <p>baseTarget公式：</p>
 
-<script type="math/tex; mode=display">T_b=M \div D</script>
+\[T_b=M \div D\]
 
 <p>一旦BaseTarget初始化后，之后就会针对BaseTarget进行调整了，具体调整方法在下文中有详细的解释。</p>
 
 <p>相应的对不等式(2)右边进行相应的替代，不等式(2)右边：</p>
 
-<script type="math/tex; mode=display">{T_k}={T_b} \times {S} \times {B_k}</script>
+\[{T_k}={T_b} \times {S} \times {B_k}\]
 
 <p>其中：</p>
 
@@ -305,22 +299,21 @@
 
 <p>在上文中解释了IPOS中的随机数生成规则，同样这里使用$H_k$来替代不等式(2)左边的部分，不等式(2) 左边</p>
 
-<script type="math/tex; mode=display">H_k = hash(B_{prev},K)[0:8]</script>
+\[H_k = hash(B_{prev},K)[0:8]\]
 
 <p>新的不等式：</p>
 
-<script type="math/tex; mode=display">H_k \leq T_b \times S \times B_k \qquad\qquad\qquad (3)</script>
+\[H_k \leq T_b \times S \times B_k \qquad\qquad\qquad (3)\]
 
 <p>不等式(3)就是经过简化后的公式，上面提到过为了问题出块速度需要根据全网中的算力，对BaseTarget进行相关的调整，以下就是BaseTarget调整的公式。</p>
 
 <p>BaseTarget 调整公式:</p>
 
-<script type="math/tex; mode=display">% <![CDATA[
-T_b=
+\[T_b=
 \begin{cases}
-T_p \ast \frac {min(S,R_{max})}{15}                        &  {S > 15} \\
-T_p - T_p \ast \gamma \ast \frac {10 - max(S,R_{min})}{15} &  {S \leq 15}
-\end{cases} %]]></script>
+T_p \ast \frac {min(S,R_{max})}{15}                        &amp;  {S &gt; 15} \\
+T_p - T_p \ast \gamma \ast \frac {10 - max(S,R_{min})}{15} &amp;  {S \leq 15}
+\end{cases}\]
 
 <p>其中：</p>
 
@@ -335,7 +328,7 @@ T_p - T_p \ast \gamma \ast \frac {10 - max(S,R_{min})}{15} &  {S \leq 15}
     <p>$\gamma$=0.64</p>
   </li>
   <li>
-    <p><code class="highlighter-rouge">S</code> 是最近3个区块的平均时间，目前保证出块时间稳定在15秒左右</p>
+    <p><code class="language-plaintext highlighter-rouge">S</code> 是最近3个区块的平均时间，目前保证出块时间稳定在15秒左右</p>
   </li>
   <li>
     <p>$T_p$ 父区块的baseTarget</p>
@@ -369,6 +362,27 @@ T_p - T_p \ast \gamma \ast \frac {10 - max(S,R_{min})}{15} &  {S \leq 15}
         <hr>
 
         <!-- 
+        
+            
+            
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+            
         
             
             
@@ -517,30 +531,6 @@ T_p - T_p \ast \gamma \ast \frac {10 - max(S,R_{min})}{15} &  {S \leq 15}
                         
                         <li class="relatedPost">
                             <a href="/2019/08/12/%E6%B7%B1%E5%85%A5Tendermint-PBFT/">深入Tendermint---共识算法
-                            
-                            </a>
-                        </li>
-                        
-                        
-                    
-                
-            
-        
-            
-            
-                
-                    
-                
-                    
-                
-            
-                
-                    
-                
-                    
-                        
-                        <li class="relatedPost">
-                            <a href="/2019/08/12/%E6%B7%B1%E5%85%A5Tendermint-Validator/">深入Tendermint --- 出块节点选择
                             
                             </a>
                         </li>

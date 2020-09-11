@@ -111,12 +111,6 @@
                 
                     
                 
-                    
-                
-                    
-                
-                    
-                
             </ul>
         </nav>
     </div>
@@ -212,11 +206,11 @@
     <p>给 fork 配置一个 remote</p>
   </li>
   <li>
-    <p>主要使用 <code class="highlighter-rouge">git remote -v</code> 查看远程状态。</p>
+    <p>主要使用 <code class="language-plaintext highlighter-rouge">git remote -v</code> 查看远程状态。</p>
   </li>
 </ul>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git remote -v
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git remote -v
 # origin  https://github.com/YOUR_USERNAME/YOUR_FORK.git (fetch)
 # origin  https://github.com/YOUR_USERNAME/YOUR_FORK.git (push)
 </code></pre></div></div>
@@ -225,14 +219,14 @@
   <li>添加一个将被同步给 fork 远程的上游仓库</li>
 </ul>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git remote add upstream https://github.com/ORIGINAL_OWNER/ORIGINAL_REPOSITORY.git
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git remote add upstream https://github.com/ORIGINAL_OWNER/ORIGINAL_REPOSITORY.git
 </code></pre></div></div>
 
 <ul>
   <li>再次查看状态确认是否配置成功。</li>
 </ul>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git remote -v
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git remote -v
 # origin    https://github.com/YOUR_USERNAME/YOUR_FORK.git (fetch)
 # origin    https://github.com/YOUR_USERNAME/YOUR_FORK.git (push)
 # upstream  https://github.com/ORIGINAL_OWNER/ORIGINAL_REPOSITORY.git (fetch)
@@ -243,10 +237,10 @@
 
 <ul>
   <li>从上游仓库 fetch 分支和提交点，传送到本地，并会被存储在一个本地分支 upstream/master <br />
-<code class="highlighter-rouge">git fetch upstream</code></li>
+<code class="language-plaintext highlighter-rouge">git fetch upstream</code></li>
 </ul>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git fetch upstream
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git fetch upstream
 # remote: Counting objects: 75, done.
 # remote: Compressing objects: 100% (53/53), done.
 # remote: Total 62 (delta 27), reused 44 (delta 9)
@@ -257,19 +251,19 @@
 
 <ul>
   <li>切换到本地主分支(如果不在的话)  <br />
-<code class="highlighter-rouge">git checkout master</code></li>
+<code class="language-plaintext highlighter-rouge">git checkout master</code></li>
 </ul>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git checkout master
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git checkout master
 # Switched to branch 'master'
 </code></pre></div></div>
 
 <ul>
   <li>把 upstream/master 分支合并到本地 master 上，这样就完成了同步，并且不会丢掉本地修改的内容。  <br />
-<code class="highlighter-rouge">git merge upstream/master</code></li>
+<code class="language-plaintext highlighter-rouge">git merge upstream/master</code></li>
 </ul>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git merge upstream/master
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git merge upstream/master
 # Updating a422352..5fdff0f
 # Fast-forward
 #  README                    |    9 -------
@@ -280,7 +274,7 @@
 </code></pre></div></div>
 
 <ul>
-  <li>如果想更新到 GitHub 的 fork 上，直接 <code class="highlighter-rouge">git push origin master</code> 就好了。</li>
+  <li>如果想更新到 GitHub 的 fork 上，直接 <code class="language-plaintext highlighter-rouge">git push origin master</code> 就好了。</li>
 </ul>
 
         </article>
@@ -360,17 +354,6 @@
                     
                 
             
-        
-            
-            
-                
-                    
-                
-                    
-                
-                    
-                
-            
                 
                     
                 
@@ -428,9 +411,6 @@
                     
                 
             
-        
-            
-            
                 
                     
                 
@@ -449,6 +429,28 @@
                 
                     
                 
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
             
                 
                     

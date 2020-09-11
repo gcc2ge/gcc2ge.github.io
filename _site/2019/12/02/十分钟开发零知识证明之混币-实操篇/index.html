@@ -111,12 +111,6 @@
                 
                     
                 
-                    
-                
-                    
-                
-                    
-                
             </ul>
         </nav>
     </div>
@@ -200,27 +194,27 @@
 
 <p>上一篇我们梳理了一下混币的基本原理，在这一篇中我们开始动手实现一个混币。</p>
 
-<p>混币中最主要的数据结构就是<code class="highlighter-rouge">Merkle tree</code>，现在还是借助功德箱来分析如何利用<code class="highlighter-rouge">Merkle tree</code>来实现混币功能的。</p>
+<p>混币中最主要的数据结构就是<code class="language-plaintext highlighter-rouge">Merkle tree</code>，现在还是借助功德箱来分析如何利用<code class="language-plaintext highlighter-rouge">Merkle tree</code>来实现混币功能的。</p>
 
-<p>首先回顾一下功德箱的第一个特点：“所有游客向功德箱中放入都是同一年份的一元硬币”，这个特性保证了在功德箱中的硬币都是一模一样的并且无法区分，这一特性是如何在<code class="highlighter-rouge">Merkle tree</code>中体现的？先看一下下面这张图，这张图中展示了所有与混币相关的操作，首先看一下如何让游客投入的硬币全部变成一模一样无法区分的硬币，这里用到的是<code class="highlighter-rouge">hash</code>算法，<code class="highlighter-rouge">hash</code>算法是不可逆的，也就是任何人都无法通过hash后的值推算出原始值是什么。利用<code class="highlighter-rouge">hash</code>函数的这一特点就可以将不同的硬币变成无法分辨的同质硬币了。具体操作看下面的图，图中最后一行是原始货币（游客要捐的香火钱），接下来原始货币会被<code class="highlighter-rouge">hash</code>函数进行处理变成<code class="highlighter-rouge">commitment</code>（混淆之后的货币），<code class="highlighter-rouge">commitment</code>会被添加到<code class="highlighter-rouge">Merkle tree</code>的叶子节点中，至此利用<code class="highlighter-rouge">Merkle tree</code>已经完成了功德箱的第一个特点。</p>
+<p>首先回顾一下功德箱的第一个特点：“所有游客向功德箱中放入都是同一年份的一元硬币”，这个特性保证了在功德箱中的硬币都是一模一样的并且无法区分，这一特性是如何在<code class="language-plaintext highlighter-rouge">Merkle tree</code>中体现的？先看一下下面这张图，这张图中展示了所有与混币相关的操作，首先看一下如何让游客投入的硬币全部变成一模一样无法区分的硬币，这里用到的是<code class="language-plaintext highlighter-rouge">hash</code>算法，<code class="language-plaintext highlighter-rouge">hash</code>算法是不可逆的，也就是任何人都无法通过hash后的值推算出原始值是什么。利用<code class="language-plaintext highlighter-rouge">hash</code>函数的这一特点就可以将不同的硬币变成无法分辨的同质硬币了。具体操作看下面的图，图中最后一行是原始货币（游客要捐的香火钱），接下来原始货币会被<code class="language-plaintext highlighter-rouge">hash</code>函数进行处理变成<code class="language-plaintext highlighter-rouge">commitment</code>（混淆之后的货币），<code class="language-plaintext highlighter-rouge">commitment</code>会被添加到<code class="language-plaintext highlighter-rouge">Merkle tree</code>的叶子节点中，至此利用<code class="language-plaintext highlighter-rouge">Merkle tree</code>已经完成了功德箱的第一个特点。</p>
 
 <p><img src="/assets/2019-12-02/mt.png" alt="img" /></p>
 
-<p>接下来是功德箱的第二个特性：“使用零知识证明解决在不暴露相关信息的情况下，证明加密货币所有权的问题”。先看第一个问题如何证明加密货币所有权的问题，由于功德箱是通过<code class="highlighter-rouge">Merkle tree</code>实现，所以证明是否有某个货币所有权的问题就转化成是否可以证明你拥有<code class="highlighter-rouge">Merkle tree</code>上某个叶子节点的<code class="highlighter-rouge">preimage</code>（原始货币）同时能给出从这个叶子节点到<code class="highlighter-rouge">Merkle tree</code>根之间的路径也就是<code class="highlighter-rouge">Merkle path</code>。为了便于理解，接下来通过一个例子来说明，请看下图：</p>
+<p>接下来是功德箱的第二个特性：“使用零知识证明解决在不暴露相关信息的情况下，证明加密货币所有权的问题”。先看第一个问题如何证明加密货币所有权的问题，由于功德箱是通过<code class="language-plaintext highlighter-rouge">Merkle tree</code>实现，所以证明是否有某个货币所有权的问题就转化成是否可以证明你拥有<code class="language-plaintext highlighter-rouge">Merkle tree</code>上某个叶子节点的<code class="language-plaintext highlighter-rouge">preimage</code>（原始货币）同时能给出从这个叶子节点到<code class="language-plaintext highlighter-rouge">Merkle tree</code>根之间的路径也就是<code class="language-plaintext highlighter-rouge">Merkle path</code>。为了便于理解，接下来通过一个例子来说明，请看下图：</p>
 
 <p><img src="/assets/2019-12-02/mt_proof.png" alt="img" /></p>
 
-<p>当小沙弥来到功德箱前，并想取走图中绿色方块（<code class="highlighter-rouge">cmt2</code>）中的钱，那么他首先需要提供<code class="highlighter-rouge">cmt2</code>的<code class="highlighter-rouge">preimage</code>也就是图中的黄色小方块（<code class="highlighter-rouge">sk2</code>)，同时要提供一个从<code class="highlighter-rouge">cmt2</code>到<code class="highlighter-rouge">root</code>之间的<code class="highlighter-rouge">Merkle path</code>也就是图中标红的小方块（<code class="highlighter-rouge">cmt1</code>,<code class="highlighter-rouge">h2</code>)，还有一个<code class="highlighter-rouge">Merkle path索引(1,0)</code>索引是<code class="highlighter-rouge">(cmt1,h2)</code>在<code class="highlighter-rouge">Merkle tree</code>中的位置，索引看用于计算<code class="highlighter-rouge">nullifier</code>以及从<code class="highlighter-rouge">merkle path</code>计算<code class="highlighter-rouge">merkle root</code>。</p>
+<p>当小沙弥来到功德箱前，并想取走图中绿色方块（<code class="language-plaintext highlighter-rouge">cmt2</code>）中的钱，那么他首先需要提供<code class="language-plaintext highlighter-rouge">cmt2</code>的<code class="language-plaintext highlighter-rouge">preimage</code>也就是图中的黄色小方块（<code class="language-plaintext highlighter-rouge">sk2</code>)，同时要提供一个从<code class="language-plaintext highlighter-rouge">cmt2</code>到<code class="language-plaintext highlighter-rouge">root</code>之间的<code class="language-plaintext highlighter-rouge">Merkle path</code>也就是图中标红的小方块（<code class="language-plaintext highlighter-rouge">cmt1</code>,<code class="language-plaintext highlighter-rouge">h2</code>)，还有一个<code class="language-plaintext highlighter-rouge">Merkle path索引(1,0)</code>索引是<code class="language-plaintext highlighter-rouge">(cmt1,h2)</code>在<code class="language-plaintext highlighter-rouge">Merkle tree</code>中的位置，索引看用于计算<code class="language-plaintext highlighter-rouge">nullifier</code>以及从<code class="language-plaintext highlighter-rouge">merkle path</code>计算<code class="language-plaintext highlighter-rouge">merkle root</code>。</p>
 
-<p>接下来需要解决的是如何在不暴露隐私的情况下能向他人证明我们拥有<code class="highlighter-rouge">cmt2</code>的<code class="highlighter-rouge">preimage</code>(<code class="highlighter-rouge">sk2</code>)，要解决这个问题就需要零知识证明。请看下面这张图，这张图的作用在上一篇中已经介绍过，这张图演示了零知识证明生成以及校验的过程，在生成零知识证明的时候需要有输入即：<code class="highlighter-rouge">Private input</code>，<code class="highlighter-rouge">Public Input</code>，然后经过电路运算后会产生一个<code class="highlighter-rouge">proof</code>，接下来将<code class="highlighter-rouge">proof</code>交给<code class="highlighter-rouge">verify</code>校验即可。</p>
+<p>接下来需要解决的是如何在不暴露隐私的情况下能向他人证明我们拥有<code class="language-plaintext highlighter-rouge">cmt2</code>的<code class="language-plaintext highlighter-rouge">preimage</code>(<code class="language-plaintext highlighter-rouge">sk2</code>)，要解决这个问题就需要零知识证明。请看下面这张图，这张图的作用在上一篇中已经介绍过，这张图演示了零知识证明生成以及校验的过程，在生成零知识证明的时候需要有输入即：<code class="language-plaintext highlighter-rouge">Private input</code>，<code class="language-plaintext highlighter-rouge">Public Input</code>，然后经过电路运算后会产生一个<code class="language-plaintext highlighter-rouge">proof</code>，接下来将<code class="language-plaintext highlighter-rouge">proof</code>交给<code class="language-plaintext highlighter-rouge">verify</code>校验即可。</p>
 
 <p><img src="/assets/2019-12-02/zkp_input.png" alt="img" /></p>
 
-<p>有关电路如何编写将在下个章节中介绍，这里先明确哪些是可以作为<code class="highlighter-rouge">public input</code>参数可以公开的，哪些是可以作为<code class="highlighter-rouge">private input</code>需要隐藏的。</p>
+<p>有关电路如何编写将在下个章节中介绍，这里先明确哪些是可以作为<code class="language-plaintext highlighter-rouge">public input</code>参数可以公开的，哪些是可以作为<code class="language-plaintext highlighter-rouge">private input</code>需要隐藏的。</p>
 
-<p>首先<code class="highlighter-rouge">sk2</code>是不能公开的，一旦公开其他人也可以利用<code class="highlighter-rouge">sk2</code>进行<code class="highlighter-rouge">hash</code>运算生成<code class="highlighter-rouge">cmt2</code>并且构造出一个<code class="highlighter-rouge">merkle path</code>，然后进行提款。第二个不能公开的是<code class="highlighter-rouge">merkle path</code>，因为一旦公开了<code class="highlighter-rouge">merkle path</code>，其他人就知道你在<code class="highlighter-rouge">merkle tree</code>上的某个叶子节点(<code class="highlighter-rouge">cmt2</code>)上取了钱，在结合之前的充钱记录，就可以将发送方与接收方联系起来了，因为向功德箱中放入钱是可以知道谁向<code class="highlighter-rouge">Merkle tree</code>上添加了哪个叶子节点的。</p>
+<p>首先<code class="language-plaintext highlighter-rouge">sk2</code>是不能公开的，一旦公开其他人也可以利用<code class="language-plaintext highlighter-rouge">sk2</code>进行<code class="language-plaintext highlighter-rouge">hash</code>运算生成<code class="language-plaintext highlighter-rouge">cmt2</code>并且构造出一个<code class="language-plaintext highlighter-rouge">merkle path</code>，然后进行提款。第二个不能公开的是<code class="language-plaintext highlighter-rouge">merkle path</code>，因为一旦公开了<code class="language-plaintext highlighter-rouge">merkle path</code>，其他人就知道你在<code class="language-plaintext highlighter-rouge">merkle tree</code>上的某个叶子节点(<code class="language-plaintext highlighter-rouge">cmt2</code>)上取了钱，在结合之前的充钱记录，就可以将发送方与接收方联系起来了，因为向功德箱中放入钱是可以知道谁向<code class="language-plaintext highlighter-rouge">Merkle tree</code>上添加了哪个叶子节点的。</p>
 
-<p>所以取款方的<code class="highlighter-rouge">Private input</code>为：</p>
+<p>所以取款方的<code class="language-plaintext highlighter-rouge">Private input</code>为：</p>
 
 <ul>
   <li>sk</li>
@@ -228,22 +222,22 @@
   <li>Merkle path index</li>
 </ul>
 
-<p>小沙弥利用<code class="highlighter-rouge">Private input</code>结合<code class="highlighter-rouge">zk-snark</code>生成的<code class="highlighter-rouge">proof</code>可以向公德箱提款了，这里有个问题由于公德箱并没有记录提款记录，那么同一个<code class="highlighter-rouge">proof</code>就可以多次提款，为了防止重复提币，还需要<code class="highlighter-rouge">nullifier</code>，<code class="highlighter-rouge">nullifier</code>是通过<code class="highlighter-rouge">sk</code>与<code class="highlighter-rouge">Merkle path index</code>进行<code class="highlighter-rouge">hash</code>运算产生的，<code class="highlighter-rouge">nullifier=hash(sk,merkle_path_index)</code>。另外<code class="highlighter-rouge">Merkle tree</code>的<code class="highlighter-rouge">root</code>需要公开，不然功德箱没办法校验小沙弥用的<code class="highlighter-rouge">Merkle path</code>是不是确实存在于功德箱里的<code class="highlighter-rouge">Merkle tree</code>上，小沙弥用一个假的<code class="highlighter-rouge">Merkle path</code>也能校验通过。</p>
+<p>小沙弥利用<code class="language-plaintext highlighter-rouge">Private input</code>结合<code class="language-plaintext highlighter-rouge">zk-snark</code>生成的<code class="language-plaintext highlighter-rouge">proof</code>可以向公德箱提款了，这里有个问题由于公德箱并没有记录提款记录，那么同一个<code class="language-plaintext highlighter-rouge">proof</code>就可以多次提款，为了防止重复提币，还需要<code class="language-plaintext highlighter-rouge">nullifier</code>，<code class="language-plaintext highlighter-rouge">nullifier</code>是通过<code class="language-plaintext highlighter-rouge">sk</code>与<code class="language-plaintext highlighter-rouge">Merkle path index</code>进行<code class="language-plaintext highlighter-rouge">hash</code>运算产生的，<code class="language-plaintext highlighter-rouge">nullifier=hash(sk,merkle_path_index)</code>。另外<code class="language-plaintext highlighter-rouge">Merkle tree</code>的<code class="language-plaintext highlighter-rouge">root</code>需要公开，不然功德箱没办法校验小沙弥用的<code class="language-plaintext highlighter-rouge">Merkle path</code>是不是确实存在于功德箱里的<code class="language-plaintext highlighter-rouge">Merkle tree</code>上，小沙弥用一个假的<code class="language-plaintext highlighter-rouge">Merkle path</code>也能校验通过。</p>
 
-<p>提款方的<code class="highlighter-rouge">public input</code>为：</p>
+<p>提款方的<code class="language-plaintext highlighter-rouge">public input</code>为：</p>
 
 <ul>
   <li>nullifier</li>
   <li>root</li>
 </ul>
 
-<p>到目前为止，我们利用<code class="highlighter-rouge">Merkle tree</code>实现了功德箱的两个特性，接下来就是电路的设计，电路设计使用的<code class="highlighter-rouge">Circom</code>。</p>
+<p>到目前为止，我们利用<code class="language-plaintext highlighter-rouge">Merkle tree</code>实现了功德箱的两个特性，接下来就是电路的设计，电路设计使用的<code class="language-plaintext highlighter-rouge">Circom</code>。</p>
 
 <h2 id="circom">Circom</h2>
 
-<p><code class="highlighter-rouge">Circom</code>是一种用于编写零知识证明的算术电路的语言，<code class="highlighter-rouge">Circom</code>简化了创建<code class="highlighter-rouge">zk-snark</code>电路的复杂度。<code class="highlighter-rouge">Circom</code>有个<code class="highlighter-rouge">template</code>关键字，<code class="highlighter-rouge">template</code>类似于<code class="highlighter-rouge">java</code>面向对象语言中的<code class="highlighter-rouge">class</code>，与<code class="highlighter-rouge">class</code>一样定义好的模板可以在不同的电路或其他的项目中重用。</p>
+<p><code class="language-plaintext highlighter-rouge">Circom</code>是一种用于编写零知识证明的算术电路的语言，<code class="language-plaintext highlighter-rouge">Circom</code>简化了创建<code class="language-plaintext highlighter-rouge">zk-snark</code>电路的复杂度。<code class="language-plaintext highlighter-rouge">Circom</code>有个<code class="language-plaintext highlighter-rouge">template</code>关键字，<code class="language-plaintext highlighter-rouge">template</code>类似于<code class="language-plaintext highlighter-rouge">java</code>面向对象语言中的<code class="language-plaintext highlighter-rouge">class</code>，与<code class="language-plaintext highlighter-rouge">class</code>一样定义好的模板可以在不同的电路或其他的项目中重用。</p>
 
-<p>下面就是一个模板的<code class="highlighter-rouge">example</code>：</p>
+<p>下面就是一个模板的<code class="language-plaintext highlighter-rouge">example</code>：</p>
 
 <div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">template</span> <span class="nx">NAND</span><span class="p">()</span> <span class="p">{</span>
     <span class="nx">signal</span> <span class="kr">private</span> <span class="nx">input</span> <span class="nx">a</span><span class="p">;</span> <span class="c1">// Private input 隐私输入</span>
@@ -260,33 +254,33 @@
 
 </code></pre></div></div>
 
-<p><code class="highlighter-rouge">circom</code>的语法类似于<code class="highlighter-rouge">javascript</code>，所以学习的门槛并不是很高，同时<code class="highlighter-rouge">circom</code>提供5个额外的操作符用于定义约束。</p>
+<p><code class="language-plaintext highlighter-rouge">circom</code>的语法类似于<code class="language-plaintext highlighter-rouge">javascript</code>，所以学习的门槛并不是很高，同时<code class="language-plaintext highlighter-rouge">circom</code>提供5个额外的操作符用于定义约束。</p>
 
-<p><code class="highlighter-rouge">&lt;==,==&gt;</code>操作符用于给<code class="highlighter-rouge">signal</code>赋值，同时会生成一个等于约束。</p>
+<p><code class="language-plaintext highlighter-rouge">&lt;==,==&gt;</code>操作符用于给<code class="language-plaintext highlighter-rouge">signal</code>赋值，同时会生成一个等于约束。</p>
 
-<p><code class="highlighter-rouge">&lt;--,--&gt;</code>操作为赋值符号，用于给<code class="highlighter-rouge">signal</code>赋值，但不生成任何约束。通常为了强制约束，可以与操作符<code class="highlighter-rouge">===</code>一起使用。</p>
+<p><code class="language-plaintext highlighter-rouge">&lt;--,--&gt;</code>操作为赋值符号，用于给<code class="language-plaintext highlighter-rouge">signal</code>赋值，但不生成任何约束。通常为了强制约束，可以与操作符<code class="language-plaintext highlighter-rouge">===</code>一起使用。</p>
 
-<p><code class="highlighter-rouge">===</code>操作符定义了等于约束，约束必须简化为<code class="highlighter-rouge">a*b+c=0</code>的形式，其中<code class="highlighter-rouge">a</code>、<code class="highlighter-rouge">b</code>和<code class="highlighter-rouge">c</code>是<code class="highlighter-rouge">signal</code>的线性组合。</p>
+<p><code class="language-plaintext highlighter-rouge">===</code>操作符定义了等于约束，约束必须简化为<code class="language-plaintext highlighter-rouge">a*b+c=0</code>的形式，其中<code class="language-plaintext highlighter-rouge">a</code>、<code class="language-plaintext highlighter-rouge">b</code>和<code class="language-plaintext highlighter-rouge">c</code>是<code class="language-plaintext highlighter-rouge">signal</code>的线性组合。</p>
 
-<p>如上面例子中<code class="highlighter-rouge">a*(a-1) === 0</code>，<code class="highlighter-rouge">b(b-1) === 0</code>强制所有的<code class="highlighter-rouge">input</code>必须是<code class="highlighter-rouge">0</code>或<code class="highlighter-rouge">1</code>。</p>
+<p>如上面例子中<code class="language-plaintext highlighter-rouge">a*(a-1) === 0</code>，<code class="language-plaintext highlighter-rouge">b(b-1) === 0</code>强制所有的<code class="language-plaintext highlighter-rouge">input</code>必须是<code class="language-plaintext highlighter-rouge">0</code>或<code class="language-plaintext highlighter-rouge">1</code>。</p>
 
 <h2 id="电路设计">电路设计</h2>
 
-<p>功德箱的电路就一个目的：“证明你知道<code class="highlighter-rouge">merkle tree</code>上某个叶子节点的<code class="highlighter-rouge">preimage</code>”。</p>
+<p>功德箱的电路就一个目的：“证明你知道<code class="language-plaintext highlighter-rouge">merkle tree</code>上某个叶子节点的<code class="language-plaintext highlighter-rouge">preimage</code>”。</p>
 
-<p>首先实现一个公用电路<code class="highlighter-rouge">GetMerkleRoot</code>,<code class="highlighter-rouge">GetMerkleRoot</code>有三个输入参数：</p>
+<p>首先实现一个公用电路<code class="language-plaintext highlighter-rouge">GetMerkleRoot</code>,<code class="language-plaintext highlighter-rouge">GetMerkleRoot</code>有三个输入参数：</p>
 <ul>
   <li>sk</li>
   <li>Merkle path</li>
   <li>Merkle path index</li>
 </ul>
 
-<p><code class="highlighter-rouge">GetMerkleRoot</code>的目的是对输入的参数进行计算，得出<code class="highlighter-rouge">merkle path</code>所在的<code class="highlighter-rouge">merkle tree</code>的<code class="highlighter-rouge">root</code></p>
+<p><code class="language-plaintext highlighter-rouge">GetMerkleRoot</code>的目的是对输入的参数进行计算，得出<code class="language-plaintext highlighter-rouge">merkle path</code>所在的<code class="language-plaintext highlighter-rouge">merkle tree</code>的<code class="language-plaintext highlighter-rouge">root</code></p>
 
-<p><code class="highlighter-rouge">GetMerkleRoot</code>里使用的<code class="highlighter-rouge">hash</code>算法不是<code class="highlighter-rouge">sha256</code>而是<code class="highlighter-rouge">mimc7</code>，原因是<code class="highlighter-rouge">mimc7</code>对电路友好。</p>
+<p><code class="language-plaintext highlighter-rouge">GetMerkleRoot</code>里使用的<code class="language-plaintext highlighter-rouge">hash</code>算法不是<code class="language-plaintext highlighter-rouge">sha256</code>而是<code class="language-plaintext highlighter-rouge">mimc7</code>，原因是<code class="language-plaintext highlighter-rouge">mimc7</code>对电路友好。</p>
 
-<p>以下是<code class="highlighter-rouge">GetMerkleRoot</code>的源码：</p>
-<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">include</span> <span class="s2">"../circomlib/circuits/mimc.circom"</span><span class="p">;</span> <span class="c1">//引入 mimc hash算法</span>
+<p>以下是<code class="language-plaintext highlighter-rouge">GetMerkleRoot</code>的源码：</p>
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">include</span> <span class="dl">"</span><span class="s2">../circomlib/circuits/mimc.circom</span><span class="dl">"</span><span class="p">;</span> <span class="c1">//引入 mimc hash算法</span>
 
 <span class="nx">template</span> <span class="nx">GetMerkleRoot</span><span class="p">(</span><span class="nx">k</span><span class="p">){</span>
     <span class="c1">// k 是Merkle tree 的深度</span>
@@ -318,7 +312,7 @@
 
 </code></pre></div></div>
 
-<p>接下来是<code class="highlighter-rouge">Withdraw</code>电路，<code class="highlighter-rouge">withdraw</code>的输入参数分两个部分：</p>
+<p>接下来是<code class="language-plaintext highlighter-rouge">Withdraw</code>电路，<code class="language-plaintext highlighter-rouge">withdraw</code>的输入参数分两个部分：</p>
 <ul>
   <li>public input
     <ul>
@@ -335,19 +329,19 @@
   </li>
 </ul>
 
-<p><code class="highlighter-rouge">withdraw</code>主要实现以下几个功能：</p>
+<p><code class="language-plaintext highlighter-rouge">withdraw</code>主要实现以下几个功能：</p>
 <ul>
-  <li>校验<code class="highlighter-rouge">sk</code>,<code class="highlighter-rouge">merkle path</code>与<code class="highlighter-rouge">merkle path index</code>计算出的<code class="highlighter-rouge">root</code>与<code class="highlighter-rouge">public input</code>中的<code class="highlighter-rouge">root</code>是否相等。</li>
-  <li>校验<code class="highlighter-rouge">sk</code>与<code class="highlighter-rouge">merkle path index</code>计算出的<code class="highlighter-rouge">nullifierHash</code>与<code class="highlighter-rouge">public input</code>中的<code class="highlighter-rouge">nullifierHash</code>是否相等</li>
+  <li>校验<code class="language-plaintext highlighter-rouge">sk</code>,<code class="language-plaintext highlighter-rouge">merkle path</code>与<code class="language-plaintext highlighter-rouge">merkle path index</code>计算出的<code class="language-plaintext highlighter-rouge">root</code>与<code class="language-plaintext highlighter-rouge">public input</code>中的<code class="language-plaintext highlighter-rouge">root</code>是否相等。</li>
+  <li>校验<code class="language-plaintext highlighter-rouge">sk</code>与<code class="language-plaintext highlighter-rouge">merkle path index</code>计算出的<code class="language-plaintext highlighter-rouge">nullifierHash</code>与<code class="language-plaintext highlighter-rouge">public input</code>中的<code class="language-plaintext highlighter-rouge">nullifierHash</code>是否相等</li>
 </ul>
 
-<p>为什么<code class="highlighter-rouge">withdraw</code>电路计算的值需要与<code class="highlighter-rouge">public input</code>的参数相等？因为在链上校验<code class="highlighter-rouge">proof</code>的时候，合约会将链上的数据（<code class="highlighter-rouge">root,nullifierHash</code>）,所以链下的计算会受到链上的约束。</p>
+<p>为什么<code class="language-plaintext highlighter-rouge">withdraw</code>电路计算的值需要与<code class="language-plaintext highlighter-rouge">public input</code>的参数相等？因为在链上校验<code class="language-plaintext highlighter-rouge">proof</code>的时候，合约会将链上的数据（<code class="language-plaintext highlighter-rouge">root,nullifierHash</code>）,所以链下的计算会受到链上的约束。</p>
 
-<p>下面是<code class="highlighter-rouge">Withdraw</code>电路的源码：</p>
+<p>下面是<code class="language-plaintext highlighter-rouge">Withdraw</code>电路的源码：</p>
 
-<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">include</span> <span class="s2">"./get_merkle_root.circom"</span><span class="p">;</span> <span class="c1">// 导入 getMerkleRoot 电路</span>
-<span class="nx">include</span> <span class="s2">"../circomlib/circuits/mimc.circom"</span><span class="p">;</span> <span class="c1">//引入 mimc hash算法</span>
-<span class="nx">include</span> <span class="s2">"../circomlib/circuits/bitify.circom"</span><span class="p">;</span>
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">include</span> <span class="dl">"</span><span class="s2">./get_merkle_root.circom</span><span class="dl">"</span><span class="p">;</span> <span class="c1">// 导入 getMerkleRoot 电路</span>
+<span class="nx">include</span> <span class="dl">"</span><span class="s2">../circomlib/circuits/mimc.circom</span><span class="dl">"</span><span class="p">;</span> <span class="c1">//引入 mimc hash算法</span>
+<span class="nx">include</span> <span class="dl">"</span><span class="s2">../circomlib/circuits/bitify.circom</span><span class="dl">"</span><span class="p">;</span>
 
 <span class="nx">template</span> <span class="nx">Withdraw</span><span class="p">(</span><span class="nx">k</span><span class="p">){</span>
 	<span class="c1">// public input</span>
@@ -393,7 +387,7 @@
 
 <h2 id="电路处理">电路处理</h2>
 
-<p>现在所有电路已经全部编写完成了，接下来利用<code class="highlighter-rouge">circom</code>做以下几件事：</p>
+<p>现在所有电路已经全部编写完成了，接下来利用<code class="language-plaintext highlighter-rouge">circom</code>做以下几件事：</p>
 <ul>
   <li>编译电路</li>
   <li>计算witness</li>
@@ -402,7 +396,7 @@
   <li>校验proof</li>
 </ul>
 
-<p>首先安装<code class="highlighter-rouge">Circom</code>与<code class="highlighter-rouge">snarkjs</code></p>
+<p>首先安装<code class="language-plaintext highlighter-rouge">Circom</code>与<code class="language-plaintext highlighter-rouge">snarkjs</code></p>
 
 <div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code>npm <span class="nb">install</span> <span class="nt">-g</span> circom
 npm <span class="nb">install</span> <span class="nt">-g</span> snarkjs
@@ -410,18 +404,18 @@ npm <span class="nb">install</span> <span class="nt">-g</span> snarkjs
 
 <h3 id="编译电路">编译电路</h3>
 
-<p>执行以下命令编译电路，编译好的电路会放入<code class="highlighter-rouge">circuit.json</code>文件中。</p>
+<p>执行以下命令编译电路，编译好的电路会放入<code class="language-plaintext highlighter-rouge">circuit.json</code>文件中。</p>
 
 <div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code>circom withdraw.circom <span class="nt">-o</span> circuit.json
 </code></pre></div></div>
 
-<p>现在电路已经编译完成了，我们可以使用<code class="highlighter-rouge">snarkjs printconstraints</code>查看电路约束。</p>
+<p>现在电路已经编译完成了，我们可以使用<code class="language-plaintext highlighter-rouge">snarkjs printconstraints</code>查看电路约束。</p>
 
 <div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code>snarkjs printconstraints <span class="nt">-c</span> circuit.json
 </code></pre></div></div>
 
-<p>或着使用<code class="highlighter-rouge">snarkjs info</code>查看电路的统计信息</p>
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>snarkjs info -c circuit.json
+<p>或着使用<code class="language-plaintext highlighter-rouge">snarkjs info</code>查看电路的统计信息</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>snarkjs info -c circuit.json
 
 # Wires: 3674
 # Constraints: 3656
@@ -432,19 +426,19 @@ npm <span class="nb">install</span> <span class="nt">-g</span> snarkjs
 
 <h3 id="trusted-setup">trusted setup</h3>
 
-<p>使用编译好的电路执行<code class="highlighter-rouge">trusted setup</code>，执行完成后会生成两个文件：<code class="highlighter-rouge">proving_key.json</code>与<code class="highlighter-rouge">verification_key.json</code>。生成证明时需要用到<code class="highlighter-rouge">proving key</code>，校验证明时需要用到<code class="highlighter-rouge">verification key</code>。</p>
+<p>使用编译好的电路执行<code class="language-plaintext highlighter-rouge">trusted setup</code>，执行完成后会生成两个文件：<code class="language-plaintext highlighter-rouge">proving_key.json</code>与<code class="language-plaintext highlighter-rouge">verification_key.json</code>。生成证明时需要用到<code class="language-plaintext highlighter-rouge">proving key</code>，校验证明时需要用到<code class="language-plaintext highlighter-rouge">verification key</code>。</p>
 
 <div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code>snarkjs setup <span class="nt">-c</span> circuit.json <span class="nt">--protocol</span> groth
 </code></pre></div></div>
 
 <h3 id="计算witness">计算witness</h3>
 
-<p>在生成<code class="highlighter-rouge">proof</code>之前，需要生成符合电路约束的<code class="highlighter-rouge">witness</code>，零知识证明可以证明你知道一个<code class="highlighter-rouge">witness</code>，这个<code class="highlighter-rouge">witness</code>可以满足电路中所有的约束，但除了<code class="highlighter-rouge">public input</code>以及<code class="highlighter-rouge">output</code>不会向外泄露任何信息</p>
+<p>在生成<code class="language-plaintext highlighter-rouge">proof</code>之前，需要生成符合电路约束的<code class="language-plaintext highlighter-rouge">witness</code>，零知识证明可以证明你知道一个<code class="language-plaintext highlighter-rouge">witness</code>，这个<code class="language-plaintext highlighter-rouge">witness</code>可以满足电路中所有的约束，但除了<code class="language-plaintext highlighter-rouge">public input</code>以及<code class="language-plaintext highlighter-rouge">output</code>不会向外泄露任何信息</p>
 
-<p>在生成<code class="highlighter-rouge">witness</code>之间需要先将用到的<code class="highlighter-rouge">public input</code>以及<code class="highlighter-rouge">private input</code>放入到<code class="highlighter-rouge">input.json</code>文件中：</p>
+<p>在生成<code class="language-plaintext highlighter-rouge">witness</code>之间需要先将用到的<code class="language-plaintext highlighter-rouge">public input</code>以及<code class="language-plaintext highlighter-rouge">private input</code>放入到<code class="language-plaintext highlighter-rouge">input.json</code>文件中：</p>
 
-<p><code class="highlighter-rouge">input.json</code>内容</p>
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{
+<p><code class="language-plaintext highlighter-rouge">input.json</code>内容</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>{
     "root": "21150603275199036235447464146889900632582816435445773009431960038115036290869",
     "nullifierHash": "8112587267332776847096965636706065951984180935722389598817594570457611916925",
     "secret": "0",
@@ -471,40 +465,40 @@ npm <span class="nb">install</span> <span class="nt">-g</span> snarkjs
 }
 </code></pre></div></div>
 
-<p>接下来使用<code class="highlighter-rouge">snarkjs calculatewitness </code>来生成<code class="highlighter-rouge">witness</code>，命令执行完成后会将结果输出到<code class="highlighter-rouge">witness.json</code>文件中。</p>
+<p>接下来使用<code class="language-plaintext highlighter-rouge">snarkjs calculatewitness </code>来生成<code class="language-plaintext highlighter-rouge">witness</code>，命令执行完成后会将结果输出到<code class="language-plaintext highlighter-rouge">witness.json</code>文件中。</p>
 
 <div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code>snarkjs calculatewitness <span class="nt">-c</span> circuit.json <span class="nt">-i</span> input.json
 </code></pre></div></div>
 
 <h3 id="生成证明">生成证明</h3>
 
-<p>有了<code class="highlighter-rouge">witness.json</code>后就可以使用<code class="highlighter-rouge">snarkjs proof</code>生成证明</p>
+<p>有了<code class="language-plaintext highlighter-rouge">witness.json</code>后就可以使用<code class="language-plaintext highlighter-rouge">snarkjs proof</code>生成证明</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>snarkjs proof -w witness.json --pk proving_key.json
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>snarkjs proof -w witness.json --pk proving_key.json
 </code></pre></div></div>
 
-<p>这个命令会使用<code class="highlighter-rouge">proving_key.json</code>和<code class="highlighter-rouge">witness.json</code>生成<code class="highlighter-rouge">proof.json</code>与<code class="highlighter-rouge">public.json</code>两个文件,<code class="highlighter-rouge">proof.json</code>包含证明相关信息。<code class="highlighter-rouge">public.json</code>包含<code class="highlighter-rouge">public input</code>以及电路运行后的<code class="highlighter-rouge">outputs</code>。</p>
+<p>这个命令会使用<code class="language-plaintext highlighter-rouge">proving_key.json</code>和<code class="language-plaintext highlighter-rouge">witness.json</code>生成<code class="language-plaintext highlighter-rouge">proof.json</code>与<code class="language-plaintext highlighter-rouge">public.json</code>两个文件,<code class="language-plaintext highlighter-rouge">proof.json</code>包含证明相关信息。<code class="language-plaintext highlighter-rouge">public.json</code>包含<code class="language-plaintext highlighter-rouge">public input</code>以及电路运行后的<code class="language-plaintext highlighter-rouge">outputs</code>。</p>
 
 <h3 id="校验证明链下校验">校验证明（链下校验）</h3>
 
-<p>运行<code class="highlighter-rouge">snarkjs verify</code>来验证<code class="highlighter-rouge">proof</code>是否正确，如果验证通过会输出<code class="highlighter-rouge">OK</code>，否则输出<code class="highlighter-rouge">INVALID</code></p>
+<p>运行<code class="language-plaintext highlighter-rouge">snarkjs verify</code>来验证<code class="language-plaintext highlighter-rouge">proof</code>是否正确，如果验证通过会输出<code class="language-plaintext highlighter-rouge">OK</code>，否则输出<code class="language-plaintext highlighter-rouge">INVALID</code></p>
 <div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code>snarkjs verify <span class="nt">--vk</span> verification_key.json <span class="nt">-p</span> proof.json <span class="nt">--pub</span> public.json
 </code></pre></div></div>
-<p>验证<code class="highlighter-rouge">proof</code>时会用到<code class="highlighter-rouge">verification_key.json</code>，<code class="highlighter-rouge">proof.json</code>以及<code class="highlighter-rouge">public.json</code>。</p>
+<p>验证<code class="language-plaintext highlighter-rouge">proof</code>时会用到<code class="language-plaintext highlighter-rouge">verification_key.json</code>，<code class="language-plaintext highlighter-rouge">proof.json</code>以及<code class="language-plaintext highlighter-rouge">public.json</code>。</p>
 
 <h3 id="校验证明链上校验">校验证明（链上校验）</h3>
 
-<p>为了能够在链上校验<code class="highlighter-rouge">proof</code>，需要生成一个链上合约。<code class="highlighter-rouge">snarkjs generateverifier</code>会用<code class="highlighter-rouge">verification_key.json</code>生成<code class="highlighter-rouge">solidity</code>代码并将<code class="highlighter-rouge">solidity</code>代码保存到<code class="highlighter-rouge">verifier.sol</code>文件中。</p>
+<p>为了能够在链上校验<code class="language-plaintext highlighter-rouge">proof</code>，需要生成一个链上合约。<code class="language-plaintext highlighter-rouge">snarkjs generateverifier</code>会用<code class="language-plaintext highlighter-rouge">verification_key.json</code>生成<code class="language-plaintext highlighter-rouge">solidity</code>代码并将<code class="language-plaintext highlighter-rouge">solidity</code>代码保存到<code class="language-plaintext highlighter-rouge">verifier.sol</code>文件中。</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>snarkjs generateverifier --vk  verification_key.json
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>snarkjs generateverifier --vk  verification_key.json
 </code></pre></div></div>
-<p><code class="highlighter-rouge">verifier.sol</code>中包含两个合约：</p>
+<p><code class="language-plaintext highlighter-rouge">verifier.sol</code>中包含两个合约：</p>
 <ul>
   <li>Pairings</li>
   <li>Verifier</li>
 </ul>
 
-<p>当部署合约时只需要部署<code class="highlighter-rouge">Verifier</code>合约即可。<code class="highlighter-rouge">Verifier</code>合约部署完成后，可以调用<code class="highlighter-rouge">verifyProof</code>方法校验<code class="highlighter-rouge">proof</code>，如果校验通过则返回<code class="highlighter-rouge">true</code>，否则返回<code class="highlighter-rouge">false</code>。</p>
+<p>当部署合约时只需要部署<code class="language-plaintext highlighter-rouge">Verifier</code>合约即可。<code class="language-plaintext highlighter-rouge">Verifier</code>合约部署完成后，可以调用<code class="language-plaintext highlighter-rouge">verifyProof</code>方法校验<code class="language-plaintext highlighter-rouge">proof</code>，如果校验通过则返回<code class="language-plaintext highlighter-rouge">true</code>，否则返回<code class="language-plaintext highlighter-rouge">false</code>。</p>
 
 <div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nx">verifyProof</span><span class="p">(</span>
             <span class="nx">uint</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="nx">memory</span> <span class="nx">a</span><span class="p">,</span>
@@ -528,9 +522,9 @@ npm <span class="nb">install</span> <span class="nt">-g</span> snarkjs
     <span class="p">}</span>
 </code></pre></div></div>
 
-<p>调用合约方法的参数可以通过<code class="highlighter-rouge">snarkjs generatecall</code>生成，<code class="highlighter-rouge">snarkjs generatecall</code>会用<code class="highlighter-rouge">proof.json</code>与<code class="highlighter-rouge">public.json</code>两个文件生成调用<code class="highlighter-rouge">Verifier</code>合约所需要的参数。</p>
+<p>调用合约方法的参数可以通过<code class="language-plaintext highlighter-rouge">snarkjs generatecall</code>生成，<code class="language-plaintext highlighter-rouge">snarkjs generatecall</code>会用<code class="language-plaintext highlighter-rouge">proof.json</code>与<code class="language-plaintext highlighter-rouge">public.json</code>两个文件生成调用<code class="language-plaintext highlighter-rouge">Verifier</code>合约所需要的参数。</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>snarkjs generatecall -p proof.json --pub public.json
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>snarkjs generatecall -p proof.json --pub public.json
 
 ["0x2e282056742fb4fe24b65531a7e17e66fd2416d293d13a0b4ecc3a4b13be36c5", "0x22b245ca3c770f9ce2e946ccdd4052b9e13f5292009ea1f212a12b260043aa90"],[["0x2e2dbd1677ff7712cbc551c63e205d7e5469d52d07f2e4c700fac535378e6d3c", "0x05f4c0367542bb1281556ff8e773993ed56352dd8cbaa136662d42f959e0ae91"],["0x2088f897fa5e307f41864ce196e3cb94ed6f574fe594af0b7f3633b695cfb38e", "0x21f183a915e59a74744a48883c3d03350115897dc3c621c1ab491706350647e1"]],["0x2166c2e9c9b62f2188a07ea30a9234e6509eaed81a621a93ca7fe000c32fad76", "0x14eee56356071d21438029846397aefc94fc86d4f3fc521dfb2fbae034c9e049"],["0x2ec2d13597576e6e9a28d337af768c614a0b892a38aece30dd4df4b1138edf35","0x11ef8fc9e658c40fa4a8ae1d40e81084befc8a507f560bb0f2c33bb14cca567d"]
 </code></pre></div></div>
@@ -544,13 +538,13 @@ npm <span class="nb">install</span> <span class="nt">-g</span> snarkjs
   <li>Mixer</li>
 </ul>
 
-<p><code class="highlighter-rouge">merkle tree</code>合约主要负责：</p>
+<p><code class="language-plaintext highlighter-rouge">merkle tree</code>合约主要负责：</p>
 <ul>
-  <li>维护<code class="highlighter-rouge">merkle tree</code>数据结构</li>
-  <li>生成<code class="highlighter-rouge">merkle proof</code></li>
+  <li>维护<code class="language-plaintext highlighter-rouge">merkle tree</code>数据结构</li>
+  <li>生成<code class="language-plaintext highlighter-rouge">merkle proof</code></li>
 </ul>
 
-<p><code class="highlighter-rouge">Merkle tree</code>合约源码：</p>
+<p><code class="language-plaintext highlighter-rouge">Merkle tree</code>合约源码：</p>
 
 <div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">pragma</span> <span class="nx">solidity</span> <span class="o">^</span><span class="mf">0.5</span><span class="p">.</span><span class="mi">0</span><span class="p">;</span>
 
@@ -664,31 +658,31 @@ npm <span class="nb">install</span> <span class="nt">-g</span> snarkjs
 
 </code></pre></div></div>
 
-<p><code class="highlighter-rouge">Mixer</code>合约主要负责：</p>
+<p><code class="language-plaintext highlighter-rouge">Mixer</code>合约主要负责：</p>
 <ul>
-  <li>记录所有合法<code class="highlighter-rouge">Merkle tree root</code>，防止链下造假</li>
-  <li>记录已使用的<code class="highlighter-rouge">nullifierHash</code>，防止双花</li>
-  <li>记录<code class="highlighter-rouge">commitment</code>，确保同一个<code class="highlighter-rouge">commitment</code>不会多次被添加到<code class="highlighter-rouge">Merkle tree</code>上</li>
-  <li><code class="highlighter-rouge">deposit</code>方法，用户调用<code class="highlighter-rouge">deposit</code>时，向<code class="highlighter-rouge">Mixer</code>中存储0.01以太币，同时会将<code class="highlighter-rouge">commitment</code>添加到<code class="highlighter-rouge">merkle tree</code>上</li>
-  <li><code class="highlighter-rouge">withdraw</code>方法，用户调用<code class="highlighter-rouge">withdraw</code>时，<code class="highlighter-rouge">Mixer</code>校验<code class="highlighter-rouge">proof</code>是否合法，如果合法则给用户转0.01以太币</li>
-  <li><code class="highlighter-rouge">forward</code>方法，用户调用<code class="highlighter-rouge">forward</code>时，<code class="highlighter-rouge">Mixer</code>校验<code class="highlighter-rouge">proof</code>是否合法，如何合法则在<code class="highlighter-rouge">merkle tree</code>中插入一个新的<code class="highlighter-rouge">commitment</code></li>
+  <li>记录所有合法<code class="language-plaintext highlighter-rouge">Merkle tree root</code>，防止链下造假</li>
+  <li>记录已使用的<code class="language-plaintext highlighter-rouge">nullifierHash</code>，防止双花</li>
+  <li>记录<code class="language-plaintext highlighter-rouge">commitment</code>，确保同一个<code class="language-plaintext highlighter-rouge">commitment</code>不会多次被添加到<code class="language-plaintext highlighter-rouge">Merkle tree</code>上</li>
+  <li><code class="language-plaintext highlighter-rouge">deposit</code>方法，用户调用<code class="language-plaintext highlighter-rouge">deposit</code>时，向<code class="language-plaintext highlighter-rouge">Mixer</code>中存储0.01以太币，同时会将<code class="language-plaintext highlighter-rouge">commitment</code>添加到<code class="language-plaintext highlighter-rouge">merkle tree</code>上</li>
+  <li><code class="language-plaintext highlighter-rouge">withdraw</code>方法，用户调用<code class="language-plaintext highlighter-rouge">withdraw</code>时，<code class="language-plaintext highlighter-rouge">Mixer</code>校验<code class="language-plaintext highlighter-rouge">proof</code>是否合法，如果合法则给用户转0.01以太币</li>
+  <li><code class="language-plaintext highlighter-rouge">forward</code>方法，用户调用<code class="language-plaintext highlighter-rouge">forward</code>时，<code class="language-plaintext highlighter-rouge">Mixer</code>校验<code class="language-plaintext highlighter-rouge">proof</code>是否合法，如何合法则在<code class="language-plaintext highlighter-rouge">merkle tree</code>中插入一个新的<code class="language-plaintext highlighter-rouge">commitment</code></li>
 </ul>
 
-<p>当<code class="highlighter-rouge">merkle tree</code>是空时，所有的<code class="highlighter-rouge">commitment</code>都是初始化状态”0x0”，<code class="highlighter-rouge">Alice</code>向<code class="highlighter-rouge">merkle tree</code>中添加了一个<code class="highlighter-rouge">commitment</code>后，<code class="highlighter-rouge">Bob</code>从合约中用<code class="highlighter-rouge">secret</code>将这个<code class="highlighter-rouge">commitment</code>所表示的币给提走了，那么第三方很容易将<code class="highlighter-rouge">Alice</code>与<code class="highlighter-rouge">Bob</code>联系起来，从这里也可以看出当越多的人使用<code class="highlighter-rouge">mixer</code>时，<code class="highlighter-rouge">mixer</code>的隐私性越好，反之则越差。</p>
+<p>当<code class="language-plaintext highlighter-rouge">merkle tree</code>是空时，所有的<code class="language-plaintext highlighter-rouge">commitment</code>都是初始化状态”0x0”，<code class="language-plaintext highlighter-rouge">Alice</code>向<code class="language-plaintext highlighter-rouge">merkle tree</code>中添加了一个<code class="language-plaintext highlighter-rouge">commitment</code>后，<code class="language-plaintext highlighter-rouge">Bob</code>从合约中用<code class="language-plaintext highlighter-rouge">secret</code>将这个<code class="language-plaintext highlighter-rouge">commitment</code>所表示的币给提走了，那么第三方很容易将<code class="language-plaintext highlighter-rouge">Alice</code>与<code class="language-plaintext highlighter-rouge">Bob</code>联系起来，从这里也可以看出当越多的人使用<code class="language-plaintext highlighter-rouge">mixer</code>时，<code class="language-plaintext highlighter-rouge">mixer</code>的隐私性越好，反之则越差。</p>
 
-<p>那么在使用人数较少的时候如何保证隐私？当<code class="highlighter-rouge">Bob</code>接受到<code class="highlighter-rouge">Alice</code>的转账，<code class="highlighter-rouge">Bob</code>向将币转给<code class="highlighter-rouge">Carl</code>那么<code class="highlighter-rouge">Bob</code>可以调用<code class="highlighter-rouge">forward</code>方法，具体流程如下：</p>
+<p>那么在使用人数较少的时候如何保证隐私？当<code class="language-plaintext highlighter-rouge">Bob</code>接受到<code class="language-plaintext highlighter-rouge">Alice</code>的转账，<code class="language-plaintext highlighter-rouge">Bob</code>向将币转给<code class="language-plaintext highlighter-rouge">Carl</code>那么<code class="language-plaintext highlighter-rouge">Bob</code>可以调用<code class="language-plaintext highlighter-rouge">forward</code>方法，具体流程如下：</p>
 <ul>
-  <li><code class="highlighter-rouge">Bob</code>向<code class="highlighter-rouge">Mixer</code>提供<code class="highlighter-rouge">proof</code>证明他可以消费某一个币，同时提交一个新的<code class="highlighter-rouge">commitment</code>这个<code class="highlighter-rouge">commitment</code>是<code class="highlighter-rouge">Carl</code>可以消费的</li>
-  <li><code class="highlighter-rouge">forward</code>校验<code class="highlighter-rouge">Bob</code>的<code class="highlighter-rouge">proof</code>是否正确，如何正确则向<code class="highlighter-rouge">merkle tree</code>中插入新的<code class="highlighter-rouge">commitment</code></li>
-  <li><code class="highlighter-rouge">forawrd</code>在合约中作废<code class="highlighter-rouge">Bob</code>已经消费的<code class="highlighter-rouge">nulliferHash</code></li>
+  <li><code class="language-plaintext highlighter-rouge">Bob</code>向<code class="language-plaintext highlighter-rouge">Mixer</code>提供<code class="language-plaintext highlighter-rouge">proof</code>证明他可以消费某一个币，同时提交一个新的<code class="language-plaintext highlighter-rouge">commitment</code>这个<code class="language-plaintext highlighter-rouge">commitment</code>是<code class="language-plaintext highlighter-rouge">Carl</code>可以消费的</li>
+  <li><code class="language-plaintext highlighter-rouge">forward</code>校验<code class="language-plaintext highlighter-rouge">Bob</code>的<code class="language-plaintext highlighter-rouge">proof</code>是否正确，如何正确则向<code class="language-plaintext highlighter-rouge">merkle tree</code>中插入新的<code class="language-plaintext highlighter-rouge">commitment</code></li>
+  <li><code class="language-plaintext highlighter-rouge">forawrd</code>在合约中作废<code class="language-plaintext highlighter-rouge">Bob</code>已经消费的<code class="language-plaintext highlighter-rouge">nulliferHash</code></li>
 </ul>
 
-<p><code class="highlighter-rouge">Mixer</code>合约源码：</p>
+<p><code class="language-plaintext highlighter-rouge">Mixer</code>合约源码：</p>
 
 <div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">pragma</span> <span class="nx">solidity</span> <span class="o">^</span><span class="mf">0.5</span><span class="p">.</span><span class="mi">0</span><span class="p">;</span>
 
-<span class="k">import</span> <span class="s2">"./MerkleTree.sol"</span><span class="p">;</span>
-<span class="k">import</span> <span class="s2">"./verifier.sol"</span><span class="p">;</span>
+<span class="k">import</span> <span class="dl">"</span><span class="s2">./MerkleTree.sol</span><span class="dl">"</span><span class="p">;</span>
+<span class="k">import</span> <span class="dl">"</span><span class="s2">./verifier.sol</span><span class="dl">"</span><span class="p">;</span>
 
 <span class="nx">contract</span> <span class="nx">Mixer</span> <span class="nx">is</span> <span class="nx">MerkelTree</span> <span class="p">,</span><span class="nx">Verifier</span> <span class="p">{</span>
     <span class="nx">mapping</span><span class="p">(</span><span class="nx">uint256</span> <span class="o">=&gt;</span> <span class="nx">bool</span><span class="p">)</span> <span class="kr">public</span> <span class="nx">roots</span><span class="p">;</span> <span class="c1">// 记录所有合法的Merkle tree root</span>
@@ -711,7 +705,7 @@ npm <span class="nb">install</span> <span class="nt">-g</span> snarkjs
 
     <span class="c1">// 向mixer中存入0.01个以太坊，同时将_commitment插入到Merkle tree中</span>
     <span class="kd">function</span> <span class="nx">deposit</span> <span class="p">(</span><span class="nx">uint256</span> <span class="nx">_commitment</span><span class="p">)</span> <span class="nx">payable</span> <span class="kr">public</span><span class="p">{</span>
-        <span class="nx">require</span><span class="p">(</span><span class="o">!</span><span class="nx">commitments</span><span class="p">[</span><span class="nx">_commitment</span><span class="p">],</span> <span class="s2">"The commitment has been submitted"</span><span class="p">);</span>
+        <span class="nx">require</span><span class="p">(</span><span class="o">!</span><span class="nx">commitments</span><span class="p">[</span><span class="nx">_commitment</span><span class="p">],</span> <span class="dl">"</span><span class="s2">The commitment has been submitted</span><span class="dl">"</span><span class="p">);</span>
 
         <span class="nx">require</span><span class="p">(</span><span class="nx">msg</span><span class="p">.</span><span class="nx">value</span> <span class="o">==</span> <span class="nx">AMOUNT</span><span class="p">);</span>
         <span class="nx">uint256</span> <span class="nx">insertedIndex</span> <span class="o">=</span> <span class="nx">insert</span><span class="p">(</span><span class="nx">_commitment</span><span class="p">);</span>
@@ -729,9 +723,9 @@ npm <span class="nb">install</span> <span class="nt">-g</span> snarkjs
         <span class="nx">uint256</span> <span class="nx">_nullifierHash</span> <span class="o">=</span> <span class="nx">uint256</span><span class="p">(</span><span class="nx">input</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span>
         <span class="nx">uint256</span> <span class="nx">_root</span> <span class="o">=</span> <span class="nx">uint256</span><span class="p">(</span><span class="nx">input</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span>
 
-        <span class="nx">require</span><span class="p">(</span><span class="o">!</span><span class="nx">nullifierHashes</span><span class="p">[</span><span class="nx">_nullifierHash</span><span class="p">],</span> <span class="s2">"The note has been already spent"</span><span class="p">);</span>
-        <span class="nx">require</span><span class="p">(</span><span class="nx">isKnownRoot</span><span class="p">(</span><span class="nx">_root</span><span class="p">),</span> <span class="s2">"Cannot find your merkle root"</span><span class="p">);</span>
-        <span class="nx">require</span><span class="p">(</span><span class="nx">verifyProof</span><span class="p">(</span><span class="nx">a</span><span class="p">,</span><span class="nx">b</span><span class="p">,</span><span class="nx">c</span><span class="p">,</span><span class="nx">input</span><span class="p">),</span> <span class="s2">"Invalid withdraw proof"</span><span class="p">);</span>
+        <span class="nx">require</span><span class="p">(</span><span class="o">!</span><span class="nx">nullifierHashes</span><span class="p">[</span><span class="nx">_nullifierHash</span><span class="p">],</span> <span class="dl">"</span><span class="s2">The note has been already spent</span><span class="dl">"</span><span class="p">);</span>
+        <span class="nx">require</span><span class="p">(</span><span class="nx">isKnownRoot</span><span class="p">(</span><span class="nx">_root</span><span class="p">),</span> <span class="dl">"</span><span class="s2">Cannot find your merkle root</span><span class="dl">"</span><span class="p">);</span>
+        <span class="nx">require</span><span class="p">(</span><span class="nx">verifyProof</span><span class="p">(</span><span class="nx">a</span><span class="p">,</span><span class="nx">b</span><span class="p">,</span><span class="nx">c</span><span class="p">,</span><span class="nx">input</span><span class="p">),</span> <span class="dl">"</span><span class="s2">Invalid withdraw proof</span><span class="dl">"</span><span class="p">);</span>
 
         <span class="nx">nullifierHashes</span><span class="p">[</span><span class="nx">_nullifierHash</span><span class="p">]</span> <span class="o">=</span> <span class="kc">true</span><span class="p">;</span>
         <span class="nx">msg</span><span class="p">.</span><span class="nx">sender</span><span class="p">.</span><span class="nx">transfer</span><span class="p">(</span><span class="nx">AMOUNT</span><span class="p">);</span> <span class="c1">// 处理转账</span>
@@ -751,10 +745,10 @@ npm <span class="nb">install</span> <span class="nt">-g</span> snarkjs
         <span class="nx">uint256</span> <span class="nx">_nullifierHash</span> <span class="o">=</span> <span class="nx">uint256</span><span class="p">(</span><span class="nx">input</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span>
         <span class="nx">uint256</span> <span class="nx">_root</span> <span class="o">=</span> <span class="nx">uint256</span><span class="p">(</span><span class="nx">input</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span>
 
-        <span class="nx">require</span><span class="p">(</span><span class="o">!</span><span class="nx">commitments</span><span class="p">[</span><span class="nx">_commitment</span><span class="p">],</span> <span class="s2">"The commitment has been submitted"</span><span class="p">);</span>
-        <span class="nx">require</span><span class="p">(</span><span class="o">!</span><span class="nx">nullifierHashes</span><span class="p">[</span><span class="nx">_nullifierHash</span><span class="p">],</span> <span class="s2">"The note has been already spent"</span><span class="p">);</span>
-        <span class="nx">require</span><span class="p">(</span><span class="nx">isKnownRoot</span><span class="p">(</span><span class="nx">_root</span><span class="p">),</span> <span class="s2">"Cannot find your merkle root"</span><span class="p">);</span> <span class="c1">// Make sure to use a recent one</span>
-        <span class="nx">require</span><span class="p">(</span><span class="nx">verifyProof</span><span class="p">(</span><span class="nx">a</span><span class="p">,</span><span class="nx">b</span><span class="p">,</span><span class="nx">c</span><span class="p">,</span><span class="nx">input</span><span class="p">),</span> <span class="s2">"Invalid withdraw proof"</span><span class="p">);</span>
+        <span class="nx">require</span><span class="p">(</span><span class="o">!</span><span class="nx">commitments</span><span class="p">[</span><span class="nx">_commitment</span><span class="p">],</span> <span class="dl">"</span><span class="s2">The commitment has been submitted</span><span class="dl">"</span><span class="p">);</span>
+        <span class="nx">require</span><span class="p">(</span><span class="o">!</span><span class="nx">nullifierHashes</span><span class="p">[</span><span class="nx">_nullifierHash</span><span class="p">],</span> <span class="dl">"</span><span class="s2">The note has been already spent</span><span class="dl">"</span><span class="p">);</span>
+        <span class="nx">require</span><span class="p">(</span><span class="nx">isKnownRoot</span><span class="p">(</span><span class="nx">_root</span><span class="p">),</span> <span class="dl">"</span><span class="s2">Cannot find your merkle root</span><span class="dl">"</span><span class="p">);</span> <span class="c1">// Make sure to use a recent one</span>
+        <span class="nx">require</span><span class="p">(</span><span class="nx">verifyProof</span><span class="p">(</span><span class="nx">a</span><span class="p">,</span><span class="nx">b</span><span class="p">,</span><span class="nx">c</span><span class="p">,</span><span class="nx">input</span><span class="p">),</span> <span class="dl">"</span><span class="s2">Invalid withdraw proof</span><span class="dl">"</span><span class="p">);</span>
 
 
         <span class="nx">uint</span> <span class="nx">insertedIndex</span> <span class="o">=</span> <span class="nx">insert</span><span class="p">(</span><span class="nx">_commitment</span><span class="p">);</span>
@@ -771,38 +765,59 @@ npm <span class="nb">install</span> <span class="nt">-g</span> snarkjs
 <span class="p">}</span>
 </code></pre></div></div>
 
-<p>到这里已经将实现混币的所有步骤都分享完了，下面演示一下怎么使用<code class="highlighter-rouge">Mixer</code>。</p>
+<p>到这里已经将实现混币的所有步骤都分享完了，下面演示一下怎么使用<code class="language-plaintext highlighter-rouge">Mixer</code>。</p>
 
 <h2 id="实例演示">实例演示</h2>
 
-<p>我在<code class="highlighter-rouge">ropsten</code>上部署已经部署好一个<code class="highlighter-rouge">Mxier</code>合约，合约地址：”https://ropsten.etherscan.io/address/0x46a7f914785357b9054fdb670845dc6c0c968167”</p>
+<p>我在<code class="language-plaintext highlighter-rouge">ropsten</code>上部署已经部署好一个<code class="language-plaintext highlighter-rouge">Mxier</code>合约，合约地址：”https://ropsten.etherscan.io/address/0x46a7f914785357b9054fdb670845dc6c0c968167”</p>
 
-<p>下图演示了使用<code class="highlighter-rouge">Mixer</code>的流程，例如：<code class="highlighter-rouge">Alice</code>要给<code class="highlighter-rouge">Bob</code>转0.01ether，那么会涉及到以下几个步骤：</p>
+<p>下图演示了使用<code class="language-plaintext highlighter-rouge">Mixer</code>的流程，例如：<code class="language-plaintext highlighter-rouge">Alice</code>要给<code class="language-plaintext highlighter-rouge">Bob</code>转0.01ether，那么会涉及到以下几个步骤：</p>
 <ol>
-  <li><code class="highlighter-rouge">Bob</code>在本地产生一个随机数<code class="highlighter-rouge">sk2</code>，然后将<code class="highlighter-rouge">sk2</code>用<code class="highlighter-rouge">mimc7</code>进行<code class="highlighter-rouge">hash</code>运算得到<code class="highlighter-rouge">cmt2</code>，然后将<code class="highlighter-rouge">cmt2</code>发送给<code class="highlighter-rouge">Alice</code></li>
-  <li><code class="highlighter-rouge">Alice</code>调用<code class="highlighter-rouge">Mixer</code>合约<code class="highlighter-rouge">deposit</code>方法，并传入<code class="highlighter-rouge">cmt2</code>参数</li>
-  <li><code class="highlighter-rouge">Bob</code>接收到<code class="highlighter-rouge">Alice</code>转账时，可以在本地生成<code class="highlighter-rouge">proof</code>，调用<code class="highlighter-rouge">Mixer</code>的<code class="highlighter-rouge">withdraw</code>方法取回0.01 ether。</li>
-  <li><code class="highlighter-rouge">Mixer</code>校验<code class="highlighter-rouge">proof</code>通过后，向<code class="highlighter-rouge">Bob</code>转0.01 ether</li>
+  <li><code class="language-plaintext highlighter-rouge">Bob</code>在本地产生一个随机数<code class="language-plaintext highlighter-rouge">sk2</code>，然后将<code class="language-plaintext highlighter-rouge">sk2</code>用<code class="language-plaintext highlighter-rouge">mimc7</code>进行<code class="language-plaintext highlighter-rouge">hash</code>运算得到<code class="language-plaintext highlighter-rouge">cmt2</code>，然后将<code class="language-plaintext highlighter-rouge">cmt2</code>发送给<code class="language-plaintext highlighter-rouge">Alice</code></li>
+  <li><code class="language-plaintext highlighter-rouge">Alice</code>调用<code class="language-plaintext highlighter-rouge">Mixer</code>合约<code class="language-plaintext highlighter-rouge">deposit</code>方法，并传入<code class="language-plaintext highlighter-rouge">cmt2</code>参数</li>
+  <li><code class="language-plaintext highlighter-rouge">Bob</code>接收到<code class="language-plaintext highlighter-rouge">Alice</code>转账时，可以在本地生成<code class="language-plaintext highlighter-rouge">proof</code>，调用<code class="language-plaintext highlighter-rouge">Mixer</code>的<code class="language-plaintext highlighter-rouge">withdraw</code>方法取回0.01 ether。</li>
+  <li><code class="language-plaintext highlighter-rouge">Mixer</code>校验<code class="language-plaintext highlighter-rouge">proof</code>通过后，向<code class="language-plaintext highlighter-rouge">Bob</code>转0.01 ether</li>
 </ol>
 
 <p><img src="/assets/2019-12-02/send_mixcoin.svg" alt="img" /></p>
 
-<p>下图是我在<code class="highlighter-rouge">ropsten</code>上先存储0.01 ether，然后在取回0.01 ether</p>
+<p>下图是我在<code class="language-plaintext highlighter-rouge">ropsten</code>上先存储0.01 ether，然后在取回0.01 ether</p>
 
 <p><img src="/assets/2019-12-02/1.png" alt="img" /></p>
 
-<p>下图是在<code class="highlighter-rouge">ropsten</code>上调用<code class="highlighter-rouge">Mixer</code>合约<code class="highlighter-rouge">deposit</code>方法的交易记录：
+<p>下图是在<code class="language-plaintext highlighter-rouge">ropsten</code>上调用<code class="language-plaintext highlighter-rouge">Mixer</code>合约<code class="language-plaintext highlighter-rouge">deposit</code>方法的交易记录：
 <img src="/assets/2019-12-02/2.png" alt="img" /></p>
 
-<p>下图是在<code class="highlighter-rouge">ropsten</code>上调用<code class="highlighter-rouge">Mixer</code>合约<code class="highlighter-rouge">withdraw</code>方法的交易记录：
+<p>下图是在<code class="language-plaintext highlighter-rouge">ropsten</code>上调用<code class="language-plaintext highlighter-rouge">Mixer</code>合约<code class="language-plaintext highlighter-rouge">withdraw</code>方法的交易记录：
 <img src="/assets/2019-12-02/3.png" alt="img" /></p>
 
-<p>终于写完了<code class="highlighter-rouge">^_^</code>，需要源码的小伙伴可以关注公众号。</p>
+<p>终于写完了<code class="language-plaintext highlighter-rouge">^_^</code>，需要源码的小伙伴可以关注公众号。</p>
 
         </article>
         <hr>
 
         <!-- 
+        
+            
+            
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+            
         
             
             
@@ -961,15 +976,6 @@ npm <span class="nb">install</span> <span class="nt">-g</span> snarkjs
                 
                     
                 
-            
-                
-                    
-                
-                    
-                
-            
-        
-            
             
                 
                     

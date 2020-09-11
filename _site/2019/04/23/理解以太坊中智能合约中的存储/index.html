@@ -111,12 +111,6 @@
                 
                     
                 
-                    
-                
-                    
-                
-                    
-                
             </ul>
         </nav>
     </div>
@@ -207,7 +201,7 @@
 
 <p>对于已知拥有固定长度的值，通常的方法是在存储空间给他们分配一个预留的位置存储值。</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>contract StorageTest {
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>contract StorageTest {
     uint256 a;
     uint256[2] b;
 
@@ -222,9 +216,9 @@
 <p>对于上面的代码：</p>
 
 <ul>
-  <li><code class="highlighter-rouge">a</code>存储在<em>slot</em> 0（在solidity属于中，存储空间中的每一个位置称为“slot”）</li>
-  <li><code class="highlighter-rouge">b</code>存储在<em>slot</em> 1和2中（因为<code class="highlighter-rouge">b</code>是一个数组，且数组长度为2）</li>
-  <li><code class="highlighter-rouge">c</code>存储位置从<em>slot</em> 3开始，消耗两个<em>slot</em>，因为<code class="highlighter-rouge">Entry</code>结构体存储了两个32字节长度的值</li>
+  <li><code class="language-plaintext highlighter-rouge">a</code>存储在<em>slot</em> 0（在solidity属于中，存储空间中的每一个位置称为“slot”）</li>
+  <li><code class="language-plaintext highlighter-rouge">b</code>存储在<em>slot</em> 1和2中（因为<code class="language-plaintext highlighter-rouge">b</code>是一个数组，且数组长度为2）</li>
+  <li><code class="language-plaintext highlighter-rouge">c</code>存储位置从<em>slot</em> 3开始，消耗两个<em>slot</em>，因为<code class="language-plaintext highlighter-rouge">Entry</code>结构体存储了两个32字节长度的值</li>
 </ul>
 
 <p><img src="/assets/2019-04-23/fixed.png" alt="img" /></p>
@@ -233,9 +227,9 @@
 
 <h2 id="寻找动态长度的值">寻找动态长度的值</h2>
 
-<p>对于固定长度的值使用预分配位置的方法可以很好的解决，但对于这些动态长度的数组和<code class="highlighter-rouge">mapping</code>类型的值不起作用，因为无法预先知道到底需要预留多少<code class="highlighter-rouge">slot</code>给这些动态类型。</p>
+<p>对于固定长度的值使用预分配位置的方法可以很好的解决，但对于这些动态长度的数组和<code class="language-plaintext highlighter-rouge">mapping</code>类型的值不起作用，因为无法预先知道到底需要预留多少<code class="language-plaintext highlighter-rouge">slot</code>给这些动态类型。</p>
 
-<p>对比我们之前比较熟悉的<code class="highlighter-rouge">RAM</code>内存分配方式，你可能会期望有一个”allocation”方法来找到可用空间，然后有一个”free”方法将空间放回到可用的存储池中。</p>
+<p>对比我们之前比较熟悉的<code class="language-plaintext highlighter-rouge">RAM</code>内存分配方式，你可能会期望有一个”allocation”方法来找到可用空间，然后有一个”free”方法将空间放回到可用的存储池中。</p>
 
 <p>很遗憾这方法并不可行，由于智能合约中的存储空间是天文数字规模的，存储中有$2^{256}$可供选择的位置，这大约是已知可观测宇宙中原子的数目。你可以随机选择存储位置，而不用担心会发生冲突。在solidity中使用hash函数为动态长度的类型值计算存储位置。</p>
 
@@ -243,7 +237,7 @@
 
 <p>动态长度的数组需要一个位置来存储数组的长度和数组中的所有元素。</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>contract StorageTest {
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>contract StorageTest {
     uint256 a;     // slot 0
     uint256[2] b;  // slots 1-2
 
@@ -259,14 +253,14 @@
 <p>对于上面的代码：</p>
 
 <ul>
-  <li>动态数组<code class="highlighter-rouge">d</code>存储在<em>slot</em> 5位置中，但<em>slot</em> 5中存储的值是数组<code class="highlighter-rouge">d</code>的长度，数组中的元素连续存储在以<code class="highlighter-rouge">hash(5)</code>开始的位置中。即通过对动态数组<code class="highlighter-rouge">d</code>的<code class="highlighter-rouge">slot</code>进行hash运算，求出数组中的元素存储位置。</li>
+  <li>动态数组<code class="language-plaintext highlighter-rouge">d</code>存储在<em>slot</em> 5位置中，但<em>slot</em> 5中存储的值是数组<code class="language-plaintext highlighter-rouge">d</code>的长度，数组中的元素连续存储在以<code class="language-plaintext highlighter-rouge">hash(5)</code>开始的位置中。即通过对动态数组<code class="language-plaintext highlighter-rouge">d</code>的<code class="language-plaintext highlighter-rouge">slot</code>进行hash运算，求出数组中的元素存储位置。</li>
 </ul>
 
 <p><img src="/assets/2019-04-23/dynamic.png" alt="img" /></p>
 
-<p>下面一段<code class="highlighter-rouge">solidity</code>代码用来计算动态数组中元素的位置：</p>
+<p>下面一段<code class="language-plaintext highlighter-rouge">solidity</code>代码用来计算动态数组中元素的位置：</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>function arrLocation(uint256 slot, uint256 index, uint256 elementSize)
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>function arrLocation(uint256 slot, uint256 index, uint256 elementSize)
     public
     pure
     returns (uint256)
@@ -279,9 +273,9 @@
 
 <p>映射需要找到与给定键对应的位置的有效方法。散列键是一个好的开始，但是必须注意确保不同的映射生成不同的位置。</p>
 
-<p><code class="highlighter-rouge">mapping</code>需要一个有效的方法通过给定的key找到相应的存储位置，通过对<code class="highlighter-rouge">mapping</code>的key进行hash运算是一个不错的方法，但需要确保针对不同的<code class="highlighter-rouge">mapping</code>对象的相同的<code class="highlighter-rouge">key</code>生成不同的存储位置。</p>
+<p><code class="language-plaintext highlighter-rouge">mapping</code>需要一个有效的方法通过给定的key找到相应的存储位置，通过对<code class="language-plaintext highlighter-rouge">mapping</code>的key进行hash运算是一个不错的方法，但需要确保针对不同的<code class="language-plaintext highlighter-rouge">mapping</code>对象的相同的<code class="language-plaintext highlighter-rouge">key</code>生成不同的存储位置。</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>contract StorageTest {
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>contract StorageTest {
     uint256 a;     // slot 0
     uint256[2] b;  // slots 1-2
 
@@ -300,27 +294,27 @@
 <p>对于以上代码：</p>
 
 <ul>
-  <li><code class="highlighter-rouge">e</code>的<em>slot</em>是6，<code class="highlighter-rouge">f</code>的<em>slot</em>是7，但在这两个位置中并没有存储任何值，因为<code class="highlighter-rouge">mapping</code>没有长度值需要存储</li>
+  <li><code class="language-plaintext highlighter-rouge">e</code>的<em>slot</em>是6，<code class="language-plaintext highlighter-rouge">f</code>的<em>slot</em>是7，但在这两个位置中并没有存储任何值，因为<code class="language-plaintext highlighter-rouge">mapping</code>没有长度值需要存储</li>
 </ul>
 
-<p>要寻找<code class="highlighter-rouge">mapping</code>中的值的位置，需要将<code class="highlighter-rouge">key</code>与<code class="highlighter-rouge">mapping</code>的<em>slot</em>一起进行hash运算。</p>
+<p>要寻找<code class="language-plaintext highlighter-rouge">mapping</code>中的值的位置，需要将<code class="language-plaintext highlighter-rouge">key</code>与<code class="language-plaintext highlighter-rouge">mapping</code>的<em>slot</em>一起进行hash运算。</p>
 
 <p><img src="/assets/2019-04-23/mapping.png" alt="img" /></p>
 
-<p>下面的<code class="highlighter-rouge">solidity</code>函数用于计算<code class="highlighter-rouge">mapping</code>中值的存储位置：</p>
+<p>下面的<code class="language-plaintext highlighter-rouge">solidity</code>函数用于计算<code class="language-plaintext highlighter-rouge">mapping</code>中值的存储位置：</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>function mapLocation(uint256 slot, uint256 key) public pure returns (uint256) {
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>function mapLocation(uint256 slot, uint256 key) public pure returns (uint256) {
     return uint256(keccak256(key, slot));
 }
 </code></pre></div></div>
 
-<p>注意：当传入多个参数到<code class="highlighter-rouge">keccak256</code>方法时，首先会将这些参数进行连接，然后在进行hash运算。因为是将<code class="highlighter-rouge">mapping</code>的slot值与<code class="highlighter-rouge">key</code>值同时进行的hash运算，所以不同<code class="highlighter-rouge">mapping</code>之间是不会存在冲突的。</p>
+<p>注意：当传入多个参数到<code class="language-plaintext highlighter-rouge">keccak256</code>方法时，首先会将这些参数进行连接，然后在进行hash运算。因为是将<code class="language-plaintext highlighter-rouge">mapping</code>的slot值与<code class="language-plaintext highlighter-rouge">key</code>值同时进行的hash运算，所以不同<code class="language-plaintext highlighter-rouge">mapping</code>之间是不会存在冲突的。</p>
 
 <h3 id="复杂类型的组合">复杂类型的组合</h3>
 
-<p>动态大小的数组与<code class="highlighter-rouge">mapping</code>可以相互嵌套在一起，当这种情况发生时，可以通过递归的方式找到值的存储位置。</p>
+<p>动态大小的数组与<code class="language-plaintext highlighter-rouge">mapping</code>可以相互嵌套在一起，当这种情况发生时，可以通过递归的方式找到值的存储位置。</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>contract StorageTest {
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>contract StorageTest {
     uint256 a;     // slot 0
     uint256[2] b;  // slots 1-2
 
@@ -346,18 +340,18 @@
   <li>mapLocation</li>
 </ul>
 
-<p>例：寻找<code class="highlighter-rouge">g[123][0]</code>的存储位置：</p>
+<p>例：寻找<code class="language-plaintext highlighter-rouge">g[123][0]</code>的存储位置：</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>// 首先找到g[123]的位置，g是mapping，g的slot是8，key是123，用mapLocation计算存储位置
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>// 首先找到g[123]的位置，g是mapping，g的slot是8，key是123，用mapLocation计算存储位置
 arrLoc = mapLocation(8, 123);  // g is at slot 8
 
 // 然后 查找arr[0]
 itemLoc = arrLocation(arrLoc, 0, 1);
 </code></pre></div></div>
 
-<p>例：寻找 <code class="highlighter-rouge">h[2][456]</code>的存储位置：</p>
+<p>例：寻找 <code class="language-plaintext highlighter-rouge">h[2][456]</code>的存储位置：</p>
 
-<div class="highlighter-rouge"><div class="highlight"><pre class="highlight"><code>// 首先查找h[2]位置，h是动态数组，h的slot是9
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>// 首先查找h[2]位置，h是动态数组，h的slot是9
 mapLoc = arrLocation(9, 2, 1);  // h is at slot 9
 
 // 然后查找 map[456]位置
@@ -367,13 +361,13 @@ itemLoc = mapLocation(mapLoc, 456);
 <h2 id="总结">总结</h2>
 
 <ul>
-  <li>每个智能合约中的<code class="highlighter-rouge">storage</code>都是以$2^{256}$长度的数组形式存在的，并且数组中的所有元素的初始值为0</li>
+  <li>每个智能合约中的<code class="language-plaintext highlighter-rouge">storage</code>都是以$2^{256}$长度的数组形式存在的，并且数组中的所有元素的初始值为0</li>
   <li>0值是不会被显示存储的，所以当给一个对象赋值0时，就相当于生命回收相应的存储空间</li>
   <li>对与固定长度的值，solidity是通过预分配的方式分配存储位置的</li>
   <li>对于动态长度类型的值，Solidity通过hash运算的方法动态确定存储位置</li>
 </ul>
 
-<p>下表展示了如何计算不同类型的存储位置。<code class="highlighter-rouge">slot</code>表示在合约中定义的变量的位置。</p>
+<p>下表展示了如何计算不同类型的存储位置。<code class="language-plaintext highlighter-rouge">slot</code>表示在合约中定义的变量的位置。</p>
 
 <table>
   <thead>
@@ -387,32 +381,32 @@ itemLoc = mapLocation(mapLoc, 456);
   <tbody>
     <tr>
       <td>一般类型</td>
-      <td><code class="highlighter-rouge">T v</code></td>
-      <td><code class="highlighter-rouge">v</code></td>
+      <td><code class="language-plaintext highlighter-rouge">T v</code></td>
+      <td><code class="language-plaintext highlighter-rouge">v</code></td>
       <td>v’s slot</td>
     </tr>
     <tr>
       <td>定长数组</td>
-      <td><code class="highlighter-rouge">T[10] v</code></td>
-      <td><code class="highlighter-rouge">v[n]</code></td>
+      <td><code class="language-plaintext highlighter-rouge">T[10] v</code></td>
+      <td><code class="language-plaintext highlighter-rouge">v[n]</code></td>
       <td>(v’s slot) + n * (size of T)</td>
     </tr>
     <tr>
       <td>不定长数组</td>
-      <td><code class="highlighter-rouge">T[] v</code></td>
-      <td><code class="highlighter-rouge">v[n]</code></td>
+      <td><code class="language-plaintext highlighter-rouge">T[] v</code></td>
+      <td><code class="language-plaintext highlighter-rouge">v[n]</code></td>
       <td>keccak256(v’s slot) + n * (size of T)</td>
     </tr>
     <tr>
       <td> </td>
       <td> </td>
-      <td><code class="highlighter-rouge">v.length</code></td>
+      <td><code class="language-plaintext highlighter-rouge">v.length</code></td>
       <td>v’s slot</td>
     </tr>
     <tr>
       <td>Mapping</td>
-      <td><code class="highlighter-rouge">mapping(T1 =&gt; T2) v</code></td>
-      <td><code class="highlighter-rouge">v[key]</code></td>
+      <td><code class="language-plaintext highlighter-rouge">mapping(T1 =&gt; T2) v</code></td>
+      <td><code class="language-plaintext highlighter-rouge">v[key]</code></td>
       <td>keccak256(key . (v’s slot))</td>
     </tr>
   </tbody>
@@ -463,13 +457,6 @@ itemLoc = mapLocation(mapLoc, 456);
                     
                 
             
-        
-            
-            
-                
-                    
-                
-            
                 
                     
                 
@@ -503,8 +490,16 @@ itemLoc = mapLocation(mapLoc, 456);
                     
                 
             
+                
+                    
+                
+            
         
             
+            
+                
+                    
+                
             
                 
                     
@@ -516,6 +511,9 @@ itemLoc = mapLocation(mapLoc, 456);
                 
                     
                 
+            
+        
+            
             
                 
                     

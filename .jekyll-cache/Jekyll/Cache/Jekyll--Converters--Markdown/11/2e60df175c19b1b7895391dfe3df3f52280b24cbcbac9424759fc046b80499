@@ -1,0 +1,9 @@
+I"�
+<p>Tendermint本身是BFT+POS共识，在BFT之前需要先通过POS方法选出一个proposer来进行提案，proposer是从Validator节点中选出的，Validator是在创世区块（genesis.json)中配置的。</p>
+
+<p>这里有两个概念区分一下：</p>
+<ul>
+  <li>validator：所有参与共识验证的节点</li>
+  <li>proposer：出块节点，validator中选出来的出块节点</li>
+</ul>
+:ET

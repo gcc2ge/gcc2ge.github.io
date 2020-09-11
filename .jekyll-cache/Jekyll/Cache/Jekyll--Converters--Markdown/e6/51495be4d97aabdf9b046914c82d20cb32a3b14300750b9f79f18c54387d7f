@@ -1,0 +1,9 @@
+I"E<ul id="markdown-toc">
+  <li><a href="#拜占庭将军问题" id="markdown-toc-拜占庭将军问题">拜占庭将军问题</a></li>
+</ul>
+
+<h2 id="拜占庭将军问题">拜占庭将军问题</h2>
+
+<p>拜占庭将军问题是一个共识问题: 首先由Leslie Lamport与另外两人在1982年提出，被称为The Byzantine Generals Problem或者Byzantine Failure。核心描述是军中可能有叛徒，却要保证进攻一致，由此引申到计算领域，发展成了一种容错理论。随着比特币的出现和兴起，这个著名问题又重入大众视野。</p>
+
+:ET

@@ -111,12 +111,6 @@
                 
                     
                 
-                    
-                
-                    
-                
-                    
-                
             </ul>
         </nav>
     </div>
@@ -295,8 +289,8 @@
 
 <h2 id="pow-是如何运行的">Pow 是如何运行的</h2>
 
-<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/bin/python</span>
-
+<div class="language-py highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">#!/bin/python
+</span>
 <span class="kn">import</span> <span class="nn">sys</span>
 
 <span class="kn">import</span> <span class="nn">time</span>
@@ -305,10 +299,10 @@
 
 <span class="kn">from</span> <span class="nn">struct</span> <span class="kn">import</span> <span class="n">unpack</span><span class="p">,</span> <span class="n">pack</span>
 
-<span class="n">timestamp</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">())</span>                   <span class="c"># Work timestamp</span>
-
-<span class="n">message</span> <span class="o">=</span> <span class="s">"This is a random message."</span>       <span class="c"># Plaintext message</span>
-
+<span class="n">timestamp</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">time</span><span class="p">.</span><span class="n">time</span><span class="p">())</span>                   <span class="c1"># Work timestamp
+</span>
+<span class="n">message</span> <span class="o">=</span> <span class="s">"This is a random message."</span>       <span class="c1"># Plaintext message
+</span>
 <span class="n">nonce</span> <span class="o">=</span> <span class="mi">0</span>                             
 
 <span class="n">guess</span> <span class="o">=</span> <span class="mi">99999999999999999999</span>
@@ -319,21 +313,21 @@
 
 <span class="n">target</span> <span class="o">=</span> <span class="mi">2</span><span class="o">**</span><span class="mi">64</span> <span class="o">/</span> <span class="n">throttle</span>
 
-<span class="n">payloadHash</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span>
+<span class="n">payloadHash</span> <span class="o">=</span> <span class="n">hashlib</span><span class="p">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">payload</span><span class="p">).</span><span class="n">digest</span><span class="p">()</span>
 
-<span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+<span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="p">.</span><span class="n">time</span><span class="p">()</span>
 
 <span class="k">while</span> <span class="n">guess</span> <span class="o">&gt;</span> <span class="n">target</span><span class="p">:</span>
 
 <span class="err">​</span>         <span class="n">nonce</span> <span class="o">+=</span> <span class="mi">1</span>
 
-<span class="err">​</span>         <span class="n">guess</span><span class="p">,</span><span class="o">=</span><span class="n">unpack</span><span class="p">(</span><span class="s">'&gt;Q'</span><span class="p">,</span><span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">pack</span><span class="p">(</span><span class="s">'&gt;Q'</span><span class="p">,</span><span class="n">nonce</span><span class="p">)</span><span class="o">+</span><span class="n">payloadHash</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">())</span><span class="o">.</span><span class="n">digest</span><span class="p">()[</span><span class="mi">0</span><span class="p">:</span><span class="mi">8</span><span class="p">])</span>
+<span class="err">​</span>         <span class="n">guess</span><span class="p">,</span><span class="o">=</span><span class="n">unpack</span><span class="p">(</span><span class="s">'&gt;Q'</span><span class="p">,</span><span class="n">hashlib</span><span class="p">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">hashlib</span><span class="p">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">pack</span><span class="p">(</span><span class="s">'&gt;Q'</span><span class="p">,</span><span class="n">nonce</span><span class="p">)</span><span class="o">+</span><span class="n">payloadHash</span><span class="p">).</span><span class="n">digest</span><span class="p">()).</span><span class="n">digest</span><span class="p">()[</span><span class="mi">0</span><span class="p">:</span><span class="mi">8</span><span class="p">])</span>
 
 <span class="err">​</span>         <span class="k">print</span><span class="p">(</span><span class="n">guess</span><span class="p">);</span>
 
-<span class="n">end</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+<span class="n">end</span> <span class="o">=</span> <span class="n">time</span><span class="p">.</span><span class="n">time</span><span class="p">()</span>
 
-<span class="k">print</span> <span class="s">"</span><span class="si">%</span><span class="s">s:</span><span class="si">%</span><span class="s">s:</span><span class="si">%</span><span class="s">s:</span><span class="si">%</span><span class="s">s:</span><span class="si">%</span><span class="s">s:</span><span class="si">%</span><span class="s">s:</span><span class="si">%</span><span class="s">s"</span> <span class="o">%</span> <span class="p">(</span><span class="n">timestamp</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">nonce</span><span class="p">,</span> <span class="n">guess</span><span class="p">,</span> <span class="n">payload</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">end</span><span class="o">-</span><span class="n">start</span><span class="p">)</span>
+<span class="k">print</span> <span class="s">"%s:%s:%s:%s:%s:%s:%s"</span> <span class="o">%</span> <span class="p">(</span><span class="n">timestamp</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">nonce</span><span class="p">,</span> <span class="n">guess</span><span class="p">,</span> <span class="n">payload</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">end</span><span class="o">-</span><span class="n">start</span><span class="p">)</span>
 </code></pre></div></div>
 
 <ul>
@@ -368,7 +362,7 @@
 
 <span class="err">​</span>         <span class="n">nonce</span> <span class="o">+=</span> <span class="mi">1</span>
 
-<span class="err">​</span>         <span class="n">guess</span><span class="p">,</span><span class="o">=</span><span class="n">unpack</span><span class="p">(</span><span class="s">'&gt;Q'</span><span class="p">,</span><span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">pack</span><span class="p">(</span><span class="s">'&gt;Q'</span><span class="p">,</span><span class="n">nonce</span><span class="p">)</span><span class="o">+</span><span class="n">payloadHash</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">())</span><span class="o">.</span><span class="n">digest</span><span class="p">()[</span><span class="mi">0</span><span class="p">:</span><span class="mi">8</span><span class="p">])</span>
+<span class="err">​</span>         <span class="n">guess</span><span class="p">,</span><span class="o">=</span><span class="n">unpack</span><span class="p">(</span><span class="s">'&gt;Q'</span><span class="p">,</span><span class="n">hashlib</span><span class="p">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">hashlib</span><span class="p">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">pack</span><span class="p">(</span><span class="s">'&gt;Q'</span><span class="p">,</span><span class="n">nonce</span><span class="p">)</span><span class="o">+</span><span class="n">payloadHash</span><span class="p">).</span><span class="n">digest</span><span class="p">()).</span><span class="n">digest</span><span class="p">()[</span><span class="mi">0</span><span class="p">:</span><span class="mi">8</span><span class="p">])</span>
 </code></pre></div></div>
 
 <p>这三行就是Pow算法主要内容。这是一个简单的循环。它使用SHA256对数据进行两轮哈希。前八个字节作为我们的谜底。</p>
@@ -377,11 +371,11 @@
 
 <p>比特币的除数（难度）2016个区块后调整一次 增加或下降。<strong>上图显示随着难度的增加正确谜底的可能值范围缩小，也就是越难于发现Guess</strong></p>
 
-<p><code class="highlighter-rouge">nonce += 1</code></p>
+<p><code class="language-plaintext highlighter-rouge">nonce += 1</code></p>
 
 <p>Nonce表示CPU的工作量，在本例子nonce 表示发现一个低于target的guess的<strong>累计工作量</strong>。因为每一个guess都有相同的可能性会低于target，它和nonce生成的方式是无关的。所以nonce从0开始递增比生成随机数成本更低。当区块提交到网络中，nonce会被用来证明区块的正确性。</p>
 
-<p><code class="highlighter-rouge">guess,=unpack('&gt;Q',hashlib.sha256(hashlib.sha256(pack('&gt;Q',nonce)+payloadHash).digest()).digest()[0:8])</code></p>
+<p><code class="language-plaintext highlighter-rouge">guess,=unpack('&gt;Q',hashlib.sha256(hashlib.sha256(pack('&gt;Q',nonce)+payloadHash).digest()).digest()[0:8])</code></p>
 
 <p>Guess是把nonce和payload经过两轮SHA256哈希之后值的前8个字节。因为target的范围是0..2^8，所以guess不可能超过target.在每次循环后，nonce是唯一会改变的值。</p>
 
@@ -391,6 +385,27 @@
         <hr>
 
         <!-- 
+        
+            
+            
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+            
         
             
             
@@ -539,30 +554,6 @@
                         
                         <li class="relatedPost">
                             <a href="/2019/08/12/%E6%B7%B1%E5%85%A5Tendermint-PBFT/">深入Tendermint---共识算法
-                            
-                            </a>
-                        </li>
-                        
-                        
-                    
-                
-            
-        
-            
-            
-                
-                    
-                
-                    
-                
-            
-                
-                    
-                
-                    
-                        
-                        <li class="relatedPost">
-                            <a href="/2019/08/12/%E6%B7%B1%E5%85%A5Tendermint-Validator/">深入Tendermint --- 出块节点选择
                             
                             </a>
                         </li>

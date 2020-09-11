@@ -1,15 +1,14 @@
 ---
 layout: post
 title:  "精通 Uniswap"
-date:   2020-06-30 00:00:00
-categories: 零知识证明
+date:   2020-09-11 00:00:00
+categories: DeFi
 tags: DeFi 以太坊 区块链
 author: 吴寿鹤
 ---
 
 * content
 {:toc}
-
 
 `Uniswap`是`DeFi`中最著名的协议之一，`Uniswap`本质是一个自动化做市商（`AMM`），它舍弃了传统订单薄的撮合方式，采用流动池加恒定乘积公式算法($x \times y=k$)为不同加密资产提供即时报价和兑换服务。
 
@@ -27,7 +26,7 @@ author: 吴寿鹤
 
 - ease-of-use（易用性）：`Token A`换`Token B`，在`Uniswap`也只要发出一笔交易就能完成兑换，在其它交易所中可能需要发两笔交易：第一笔将`Token A`换成某种媒介货币，如`ETH`, `DAI` 等，然后再发第二笔交易换成`Token B`。
 - `gas efficiency`（`gas`高利用率）：在`Uniswap`上消耗的`gas`量是以太坊上的几家主流去中化交易所中最低的，也就代表在Uniswap交易要付的矿工费最少。
-![](https://i.loli.net/2020/09/11/i5jGwmIt2Ca6elY.jpg)
+![img](/assets/2020-09-11/2.jpg)
 - `censorship resistance`（抗审查性）：抗审查性体现在`Uniswap`上架新`Token`没有门槛，任何人都能在`Uniswap`上架任何`Token`。这在去中心交易所中很少见，虽然大多数的去中心化交易所不会像中心化交易所那样向你收取上币费，但还是需要提交上币申请，通过审查后运营团队才会让你的`Token`可以在他们的交易所上交易。下面是各去中心化交易所上币规则的详情：
     - `KyberSwap`上币规则：[https://developer.kyber.network/docs/Reserves-ListingProcess/](https://developer.kyber.network/docs/Reserves-ListingProcess/)
     - `EtherDelta`上币规则：[https://steemit.com/cryptocurrency/@mindseye69/new-etherdelta-coin-listing-rules](https://steemit.com/cryptocurrency/@mindseye69/new-etherdelta-coin-listing-rules)
@@ -43,7 +42,7 @@ author: 吴寿鹤
 - 订单必须重叠才能成交，即买价高于或等于卖价。
 - 需要将资产存储在交易所。
 
-![screenshot-2020-01-30-at-6.17.25-pm-w496](https://i.loli.net/2020/09/11/QutGJ2Z9AMHeary.png)
+![img](/assets/2020-09-11/3.png)
 
 在订单薄模型市场中，买家期望用最低的价格买到想要的资产，而卖家则是期望用最高价格卖出同一项资产，如果交易要成立，买卖双方必须要在价格上达成共识，一是买家提高出价，而是卖家降低出价，如果双方都不要改变出价，这时候就要依靠做市商的参与，简单来说，做市商是一个促进交易的实体，它会在买卖两个方向上挂单，让想要交易的参与方只要跟做市商的订单撮合就能完成交易，而不需要等待对手方出现才能交易，极大的提高了市场的流动性。
 
@@ -63,7 +62,8 @@ author: 吴寿鹤
 一个完整的流动池分为2个部份，分别表示不同的货币，成为一个交易对，在`Uniswap V1`中就是`ETH`及`ERC20`代币，在`Uniswap V2`中是支持不同`ERC20`代币直接交换，所以在`Uniswap V2`中的流动池可以允许两边是不相同的`ERC20`代币，其中`ETH`会自动转换成以`WETH`代币。为了简化，直接以`ETH-ERC20`交易对作为例子。
 
 如下图所示，`Uniswap`将所有做市商的`ETH`集合在一起放在流动池左边， 将所有`ERC20`集合在一起放在流动池的右边。如果有用户要买`ERC20`代币，就从流动池的右边将`ERC20`代币转给用户，同时将用户支付的`ETH`添加的流动池的左边，然后重新计算流动池中的价格，等待下次交易。
-![-w295](https://i.loli.net/2020/09/11/jyFTbDIOd35UJ4G.jpg)
+
+![img](/assets/2020-09-11/4.jpg)
 
 
 `Uniswap`是无法自己变出钱来，因此需要依赖外部资金向合约中提供流动性，向`Uniswap`流动池中提供流动性的用户被称为流动性提供者，当流动性提供者向`Uniswap`中注入流动性的时候，`Uniswap`会铸造出一个流动性代币(`LP`)，铸出`LP`代币数量是与用户注入的资金所占流动池中的资金比例相关,动性提供者可以选择在任何时间销毁自己持有的流动性代币。为了鼓励用于向`Uniswap`的流动池中提供更多的流动性，`Uniswap`会从每笔交易总额中抽取`0.3%`当成交易手续费，并将手续费全额交给那些将注资金到`Uniswap`资金池提供流动性的流动性提供者。
@@ -77,7 +77,7 @@ author: 吴寿鹤
 
 $x \times y = k$的函数图像如下：
 
-![](https://i.loli.net/2020/09/11/z3AvSBkqdtJ8RL5.jpg)
+![img](/assets/2020-09-11/5.jpg)
 
 
 假设乘积`k`是一个固定不变的常量，当用户使用`x`资产从流动池中兑换`y`资产时，流动池中`x`资产的数量会增加，`y`资产的数量会减少。由于`k`是恒定的，所以当`x`增长$\Delta X$ 时，需要将`y`减少$\Delta Y$才能保持等式的恒定。
@@ -127,7 +127,7 @@ $$
 
 
 $$
-\Delta x= \alpha x \\
+\Delta x= \alpha x
 $$
 
 $$
@@ -149,7 +149,8 @@ $$
 $$
 
 下面是`Input price`的函数图像：
-![](https://i.loli.net/2020/09/11/N472YwDuk3UcyZ8.jpg)
+
+![img](/assets/2020-09-11/6.jpg)
 
 从上图可以看出向流动池中注入的$\Delta X$越多，可以从流动池中取出的$\Delta Y$也会越多，但是$\Delta Y$只会不断地逼近流动池中现有的$y$代币数量，并不会超过，也就是说你永远无法一次性买断流动池中所有的$y$。可以看出，恒等乘积公式可以提供无限的流动性，只要你想买就一定可以买到。
 
@@ -177,7 +178,7 @@ $$
 
 下图是滑点的函数图像：
 
-![-w543](https://i.loli.net/2020/09/11/fF5GNDMalrEmHs6.jpg)
+![img](/assets/2020-09-11/7.jpg)
 
 滑点(偏离幅度)取决于$\frac {\Delta X} {x}$, 当资金池中$x$足够大时，滑点越小，资金池固定时，一个区块时间内净交易量越小，滑点越小，一个区块时间内的净交易量又与两个因素相关，一个是区块确认速度，一个是市场价格波动率，因此`Uniswap`恒定乘积做市的滑点与下面三个因素高度相关：
 
@@ -200,7 +201,8 @@ $$
 从公式可以看出流动池中的币价与$\alpha$成二次函数关系
 
 下图是价格的函数图像：
-![-w339](https://i.loli.net/2020/09/11/Nc2dAMeJLIKhFm8.jpg)
+
+![img](/assets/2020-09-11/8.jpg)
 
 当流动池中的价格与外部市场价格不一致时就会有套利者出现，套利者监控全球各家交易所的价格，一旦发现两家交易所存在价差，就会同时在两边低买高卖赚取中间差价。由于套利者的存在，才使得`Uniswap`币价不会与全球市场脱节。
 
@@ -236,11 +238,13 @@ $$
 y_{\rho} ^{'} = y - \Delta y = \frac {1} {1+\alpha \gamma} y =(1 - \beta) y
 $$
 
+
 $$
-\begin{align}
-{k'} \gt x^{'} _{\rho} y^{'} _{\rho}=(1+\beta(\frac {1} {\gamma} -1))xy \gt k & \tag{加入手续费后计算出的k'>k}
-\end{align}
+\begin{aligned}
+{k'} \gt x^{'} _{\rho} y^{'} _{\rho}=(1+\beta(\frac {1} {\gamma} -1))xy \gt k \quad \quad \quad \quad \quad \quad \quad \quad \quad \quad\quad \tag{加入手续费后计算出的k'>k}
+\end{aligned}
 $$
+
 
 > `k`除了在有交易手续费的情况会变大，还有一个情况也会使`k`值产生变化，当向流动池中增加流动性的时候`k`会变大，当从流动池中取回流动资金时`k`会变小。具体变化比例可以参考`Uniswap`白皮书，这里就不做推导了。
 
@@ -277,10 +281,9 @@ $$
 
 
 ## 流动池收益与风险
-### 流动性提供者
-收益
 
-风险
+在`Uniswap`中流动性提供者的收益主要来自于交易抽成，`Uniswap`会从每笔交易中抽取`0.3%`的手续费，并将手续费按流动性提供者所占流动池的比例分配给流动性提供者。
+
 ### impermanent loss
 
 向`Uniswap`中提供流动性的人会发现一个现象：“目前在流动池中资金的价值比放入流动池之前的资金价值少了，也就是资金缩水了”，这种现象被称为“impermanent loss”，`impermanent loss`中文翻译成“无常损失”，简单来说`impermanent loss`是指你将加密货币放入`uniswap`中赚取的收益与你将加密货币放入钱包中的收益之间的差，公式为：$L={profit}_{lp}- {profit}_{hodl}$
@@ -290,30 +293,32 @@ $$
 `impermanent loss`通常是由于流动池中的价格发生波动引起的，下面看一个例子：
 
 $$
+\begin{aligned}
 e \times t = k \\
-p=t/e \\
+p=\frac t e \\
 e=\sqrt{\frac k p} \\
-t=\sqrt{k \times p}
+t=\sqrt{k \times p} \\
+\end{aligned}
 $$
 
 其中：$e$表示流动池中`ETH`数量，$T$表示流动池中`DAI`数量，$p$表示流动池中的价格
 
-开始用户向流动池中注入$e=100$，$t=10,000$，当前市场的价格：$p=\frac t e=100$
+开始用户向流动池中注入$e=100$，$t=10000$，当前市场的价格：$p=\frac t e=100$
 
 $$
-k=et=100 * 10,000=1,000,000
+k=et=100 * 10000=1000000
 $$
 
 假设现在外部市场价格发生了变化，价格变成：$p'=120$，由于发生价格差，这时套利者开始工作，套利者通过搬砖将流动池中的价格维持与外部是市场一致。这时流动池中最新的$e$，$t$数量为：
 
-$e’=\sqrt{\frac k p}=\sqrt{\frac {1,000,000} {120}}=91.28709291752769$
+$e’=\sqrt{\frac k p}=\sqrt{\frac {1000000} {120}}=91.28709291752769$
 
-$t'=\sqrt{k \times p}=\sqrt{{1,000,000} \times 120}=10954.451150103323$
+$t'=\sqrt{k \times p}=\sqrt{ 1000000 \times 120}=10954.451150103323$
 
 
 计算`HODL`时的资金 :
 
-$v0=e \times p' + t=100 \times 120 + 10,000=22,000$
+$v0=e \times p' + t=100 \times 120 + 10000=22000$
 
 计算放入流动池后的资金:
 
@@ -321,7 +326,7 @@ $v1=e' \times p' + t'= 91.28709291752769 * 120 + 10954.451150103323 = 21908.9023
 
 计算`impermanent loss`:
 
-$L=\frac {v1} {v0}=\frac  {21908.902300206646} {22,000} =0.9958591954639384 \approx 99.59 \%$
+$L=\frac {v1} {v0}=\frac  {21908.902300206646} {22000} =0.9958591954639384 \approx 99.59 \%$
 
 可以看出价格从`100`变成`120`后我们的资金只有之前的`99.59%`，损失了`4%`左右。只要这时候我们不将资金从流动池中取出，一旦流动池中的币价回到`100`时，我们是没有损失的，这是为什么叫`impermanent loss`无常损失的原因。
 
@@ -344,11 +349,11 @@ $L=\frac {v1} {v0}=\frac  {21908.902300206646} {22,000} =0.9958591954639384 \app
 
 再看黄色的曲线，由于黄色曲线是计算手续费收益的，所以只要币价在一个范围内波动，流动性提供者可以稳赚手续费收益。
 
-![](https://i.loli.net/2020/09/11/qUWzKutsvXglZCa.jpg)
+![img](/assets/2020-09-11/9.jpg)
 
 由此可以得出一个结论要介绍`impermanent loss`对流动性提供者的影响，可以为两个币价之间波动小的流动池提供流动性。
 
-![](https://i.loli.net/2020/09/11/ubODZQ9I3JWki7r.jpg)
+![img](/assets/2020-09-11/10.jpg)
 
 - `mean-reverting pairs`：均值回归的交易对，比如稳定币交易对两者波动是最小的，可以最大程度减少`impermanent loss`
 - `correlated pairs`：有正相关性的交易对，例如`ETH/ZRX`，这两个币的波动方向基本上是一致的，同涨同跌，两者之间的相对波动小

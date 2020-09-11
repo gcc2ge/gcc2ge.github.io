@@ -111,12 +111,6 @@
                 
                     
                 
-                    
-                
-                    
-                
-                    
-                
             </ul>
         </nav>
     </div>
@@ -227,56 +221,56 @@
 <h4 id="ibcregisterchaintx">IBCRegisterChainTx</h4>
 <p>在跨链开始用来注册，并发送创世区块，Validator给对方，这个只能执行一次，多次执行会报错。</p>
 
-<div class="language-golang highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">type</span><span class="x"> </span><span class="n">IBCRegisterChainTx</span><span class="x"> </span><span class="k">struct</span><span class="x"> </span><span class="p">{</span><span class="x">
-	</span><span class="n">BlockchainGenesis</span><span class="x">
-</span><span class="p">}</span><span class="x">
+<div class="language-golang highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">type</span> <span class="n">IBCRegisterChainTx</span> <span class="k">struct</span> <span class="p">{</span>
+	<span class="n">BlockchainGenesis</span>
+<span class="p">}</span>
 
-</span><span class="k">type</span><span class="x"> </span><span class="n">BlockchainGenesis</span><span class="x"> </span><span class="k">struct</span><span class="x"> </span><span class="p">{</span><span class="x">
-	</span><span class="n">ChainID</span><span class="x"> </span><span class="kt">string</span><span class="x">
-	</span><span class="n">Genesis</span><span class="x"> </span><span class="kt">string</span><span class="x">
-</span><span class="p">}</span><span class="x">
+<span class="k">type</span> <span class="n">BlockchainGenesis</span> <span class="k">struct</span> <span class="p">{</span>
+	<span class="n">ChainID</span> <span class="kt">string</span>
+	<span class="n">Genesis</span> <span class="kt">string</span>
+<span class="p">}</span>
 
-</span></code></pre></div></div>
+</code></pre></div></div>
 
 <h4 id="ibcupdatechaintx">IBCUpdateChainTx</h4>
 
 <p>向另外一个链推送当前链上区块最新信息，区块高度，区块头信息。</p>
 
-<div class="language-golang highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">type</span><span class="x"> </span><span class="n">IBCUpdateChainTx</span><span class="x"> </span><span class="k">struct</span><span class="x"> </span><span class="p">{</span><span class="x">
-	</span><span class="n">Header</span><span class="x"> </span><span class="n">tm</span><span class="o">.</span><span class="n">Header</span><span class="x">
-	</span><span class="n">Commit</span><span class="x"> </span><span class="n">tm</span><span class="o">.</span><span class="n">Commit</span><span class="x">
-	</span><span class="c">// TODO: NextValidators</span><span class="x">
-</span><span class="p">}</span><span class="x">
-</span></code></pre></div></div>
+<div class="language-golang highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">type</span> <span class="n">IBCUpdateChainTx</span> <span class="k">struct</span> <span class="p">{</span>
+	<span class="n">Header</span> <span class="n">tm</span><span class="o">.</span><span class="n">Header</span>
+	<span class="n">Commit</span> <span class="n">tm</span><span class="o">.</span><span class="n">Commit</span>
+	<span class="c">// TODO: NextValidators</span>
+<span class="p">}</span>
+</code></pre></div></div>
 
 <h4 id="ibcpacketcreatetx">IBCPacketCreateTx</h4>
 
 <p>当链收到这个交易包时会执行跨链交易，并将在egress中放入相关信息。</p>
 
-<div class="language-golang highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">type</span><span class="x"> </span><span class="n">IBCPacketCreateTx</span><span class="x"> </span><span class="k">struct</span><span class="x"> </span><span class="p">{</span><span class="x">
-	</span><span class="n">Packet</span><span class="x">
-</span><span class="p">}</span><span class="x">
+<div class="language-golang highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">type</span> <span class="n">IBCPacketCreateTx</span> <span class="k">struct</span> <span class="p">{</span>
+	<span class="n">Packet</span>
+<span class="p">}</span>
 
-</span><span class="k">type</span><span class="x"> </span><span class="n">Packet</span><span class="x"> </span><span class="k">struct</span><span class="x"> </span><span class="p">{</span><span class="x">
-	</span><span class="n">SrcChainID</span><span class="x"> </span><span class="kt">string</span><span class="x">
-	</span><span class="n">DstChainID</span><span class="x"> </span><span class="kt">string</span><span class="x">
-	</span><span class="n">Sequence</span><span class="x">   </span><span class="kt">uint64</span><span class="x">
-	</span><span class="n">Type</span><span class="x">       </span><span class="kt">string</span><span class="x"> </span><span class="c">// redundant now that Type() is a method on Payload ?</span><span class="x">
-	</span><span class="n">Payload</span><span class="x">    </span><span class="n">Payload</span><span class="x">
-</span><span class="p">}</span><span class="x">
-</span></code></pre></div></div>
+<span class="k">type</span> <span class="n">Packet</span> <span class="k">struct</span> <span class="p">{</span>
+	<span class="n">SrcChainID</span> <span class="kt">string</span>
+	<span class="n">DstChainID</span> <span class="kt">string</span>
+	<span class="n">Sequence</span>   <span class="kt">uint64</span>
+	<span class="n">Type</span>       <span class="kt">string</span> <span class="c">// redundant now that Type() is a method on Payload ?</span>
+	<span class="n">Payload</span>    <span class="n">Payload</span>
+<span class="p">}</span>
+</code></pre></div></div>
 
 <h4 id="ibcpacketposttx">IBCPacketPostTx</h4>
 
 <p>这个包中包含跨链交易执行后的Merkle proof，由relayer发送给另外一个链。</p>
 
-<div class="language-golang highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">type</span><span class="x"> </span><span class="n">IBCPacketPostTx</span><span class="x"> </span><span class="k">struct</span><span class="x"> </span><span class="p">{</span><span class="x">
-	</span><span class="n">FromChainID</span><span class="x">     </span><span class="kt">string</span><span class="x"> </span><span class="c">// The immediate source of the packet, not always Packet.SrcChainID</span><span class="x">
-	</span><span class="n">FromChainHeight</span><span class="x"> </span><span class="kt">uint64</span><span class="x"> </span><span class="c">// The block height in which Packet was committed, to check Proof</span><span class="x">
-	</span><span class="n">Packet</span><span class="x">
-	</span><span class="n">Proof</span><span class="x"> </span><span class="o">*</span><span class="n">merkle</span><span class="o">.</span><span class="n">IAVLProof</span><span class="x"> </span><span class="c">// Merkle证明</span><span class="x">
-</span><span class="p">}</span><span class="x">
-</span></code></pre></div></div>
+<div class="language-golang highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">type</span> <span class="n">IBCPacketPostTx</span> <span class="k">struct</span> <span class="p">{</span>
+	<span class="n">FromChainID</span>     <span class="kt">string</span> <span class="c">// The immediate source of the packet, not always Packet.SrcChainID</span>
+	<span class="n">FromChainHeight</span> <span class="kt">uint64</span> <span class="c">// The block height in which Packet was committed, to check Proof</span>
+	<span class="n">Packet</span>
+	<span class="n">Proof</span> <span class="o">*</span><span class="n">merkle</span><span class="o">.</span><span class="n">IAVLProof</span> <span class="c">// Merkle证明</span>
+<span class="p">}</span>
+</code></pre></div></div>
 
 <h3 id="plugin">plugin</h3>
 
@@ -284,41 +278,41 @@
 
 <p><img src="/assets/2019-09-13/plugin.jpg" alt="plugin" /></p>
 
-<div class="language-golang highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">type</span><span class="x"> </span><span class="n">Plugin</span><span class="x"> </span><span class="k">interface</span><span class="x"> </span><span class="p">{</span><span class="x">
+<div class="language-golang highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">type</span> <span class="n">Plugin</span> <span class="k">interface</span> <span class="p">{</span>
 
-	</span><span class="c">// Name of this plugin, should be short.</span><span class="x">
-	</span><span class="n">Name</span><span class="p">()</span><span class="x"> </span><span class="kt">string</span><span class="x">
+	<span class="c">// Name of this plugin, should be short.</span>
+	<span class="n">Name</span><span class="p">()</span> <span class="kt">string</span>
 
-	</span><span class="c">// Run a transaction from ABCI DeliverTx</span><span class="x">
-	</span><span class="n">RunTx</span><span class="p">(</span><span class="n">store</span><span class="x"> </span><span class="n">KVStore</span><span class="p">,</span><span class="x"> </span><span class="n">ctx</span><span class="x"> </span><span class="n">CallContext</span><span class="p">,</span><span class="x"> </span><span class="n">txBytes</span><span class="x"> </span><span class="p">[]</span><span class="kt">byte</span><span class="p">)</span><span class="x"> </span><span class="p">(</span><span class="n">res</span><span class="x"> </span><span class="n">abci</span><span class="o">.</span><span class="n">Result</span><span class="p">)</span><span class="x">
+	<span class="c">// Run a transaction from ABCI DeliverTx</span>
+	<span class="n">RunTx</span><span class="p">(</span><span class="n">store</span> <span class="n">KVStore</span><span class="p">,</span> <span class="n">ctx</span> <span class="n">CallContext</span><span class="p">,</span> <span class="n">txBytes</span> <span class="p">[]</span><span class="kt">byte</span><span class="p">)</span> <span class="p">(</span><span class="n">res</span> <span class="n">abci</span><span class="o">.</span><span class="n">Result</span><span class="p">)</span>
 
-	</span><span class="c">// Other ABCI message handlers</span><span class="x">
-	</span><span class="n">SetOption</span><span class="p">(</span><span class="n">store</span><span class="x"> </span><span class="n">KVStore</span><span class="p">,</span><span class="x"> </span><span class="n">key</span><span class="p">,</span><span class="x"> </span><span class="n">value</span><span class="x"> </span><span class="kt">string</span><span class="p">)</span><span class="x"> </span><span class="p">(</span><span class="n">log</span><span class="x"> </span><span class="kt">string</span><span class="p">)</span><span class="x">
-	</span><span class="n">InitChain</span><span class="p">(</span><span class="n">store</span><span class="x"> </span><span class="n">KVStore</span><span class="p">,</span><span class="x"> </span><span class="n">vals</span><span class="x"> </span><span class="p">[]</span><span class="o">*</span><span class="n">abci</span><span class="o">.</span><span class="n">Validator</span><span class="p">)</span><span class="x">
-	</span><span class="n">BeginBlock</span><span class="p">(</span><span class="n">store</span><span class="x"> </span><span class="n">KVStore</span><span class="p">,</span><span class="x"> </span><span class="n">hash</span><span class="x"> </span><span class="p">[]</span><span class="kt">byte</span><span class="p">,</span><span class="x"> </span><span class="n">header</span><span class="x"> </span><span class="o">*</span><span class="n">abci</span><span class="o">.</span><span class="n">Header</span><span class="p">)</span><span class="x">
-	</span><span class="n">EndBlock</span><span class="p">(</span><span class="n">store</span><span class="x"> </span><span class="n">KVStore</span><span class="p">,</span><span class="x"> </span><span class="n">height</span><span class="x"> </span><span class="kt">uint64</span><span class="p">)</span><span class="x"> </span><span class="n">abci</span><span class="o">.</span><span class="n">ResponseEndBlock</span><span class="x">
-</span><span class="p">}</span><span class="x">
-</span></code></pre></div></div>
+	<span class="c">// Other ABCI message handlers</span>
+	<span class="n">SetOption</span><span class="p">(</span><span class="n">store</span> <span class="n">KVStore</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="kt">string</span><span class="p">)</span> <span class="p">(</span><span class="n">log</span> <span class="kt">string</span><span class="p">)</span>
+	<span class="n">InitChain</span><span class="p">(</span><span class="n">store</span> <span class="n">KVStore</span><span class="p">,</span> <span class="n">vals</span> <span class="p">[]</span><span class="o">*</span><span class="n">abci</span><span class="o">.</span><span class="n">Validator</span><span class="p">)</span>
+	<span class="n">BeginBlock</span><span class="p">(</span><span class="n">store</span> <span class="n">KVStore</span><span class="p">,</span> <span class="n">hash</span> <span class="p">[]</span><span class="kt">byte</span><span class="p">,</span> <span class="n">header</span> <span class="o">*</span><span class="n">abci</span><span class="o">.</span><span class="n">Header</span><span class="p">)</span>
+	<span class="n">EndBlock</span><span class="p">(</span><span class="n">store</span> <span class="n">KVStore</span><span class="p">,</span> <span class="n">height</span> <span class="kt">uint64</span><span class="p">)</span> <span class="n">abci</span><span class="o">.</span><span class="n">ResponseEndBlock</span>
+<span class="p">}</span>
+</code></pre></div></div>
 <p>上面的代码时plugin接口的定义，可以看出plugin与abci接口很类似，所以在deliverTx时将ibc交易交给plugin</p>
 
-<div class="language-golang highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">// ABCI::DeliverTx</span><span class="x">
-</span><span class="k">func</span><span class="x"> </span><span class="p">(</span><span class="n">app</span><span class="x"> </span><span class="o">*</span><span class="n">BaseApp</span><span class="p">)</span><span class="x"> </span><span class="n">DeliverTx</span><span class="p">(</span><span class="n">txBytes</span><span class="x"> </span><span class="p">[]</span><span class="kt">byte</span><span class="p">)</span><span class="x"> </span><span class="p">(</span><span class="n">res</span><span class="x"> </span><span class="n">abci</span><span class="o">.</span><span class="n">Result</span><span class="p">)</span><span class="x"> </span><span class="p">{</span><span class="x">
-  </span><span class="c">// Exec tx</span><span class="x">
-  </span><span class="k">switch</span><span class="x"> </span><span class="n">tx</span><span class="x"> </span><span class="o">:=</span><span class="x"> </span><span class="n">tx</span><span class="o">.</span><span class="p">(</span><span class="k">type</span><span class="p">)</span><span class="x"> </span><span class="p">{</span><span class="x">
-  </span><span class="k">case</span><span class="x"> </span><span class="o">*</span><span class="n">types</span><span class="o">.</span><span class="n">SendTx</span><span class="o">:</span><span class="x">
-      </span><span class="c">// 执行正常交交易</span><span class="x">
-  </span><span class="k">case</span><span class="x"> </span><span class="o">*</span><span class="n">types</span><span class="o">.</span><span class="n">AppTx</span><span class="o">:</span><span class="x">
-    </span><span class="c">// 执行plugin中的交易</span><span class="x">
-    </span><span class="n">plugin</span><span class="x"> </span><span class="o">:=</span><span class="x"> </span><span class="n">pgz</span><span class="o">.</span><span class="n">GetByName</span><span class="p">(</span><span class="n">tx</span><span class="o">.</span><span class="n">Name</span><span class="p">)</span><span class="x">
-    </span><span class="n">res</span><span class="x"> </span><span class="o">=</span><span class="x"> </span><span class="n">plugin</span><span class="o">.</span><span class="n">RunTx</span><span class="p">(</span><span class="n">cache</span><span class="p">,</span><span class="x"> </span><span class="n">ctx</span><span class="p">,</span><span class="x"> </span><span class="n">tx</span><span class="o">.</span><span class="n">Data</span><span class="p">)</span><span class="x">
-    </span><span class="k">return</span><span class="x"> </span><span class="n">res</span><span class="x">
+<div class="language-golang highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">// ABCI::DeliverTx</span>
+<span class="k">func</span> <span class="p">(</span><span class="n">app</span> <span class="o">*</span><span class="n">BaseApp</span><span class="p">)</span> <span class="n">DeliverTx</span><span class="p">(</span><span class="n">txBytes</span> <span class="p">[]</span><span class="kt">byte</span><span class="p">)</span> <span class="p">(</span><span class="n">res</span> <span class="n">abci</span><span class="o">.</span><span class="n">Result</span><span class="p">)</span> <span class="p">{</span>
+  <span class="c">// Exec tx</span>
+  <span class="k">switch</span> <span class="n">tx</span> <span class="o">:=</span> <span class="n">tx</span><span class="o">.</span><span class="p">(</span><span class="k">type</span><span class="p">)</span> <span class="p">{</span>
+  <span class="k">case</span> <span class="o">*</span><span class="n">types</span><span class="o">.</span><span class="n">SendTx</span><span class="o">:</span>
+      <span class="c">// 执行正常交交易</span>
+  <span class="k">case</span> <span class="o">*</span><span class="n">types</span><span class="o">.</span><span class="n">AppTx</span><span class="o">:</span>
+    <span class="c">// 执行plugin中的交易</span>
+    <span class="n">plugin</span> <span class="o">:=</span> <span class="n">pgz</span><span class="o">.</span><span class="n">GetByName</span><span class="p">(</span><span class="n">tx</span><span class="o">.</span><span class="n">Name</span><span class="p">)</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">plugin</span><span class="o">.</span><span class="n">RunTx</span><span class="p">(</span><span class="n">cache</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">tx</span><span class="o">.</span><span class="n">Data</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">res</span>
 
-  </span><span class="k">default</span><span class="o">:</span><span class="x">
-    </span><span class="k">return</span><span class="x"> </span><span class="n">abci</span><span class="o">.</span><span class="n">ErrBaseEncodingError</span><span class="o">.</span><span class="n">SetLog</span><span class="p">(</span><span class="s">"Unknown tx type"</span><span class="p">)</span><span class="x">
-  </span><span class="p">}</span><span class="x">
-	</span><span class="k">return</span><span class="x"> </span><span class="n">res</span><span class="x">
-</span><span class="p">}</span><span class="x">
-</span></code></pre></div></div>
+  <span class="k">default</span><span class="o">:</span>
+    <span class="k">return</span> <span class="n">abci</span><span class="o">.</span><span class="n">ErrBaseEncodingError</span><span class="o">.</span><span class="n">SetLog</span><span class="p">(</span><span class="s">"Unknown tx type"</span><span class="p">)</span>
+  <span class="p">}</span>
+	<span class="k">return</span> <span class="n">res</span>
+<span class="p">}</span>
+</code></pre></div></div>
 
 <h2 id="异构跨链pegzone">异构跨链PegZone</h2>
 
@@ -360,6 +354,27 @@
         <hr>
 
         <!-- 
+        
+            
+            
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+            
         
             
             
@@ -529,24 +544,6 @@
                 
             
                 
-                    
-                
-                    
-                
-            
-        
-            
-            
-                
-                    
-                        
-                        <li class="relatedPost">
-                            <a href="/2019/08/11/%E4%BB%8E%E8%BD%AF%E4%BB%B6%E5%88%86%E5%B1%82%E5%BC%80%E5%8F%91%E8%A7%92%E5%BA%A6%E7%90%86%E8%A7%A3tendermint/">从软件分层开发角度理解tendermint
-                            
-                            </a>
-                        </li>
-                        
-                        
                     
                 
                     
