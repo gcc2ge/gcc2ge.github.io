@@ -240,9 +240,7 @@ $$
 
 
 $$
-\begin{aligned}
 {k'} \gt x^{'} _{\rho} y^{'} _{\rho}=(1+\beta(\frac {1} {\gamma} -1))xy \gt k \quad \quad \quad \quad \quad \quad \quad \quad \quad \quad\quad \tag{加入手续费后计算出的k'>k}
-\end{aligned}
 $$
 
 
