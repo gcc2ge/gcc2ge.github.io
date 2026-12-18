@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>运行substrate私链</title>
+    <meta name="description" content="  rust安装  安装依赖          快速安装      完全安装        安装node-template  单节点启动  多节点启动  私钥生成          方法一：subkey                  sr25519                    方法二：Polkado...">
+
+    <link rel="shortcut icon" href="/favicon.ico?111" type="image/x-icon">
+    <link rel="icon" href="/favicon.ico?" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://at.alicdn.com/t/font_8v3czwksspqlg14i.css">
+    <link rel="stylesheet" href="/css/main.css ">
+    <link rel="canonical" href="https://gcc2ge.github.io/2020/07/25/%E8%BF%90%E8%A1%8Csubstrate%E7%A7%81%E9%93%BE/">
+    <link rel="alternate" type="application/rss+xml" title="gcc2ge" href="https://gcc2ge.github.io/feed.xml ">
+
+
+    <script>
+    // 百度统计代码
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "//hm.baidu.com/hm.js?9af0452214522472f44968f5a652e2f0";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+
+
+    <script>
+    // google analytics
+      (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+      (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+      m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+      })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+      ga('create', 'UA-145440251-1', 'auto');
+      ga('send', 'pageview');
+
+    </script>
+
+
+
+</head>
+
+
+  <body>
+
+    <header id="top">
+    <div class="wrapper">
+        <a href="/" class="brand">gcc2ge</a>
+        <small>区块链 · 后端系统 · AI 工程实践</small>
+        <button id="headerMenu" class="menu"><i class="fa fa-bars"></i></button>
+        <nav id="headerNav">
+            <ul>
+                <li>
+                    
+                    <a href="/">
+                    
+                        <i class="fa fa-home"></i>Home
+                    </a>
+                </li>
+
+                
+                    
+                    <li>
+                        
+                        <a href="/archive/">
+                        
+                            <i class="fa fa-archive"></i>Archives
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/category/">
+                        
+                            <i class="fa fa-th-list"></i>Categories
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/tag/">
+                        
+                            <i class="fa fa-tags"></i>Tags
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/about/">
+                        
+                            <i class="fa fa-heart"></i>About
+                        </a>
+                    </li>
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            </ul>
+        </nav>
+    </div>
+</header>
+
+
+        <div class="page clearfix" post>
+    <div class="left">
+        <h1>运行substrate私链</h1>
+        <div class="label">
+
+            <div class="label-card">
+                <i class="fa fa-calendar"></i>2020-07-25
+            </div>
+
+            <div class="label-card">
+                <i class="fa fa-user"></i>吴寿鹤
+                
+            </div>
+
+            <div class="label-card">
+                
+            </div>
+
+            <div class="label-card">
+            
+
+
+<!-- <span class="point">•</span> -->
+<span class="categories">
+  <i class="fa fa-th-list"></i>
+  
+    
+        <a href="/category/#Substrate" title="Category: Substrate" rel="category">Substrate</a>
+    
+  
+
+  <!-- <span class="point">•</span> -->
+</span>
+
+
+            </div>
+
+            <div class="label-card">
+            
+<!-- <span class="point">•</span> -->
+<span class="pageTag">
+  <i class="fa fa-tags"></i>
+  
+    
+        <!--a href="/tag/#Substrate" title="Tag: Substrate" rel="tag">Substrate</a-->
+        <a href="/tag/#Substrate" title="Tag: Substrate" rel="tag">Substrate</a>&nbsp;
+    
+        <!--a href="/tag/#%E7%A7%81%E9%93%BE" title="Tag: 私链" rel="tag">私链</a-->
+        <a href="/tag/#私链" title="Tag: 私链" rel="tag">私链</a>&nbsp;
+    
+        <!--a href="/tag/#%E8%BF%90%E8%A1%8C" title="Tag: 运行" rel="tag">运行</a-->
+        <a href="/tag/#运行" title="Tag: 运行" rel="tag">运行</a>
+    
+  
+
+</span>
+
+            </div>
+
+        </div>
+        <hr>
+        <article itemscope itemtype="http://schema.org/BlogPosting">
+        <ul id="markdown-toc">
+  <li><a href="#rust安装" id="markdown-toc-rust安装">rust安装</a></li>
+  <li><a href="#安装依赖" id="markdown-toc-安装依赖">安装依赖</a>    <ul>
+      <li><a href="#快速安装" id="markdown-toc-快速安装">快速安装</a></li>
+      <li><a href="#完全安装" id="markdown-toc-完全安装">完全安装</a></li>
+    </ul>
+  </li>
+  <li><a href="#安装node-template" id="markdown-toc-安装node-template">安装node-template</a></li>
+  <li><a href="#单节点启动" id="markdown-toc-单节点启动">单节点启动</a></li>
+  <li><a href="#多节点启动" id="markdown-toc-多节点启动">多节点启动</a></li>
+  <li><a href="#私钥生成" id="markdown-toc-私钥生成">私钥生成</a>    <ul>
+      <li><a href="#方法一subkey" id="markdown-toc-方法一subkey">方法一：subkey</a>        <ul>
+          <li><a href="#sr25519" id="markdown-toc-sr25519">sr25519</a></li>
+        </ul>
+      </li>
+      <li><a href="#方法二polkadot-js-页面" id="markdown-toc-方法二polkadot-js-页面">方法二：Polkadot-JS 页面</a></li>
+      <li><a href="#方法三预生成地址" id="markdown-toc-方法三预生成地址">方法三：预生成地址</a></li>
+    </ul>
+  </li>
+  <li><a href="#自定义创世块" id="markdown-toc-自定义创世块">自定义创世块</a></li>
+  <li><a href="#keystore" id="markdown-toc-keystore">Keystore</a>    <ul>
+      <li><a href="#方法一polkadot-js-apps-ui" id="markdown-toc-方法一polkadot-js-apps-ui">方法一：Polkadot-JS Apps UI</a></li>
+      <li><a href="#方法二curl" id="markdown-toc-方法二curl">方法二：CURL</a></li>
+    </ul>
+  </li>
+</ul>
+
+<p>上一篇简要说明了什么是<code class="language-plaintext highlighter-rouge">substrate</code>，在这一篇中将从实践角度近距离接触一下<code class="language-plaintext highlighter-rouge">substrate</code>，在本篇中我们将手动编译运行一个<code class="language-plaintext highlighter-rouge">substrat</code>私有节点，并且验证以下几个功能：</p>
+
+<ul>
+  <li>基于<code class="language-plaintext highlighter-rouge">substrate node-template</code>搭建一个私有节点</li>
+  <li>启动多个节点组成网络</li>
+  <li>自定义出块节点
+    <ul>
+      <li>生成 <code class="language-plaintext highlighter-rouge">ed25519</code> 和<code class="language-plaintext highlighter-rouge">sr25519</code> 密钥对</li>
+    </ul>
+  </li>
+  <li>自定义创世区块，创建<code class="language-plaintext highlighter-rouge">chainspec.json</code>文件</li>
+</ul>
+
+<h2 id="rust安装">rust安装</h2>
+
+<p><code class="language-plaintext highlighter-rouge">substrate</code>是用<code class="language-plaintext highlighter-rouge">rust</code>语言编程的，在搭建<code class="language-plaintext highlighter-rouge">substrate</code>私链的时候需要先编译<code class="language-plaintext highlighter-rouge">substrate</code>，所以需要安装<code class="language-plaintext highlighter-rouge">rust</code>相关编译环境。但是一般我们不单独下载<code class="language-plaintext highlighter-rouge">rust</code>的编译器，而是使用一个叫<code class="language-plaintext highlighter-rouge">rustup</code>的工具安装<code class="language-plaintext highlighter-rouge">rust</code>相关的一整套工具链，包括编译器、标准库、<code class="language-plaintext highlighter-rouge">cargo</code>等。使用这个工具，我们还可以轻易地更新版本、切换渠道、多工具链管理等。</p>
+
+<p><code class="language-plaintext highlighter-rouge">rustup</code>安装</p>
+
+<p>[TABLE]</p>
+
+<p>为了让下载更顺畅，可以配置国内源。在~/.profile中添加如下两行：</p>
+
+<p>[TABLE]</p>
+
+<h2 id="安装依赖">安装依赖</h2>
+
+<p>编译安装<code class="language-plaintext highlighter-rouge">substrate</code>需要一些预装依赖。<code class="language-plaintext highlighter-rouge">substrate</code>提供了快速安装和完全安装两种形式，都是傻瓜式一键安装</p>
+
+<h3 id="快速安装">快速安装</h3>
+
+<p>快速安装仅安装依赖项，而不编译<code class="language-plaintext highlighter-rouge">substrate</code>。</p>
+
+<p>[TABLE]</p>
+
+<p>从<code class="language-plaintext highlighter-rouge">https://getsubstrate.io</code>脚本中可以看出，脚本安装了以下三个依赖库：</p>
+
+<ul>
+  <li>OpenSSL 包含了一系列的软件包来实现安全通信，还是一个通用的加密库</li>
+  <li>CMake 是一个跨平台的编译打包工具</li>
+  <li>LLVM 是一个编译器框架，用来生成虚拟机字节码或者二进制机器码</li>
+</ul>
+
+<h3 id="完全安装">完全安装</h3>
+
+<p>完全安装花费的时间很长，需要大概几分钟到十几分钟，具体时间取决于运行脚本的硬件，因为它还会编译<code class="language-plaintext highlighter-rouge">substrate</code>框架所需的所有<code class="language-plaintext highlighter-rouge">rust</code>库</p>
+
+<p>[TABLE]</p>
+
+<p>完整安装除了包含上面的内容，还将安装以下两个工具：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">subKey</code>：用于创建<code class="language-plaintext highlighter-rouge">substrate</code>私钥的命令行工具</li>
+  <li><code class="language-plaintext highlighter-rouge">substrate node</code>：预配置的<code class="language-plaintext highlighter-rouge">substrate</code>节点，可以直接接入<code class="language-plaintext highlighter-rouge">substrate</code>测试网络</li>
+</ul>
+
+<p>安装完成后执行命令检查安装是否正确:</p>
+
+<p>[TABLE]</p>
+
+<p>默认情况下，<code class="language-plaintext highlighter-rouge">substrate</code>和工具程序安装在<code class="language-plaintext highlighter-rouge">~/.cargo/bin</code>目录中，执行以下命令看一下安装的程序：</p>
+
+<p>[TABLE]</p>
+
+<p>你会注意到除了<code class="language-plaintext highlighter-rouge">substrate</code>和<code class="language-plaintext highlighter-rouge">subkey</code>，还有<code class="language-plaintext highlighter-rouge">substrate-node-new</code>和<code class="language-plaintext highlighter-rouge">substrate-module-new</code>这两个程序，接下来我们将使用这些程序来创建新的私有节点。</p>
+
+<blockquote>
+  <p>由于完全安装的方式消耗时间很长，我们可以选择快速安装，需要的程序可以在使用到的时候在手动编译安装</p>
+</blockquote>
+
+<h2 id="安装node-template">安装node-template</h2>
+
+<p><code class="language-plaintext highlighter-rouge">substrate</code>作为一个标准的区块链开发框架，不仅提供了必备的底层公共组件（如数据库、共识、<code class="language-plaintext highlighter-rouge">P2P</code>、交易池）和通用的<code class="language-plaintext highlighter-rouge">runtime</code>模块（如资产相关的<code class="language-plaintext highlighter-rouge">balances</code>，治理相关的<code class="language-plaintext highlighter-rouge">democracy</code>等），还提供了将各个功能组件连接起来的节点模板程序（<code class="language-plaintext highlighter-rouge">node-template</code>）。</p>
+
+<p>从<code class="language-plaintext highlighter-rouge">github</code>上下载节点模板代码<code class="language-plaintext highlighter-rouge">Substrate Node Template (version v2.0.0-rc4)</code></p>
+
+<p>[TABLE]</p>
+
+<p><code class="language-plaintext highlighter-rouge">substrate</code>采用最新稳定版<code class="language-plaintext highlighter-rouge">rust</code>进行编译。为保证<code class="language-plaintext highlighter-rouge">rust</code>编译器是最新的，运行如下命令：</p>
+
+<p>[TABLE]</p>
+
+<p><code class="language-plaintext highlighter-rouge">substrate</code>会使用到<code class="language-plaintext highlighter-rouge">WebAssembly(Wasm)</code>，需要配置<code class="language-plaintext highlighter-rouge">rust</code>编译器使用<code class="language-plaintext highlighter-rouge">nightly</code>版本进行编译，命令如下：</p>
+
+<p>[TABLE]</p>
+
+<p>接下来就可以进行编译了：</p>
+
+<p>[TABLE]</p>
+
+<p>编译过程大概需要15到30分钟，具体视网络和机器性能而定。</p>
+
+<p>编译过程中需要从<code class="language-plaintext highlighter-rouge">cartes.io</code>中下载一些依赖包，如果<code class="language-plaintext highlighter-rouge">crates</code>里面包下载过慢，可更改为国内源，修改<code class="language-plaintext highlighter-rouge">~/.cargo/config</code>文件，文件内容：</p>
+
+<p>[TABLE]</p>
+
+<p>其中<code class="language-plaintext highlighter-rouge">http</code>下<code class="language-plaintext highlighter-rouge">check-revoke=false</code>的设置是为了解决有些包无法下载的问题。</p>
+
+<h2 id="单节点启动">单节点启动</h2>
+
+<p>编译完成后，接下来开始启动一个单节点，首先执行以下命令清除数据：</p>
+
+<p>[TABLE]</p>
+
+<p>然后通过以下命令运行节点，<code class="language-plaintext highlighter-rouge">--dev</code>表示启动一个本地开发链：</p>
+
+<p>[TABLE]</p>
+
+<p>看到高度一直在增加，说明链已经在生产新的区块了，启动成功。从浏览器中打开<a href="https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944">https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944</a>链接，其中<code class="language-plaintext highlighter-rouge">rpc=ws://127.0.0.1:9944</code>表示通过<code class="language-plaintext highlighter-rouge">websocket</code>方式连接你本地节点</p>
+
+<p><img src="/assets/2020-07-25/28473.png" alt="" /></p>
+
+<p>打开Accounts选项卡，你会看到已经有几个内置账号，并且账号有<code class="language-plaintext highlighter-rouge">Token</code>：</p>
+
+<p><img src="/assets/2020-07-25/28456.png" alt="" /></p>
+
+<p>点击”添加账号”按钮创建一个自己的账号:</p>
+
+<p><img src="/assets/2020-07-25/28480.png" alt="" /></p>
+
+<p>创建完成后点击右边导航”交易”菜单向你的账号转账，转账从<code class="language-plaintext highlighter-rouge">Alice</code>转给<code class="language-plaintext highlighter-rouge">gcc2ge</code></p>
+
+<p><img src="/assets/2020-07-25/28484.png" alt="" /></p>
+
+<p>转账成功后会收到转账成功的通知</p>
+
+<p><img src="/assets/2020-07-25/28490.png" alt="" /></p>
+
+<p>至此你的第一个Substrate链就算创建完成了。</p>
+
+<h2 id="多节点启动">多节点启动</h2>
+
+<p>接下来演示使用两个内置的账户<code class="language-plaintext highlighter-rouge">Alice</code>与<code class="language-plaintext highlighter-rouge">Bob</code>作为出块节点组成区块链网络。</p>
+
+<p>在启动<code class="language-plaintext highlighter-rouge">Alice</code>节点之前先清空数据：</p>
+
+<p>[TABLE]</p>
+
+<p>启动<code class="language-plaintext highlighter-rouge">Alice</code>节点：</p>
+
+<p>[TABLE]</p>
+
+<p>命令行参数的解释如下：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">--base-path /tmp/alice</code>：节点数据存储的位置</li>
+  <li><code class="language-plaintext highlighter-rouge">--chain=local</code>：指定了节点所处的网络类型，这里<code class="language-plaintext highlighter-rouge">local</code>表示本地测试网络，<code class="language-plaintext highlighter-rouge">dev</code>表示本地开发，<code class="language-plaintext highlighter-rouge">staging</code>表示公开测试网络</li>
+  <li><code class="language-plaintext highlighter-rouge">--alice</code>：模块节点程序启动时需要私钥，这里我们用了预置的<code class="language-plaintext highlighter-rouge">Alice</code>用户私钥</li>
+  <li><code class="language-plaintext highlighter-rouge">--port 30333</code>：指定<code class="language-plaintext highlighter-rouge">p2p</code>协议的<code class="language-plaintext highlighter-rouge">TCP</code>端口</li>
+  <li><code class="language-plaintext highlighter-rouge">--ws-port 9944</code>：指定<code class="language-plaintext highlighter-rouge">websocket</code>接听端口</li>
+  <li><code class="language-plaintext highlighter-rouge">--rpc-port 9933</code>：指定<code class="language-plaintext highlighter-rouge">rpc</code>监听端口</li>
+  <li><code class="language-plaintext highlighter-rouge">--telemetry-url 'ws://telemetry.polkadot.io:1024 0'</code>：将节点的监控数据发送到指定的监控服务器</li>
+  <li><code class="language-plaintext highlighter-rouge">--validator</code>：启用<code class="language-plaintext highlighter-rouge">validator</code>模式，参与区块生产</li>
+</ul>
+
+<p>启动完成后，输出如下：</p>
+
+<p>[TABLE]</p>
+
+<blockquote>
+  <p><code class="language-plaintext highlighter-rouge">2020-07-20 11:39:46 🔨 Initializing Genesis block/state (state: 0x4a9b…7ece, header-hash: 0x2d08…1087)</code>，表示当前节点正在使用的创世块信息，当启动另一个节点的时候可以验证两个节点使用的创世块是否一致。</p>
+
+  <p><code class="language-plaintext highlighter-rouge">2020-07-20 11:39:46 🏷 Local node identity is: 12D3KooWSXvKQoxGzG7vwpuLNTP4uf7Z2aLroqEf2VJGZA5dXc8W (legacy representation: QmXkF8Q7g4gGSAgSRhqGrPKiNpcjeRAD8wcS7hUH5umjEe)</code>表示当前节点<code class="language-plaintext highlighter-rouge">Alice</code>的<code class="language-plaintext highlighter-rouge">peer id</code>信息，当另一个节点需要加入网络的时候需要得到<code class="language-plaintext highlighter-rouge">Alice</code>的<code class="language-plaintext highlighter-rouge">peer id</code></p>
+
+  <p><code class="language-plaintext highlighter-rouge">2020-07-20 11:49:38 💤 Idle (0 peers), best: #0 (0x2d08…1087), finalized #0 (0x2d08…1087), ⬇ 0 ⬆ 0</code>，当前节点处于空闲状态，并没有产生区块，需要另一个节点加入到网络中时候才开始产生区块</p>
+</blockquote>
+
+<p>打开一个新的命令行窗口，启动<code class="language-plaintext highlighter-rouge">Bob</code>节点，同样在启动之前先清空数据：</p>
+
+<p>[TABLE]</p>
+
+<p>启动<code class="language-plaintext highlighter-rouge">Bob</code>节点：</p>
+
+<p>[TABLE]</p>
+
+<p><code class="language-plaintext highlighter-rouge">Bob</code>的启动参数中大多数与<code class="language-plaintext highlighter-rouge">Alice</code>是相同的，下面对一些不同点做解释： -
+由于<code class="language-plaintext highlighter-rouge">Alice</code>与<code class="language-plaintext highlighter-rouge">Bob</code>运行在同一台机器上，所以为Bob节点指定了不同的数据存储路径、p2p端口等。 -
+<code class="language-plaintext highlighter-rouge">--bootnodes</code>指明了依赖的启动节点信息，这里使用了<code class="language-plaintext highlighter-rouge">Alice</code>节点作为启动节点 -
+<code class="language-plaintext highlighter-rouge">&lt;Alices IP Address&gt;</code>：<code class="language-plaintext highlighter-rouge">Alice</code>的<code class="language-plaintext highlighter-rouge">IP</code>地址，127.0.0.1 -
+<code class="language-plaintext highlighter-rouge">&lt;Alices Port&gt;</code>：<code class="language-plaintext highlighter-rouge">Alice</code>的端口<code class="language-plaintext highlighter-rouge">30333</code> -
+<code class="language-plaintext highlighter-rouge">&lt;Alices Peer ID&gt;</code>：<code class="language-plaintext highlighter-rouge">Alice</code>的节点<code class="language-plaintext highlighter-rouge">ID</code>为<code class="language-plaintext highlighter-rouge">12D3KooWSXvKQoxGzG7vwpuLNTP4uf7Z2aLroqEf2VJGZA5dXc8W</code></p>
+
+<p><code class="language-plaintext highlighter-rouge">Bob</code>完整的启动命令如下：</p>
+
+<p>[TABLE]</p>
+
+<p>如果一切正常，你应该能够看到：</p>
+
+<p>[TABLE]</p>
+
+<blockquote>
+  <p><code class="language-plaintext highlighter-rouge">2020-07-20 12:03:08 🔍 Discovered new external address for our node: /ip4/127.0.0.1/tcp/30334/p2p/12D3KooWFXtZhw1D1Abx7kEPwcMKopKg47VgbvLCv6PaRr8zd98d</code>表示<code class="language-plaintext highlighter-rouge">Bob</code>已经连接上了<code class="language-plaintext highlighter-rouge">Alice</code>的节点</p>
+
+  <p><code class="language-plaintext highlighter-rouge">2020-07-20 12:03:11 💤 Idle (1 peers), best: #0 (0x2d08…1087), finalized #0 (0x2d08…1087), ⬇ 1.3kiB/s ⬆ 1.3kiB/s</code>表示<code class="language-plaintext highlighter-rouge">Bob</code>已经同步了<code class="language-plaintext highlighter-rouge">Alice</code>的创世块，可以与上面<code class="language-plaintext highlighter-rouge">Alice</code>的创世块信息做对比看是否两个创世块的信息是否一致。</p>
+</blockquote>
+
+<p>同样可以在浏览器中打开<a href="https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944">https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944</a>链接，查看区块状态。</p>
+
+<h2 id="私钥生成">私钥生成</h2>
+
+<p>目前我们使用的是内置的账户作为区块生产者，现在我们将生成自己的账户，并且将账户作为区块生产者加入到区块链网络中。</p>
+
+<h3 id="方法一subkey">方法一：subkey</h3>
+
+<p><code class="language-plaintext highlighter-rouge">subkey</code>是一个生成私钥的工具，首先需要编译生成<code class="language-plaintext highlighter-rouge">subkey</code>，这个过程需要大概15分钟。</p>
+
+<p>[TABLE]</p>
+
+<p>接下来将生成两种类型地址，分别用于区块生产，区块最终确认。</p>
+
+<h4 id="sr25519">sr25519</h4>
+
+<p><code class="language-plaintext highlighter-rouge">sr25519</code>用于<code class="language-plaintext highlighter-rouge">Aura</code>共识算法区块生成，执行下面命令将生产一个助记符，并且生成<code class="language-plaintext highlighter-rouge">sr25519</code>相关的公钥以及地址</p>
+
+<p>[TABLE]</p>
+
+<p>#### Ed25519</p>
+
+<p><code class="language-plaintext highlighter-rouge">ed25519</code>用于<code class="language-plaintext highlighter-rouge">GRANDPA</code>算法做区块最终确认，使用上面的助记符生成<code class="language-plaintext highlighter-rouge">ed25519</code>相关的公钥以及地址。</p>
+
+<blockquote>
+  <p>sr25519与ed25519使用的都是同一条椭圆曲线curve25519。</p>
+</blockquote>
+
+<p>[TABLE]</p>
+
+<h3 id="方法二polkadot-js-页面">方法二：Polkadot-JS 页面</h3>
+
+<p>由于<code class="language-plaintext highlighter-rouge">subkey</code>编译生成时间较长，为了快速生成相关私钥可以在浏览器中打开<a href="https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944">https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944</a>链接。点击左侧账户，生成相关私钥。</p>
+
+<p><img src="/assets/2020-07-25/28521.png" alt="" /></p>
+
+<h3 id="方法三预生成地址">方法三：预生成地址</h3>
+
+<p>如果以上两种方法生成地址失败，可以暂时使用下面预生成的地址，用于继续学习下面的内容</p>
+
+<p><strong>地址一</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Secret phrase</td>
+      <td><code class="language-plaintext highlighter-rouge">clip organ olive upper oak void inject side suit toilet stick narrow</code></td>
+    </tr>
+    <tr>
+      <td>Secret seed</td>
+      <td><code class="language-plaintext highlighter-rouge">0x4bd2b2c1dad3dbe3fa37dc6ad5a4e32ddd8ad84b938179ac905b0622880e86e7</code></td>
+    </tr>
+    <tr>
+      <td><strong>SR25519</strong></td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>Public key</td>
+      <td><code class="language-plaintext highlighter-rouge">0x9effc1668ca381c242885516ec9fa2b19c67b6684c02a8a3237b6862e5c8cd7e</code></td>
+    </tr>
+    <tr>
+      <td>SS58 Address</td>
+      <td><code class="language-plaintext highlighter-rouge">5FfBQ3kwXrbdyoqLPvcXRp7ikWydXawpNs2Ceu3WwFdhZ8W4</code></td>
+    </tr>
+    <tr>
+      <td><strong>ED25519</strong></td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>Public key</td>
+      <td><code class="language-plaintext highlighter-rouge">0xb48004c6e1625282313b07d1c9950935e86894a2e4f21fb1ffee9854d180c781</code></td>
+    </tr>
+    <tr>
+      <td>SS58 Address</td>
+      <td><code class="language-plaintext highlighter-rouge">5G9NWJ5P9uk7am24yCKeLZJqXWW6hjuMyRJDmw4ofqxG8Js2</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>地址二</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Secret phrase</td>
+      <td><code class="language-plaintext highlighter-rouge">paper next author index wedding frost voice mention fetch waste march tilt</code></td>
+    </tr>
+    <tr>
+      <td>Secret seed</td>
+      <td><code class="language-plaintext highlighter-rouge">0x4846fedafeed0cf307da3e2b5dfa61415009b239119242006fc8c0972dde64b0</code></td>
+    </tr>
+    <tr>
+      <td><strong>SR25519</strong></td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>Public key</td>
+      <td><code class="language-plaintext highlighter-rouge">0x74cca68a32156615a5923c67024db70da5e7ed36e70c8cd5bcf3556df152bb6d</code></td>
+    </tr>
+    <tr>
+      <td>SS58 Address</td>
+      <td><code class="language-plaintext highlighter-rouge">5EhrCtDaQRYjVbLi7BafbGpFqcMhjZJdu8eW8gy6VRXh6HDp</code></td>
+    </tr>
+    <tr>
+      <td><strong>ED25519</strong></td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>Public key</td>
+      <td><code class="language-plaintext highlighter-rouge">0x0fe9065f6450c5501df3efa6b13958949cb4b81a2147d68c14ad25366be1ccb4</code></td>
+    </tr>
+    <tr>
+      <td>SS58 Address</td>
+      <td><code class="language-plaintext highlighter-rouge">5CRZoFgJs4zLzCCAGoCUUs2MRmuD5BKAh17pWtb62LMoCi9h</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="自定义创世块">自定义创世块</h2>
+
+<p>之前启动节点的时候用到了<code class="language-plaintext highlighter-rouge">--chain local</code>，这是一个预定义的<code class="language-plaintext highlighter-rouge">chain spec</code>，在这个创世块文件中将<code class="language-plaintext highlighter-rouge">Alice</code>与<code class="language-plaintext highlighter-rouge">Bob</code>作为验证着，现在我们可以基于这个创世块模板做修改，创建我们自己的创世块文件，首先将<code class="language-plaintext highlighter-rouge">local</code>内置的创世块文件导出：</p>
+
+<p>[TABLE]</p>
+
+<p>执行<code class="language-plaintext highlighter-rouge">cat customSpec.json</code>命令，打开<code class="language-plaintext highlighter-rouge">customSpec.json</code>文件：</p>
+
+<p>[TABLE]</p>
+
+<p>接下来我们将<code class="language-plaintext highlighter-rouge">customSpec.json</code>文件中的<code class="language-plaintext highlighter-rouge">aura</code>与<code class="language-plaintext highlighter-rouge">grandpa</code>字段里面的地址改成我们的，修改完成后将<code class="language-plaintext highlighter-rouge">customSpec.json</code>做格式转化：</p>
+
+<p>[TABLE]</p>
+
+<p>接下来向其他节点分发<code class="language-plaintext highlighter-rouge">customSpecRaw.json</code>文件，其他节点启动的时候需要指定<code class="language-plaintext highlighter-rouge">customSpecRaw.json</code>作为创世文件。</p>
+
+<p>[TABLE]</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">--chain</code>指定<code class="language-plaintext highlighter-rouge">customSpecRaw.json</code>作为创世文件</li>
+</ul>
+
+<p>启动成功后，输出如下：</p>
+
+<p>[TABLE]</p>
+
+<h2 id="keystore">Keystore</h2>
+
+<p>由于<code class="language-plaintext highlighter-rouge">substrate</code>共识算法的特性，在生成区块的时候<code class="language-plaintext highlighter-rouge">aura</code>需要节点的私钥来签名区块，在对区块做最终确认的时候<code class="language-plaintext highlighter-rouge">GRANDPA</code>也需要节点的私钥对区块进行签名，所以我们需要将两个私钥分别上传到<code class="language-plaintext highlighter-rouge">keystore</code>目录中。</p>
+
+<h3 id="方法一polkadot-js-apps-ui">方法一：Polkadot-JS Apps UI</h3>
+
+<p>同样在浏览器中打开<a href="https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944">https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944</a>链接，点击左侧“工具箱”，在右侧页面中分别选择<code class="language-plaintext highlighter-rouge">auther</code>与<code class="language-plaintext highlighter-rouge">insertkey</code>，在表格中分别填写相关信息，首先填写<code class="language-plaintext highlighter-rouge">sr25519</code></p>
+
+<p><img src="/assets/2020-07-25/28528.png" alt="" /></p>
+
+<p>接下来用同样的方法填写<code class="language-plaintext highlighter-rouge">ed25519</code></p>
+
+<p><img src="/assets/2020-07-25/28526.png" alt="" /></p>
+
+<p>填写完成后，在<code class="language-plaintext highlighter-rouge">Keystore</code>目录中可以看到上传的私钥信息</p>
+
+<p>[TABLE]</p>
+
+<h3 id="方法二curl">方法二：CURL</h3>
+
+<p>通过<code class="language-plaintext highlighter-rouge">curl</code>方式提交私钥到<code class="language-plaintext highlighter-rouge">keystore</code></p>
+
+<p>[TABLE]</p>
+
+<p>接下来通过同样的方式启动第二个节点：</p>
+
+<p>[TABLE]</p>
+
+<p>到这一步我们已经完成了自定义私有区块链网络。</p>
+
+<p>相关文章推荐</p>
+
+<ul>
+  <li>
+    <p><a href="/posts/e5605cc7.html">什么是Substrate</a></p>
+  </li>
+  <li>
+    <p><a href="/posts/d126a292.html">在substrate上添加contract runtime</a></p>
+  </li>
+</ul>
+
+        </article>
+        <hr>
+
+        <!-- 
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+         -->
+
+        <div class="post-recent">
+    <div class="pre">
+        
+        <p><strong>上一篇</strong> <a href="/2020/07/24/Roulette-Dapps/">Roulette Dapps</a></p>
+        
+    </div>
+    <div class="nex">
+
+        
+        <p><strong>下一篇</strong> <a href="/2020/07/26/%E5%9C%A8substrate%E4%B8%8A%E6%B7%BB%E5%8A%A0contract-runtime/">在substrate上添加contract runtime</a></p>
+        
+    </div>
+</div>
+
+
+        <h2 id="comments">Comments</h2>
+        
+
+
+
+
+
+
+
+
+
+<div id="gitmentContainer"></div>
+<link rel="stylesheet" href="https://imsun.github.io/gitment/style/default.css">
+<script src="https://imsun.github.io/gitment/dist/gitment.browser.js"></script>
+<script>
+    var gitment = new Gitment({
+        id: '2020-07-25 17:00:00 +0800',
+        owner: 'shouhewu',
+        repo: 'gcc2ge_blog_comments',
+        oauth: {
+            client_id: '95558d24dce9ae0d619d',
+            client_secret: '3de0efd0cdbc2227c860d6b711a43410bb8d922d',
+        },
+    });
+    gitment.render('gitmentContainer')
+</script>
+
+
+
+
+
+    </div>
+    <button class="anchor"><i class="fa fa-anchor"></i></button>
+    <div class="right">
+        <div class="wrap">
+
+            <!-- Content -->
+            <div class="side content">
+                <div>
+                    Content
+                </div>
+                <ul id="content-side" class="content-ul">
+                    <!--  -->
+                    <li><a href="#comments">评论</a></li>
+                </ul>
+            </div>
+            <!-- 其他div框放到这里 -->
+            <!-- <div class="side">bbbb</div> -->
+            <!-- <div class="side">
+                <div>
+                    <i class="fa fa-user"></i>
+                    公众号
+                </div>
+                <img width="100%" height="100%" src="/assets/qrcode.jpg">
+            </div> -->
+        </div>
+    </div>
+</div>
+<script>
+/**
+ * target _blank
+ */
+(function() {
+    var aTags = document.querySelectorAll('article a:not([id])')
+    for (var i = 0; i < aTags.length; i++) {
+        aTags[i].setAttribute('target', '_blank')
+    }
+}());
+</script>
+<script src="/js/pageContent.js " charset="utf-8"></script>
+
+
+    <footer class="site-footer">
+
+
+    <div class="wrapper">
+
+        <p class="description">
+             本站记录我区块链之旅的沿途风景！ 
+        </p>
+        <p class="contact">
+            Contact me at: 
+            <a href="https://github.com/gcc2ge" title="GitHub"><i class="fa fa-github" aria-hidden="true"></i></a>  
+            <a href="mailto:1414786333@qq.com" title="email"><i class="fa fa-envelope-o" aria-hidden="true"></i></a>  
+            <a href="http://weibo.com/1735192155" title="Weibo"><i class="fa fa-weibo" aria-hidden="true"></i></a>  
+            <a href="https://www.zhihu.com/people/wu-shou-he" title="Zhihu"><i class="iconfont icon-daoruzhihu"></i></a>  
+            <a href="https://twitter.com/gcc2ge" title="Twitter"><i class="fa fa-twitter" aria-hidden="true"></i></a>  
+            <a href="https://www.facebook.com/wushouhe" title="Facebook"><i class="fa fa-facebook-official" aria-hidden="true"></i></a>   
+            <a href="https://www.linkedin.com/in/gcc2ge" title="LinkedIn"><i class="fa fa-linkedin" aria-hidden="true"></i></a>  
+        </p>
+        <p>
+            本站总访问量<span id="busuanzi_value_site_pv"></span>次，本站访客数<span id="busuanzi_value_site_uv"></span>人次，本文总阅读量<span id="busuanzi_value_page_pv"></span>次
+        </p>
+        <p class="power">
+            <span>
+                Site powered by <a href="https://jekyllrb.com/">Jekyll</a> & <a href="https://pages.github.com/">Github Pages</a>.
+            </span>
+            <span>
+                Theme designed by <a href="https://github.com/gcc2ge">gcc2ge</a>.
+            </span>
+        </p>
+    </div>
+</footer>
+<script async src="https://dn-lbstatics.qbox.me/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+    <div class="back-to-top">
+    <a href="#top" data-scroll>
+        <i class="fa fa-arrow-up" aria-hidden="true"></i>
+    </a>
+</div>
+
+    <script src=" /js/main.js " charset="utf-8"></script>
+    <script src=" /js/smooth-scroll.min.js " charset="utf-8"></script>
+    <!-- <script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script> -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]}});
+    </script>
+    <script type="text/javascript" async src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS_CHTML">
+    </script>
+
+
+    <script type="text/javascript">
+      smoothScroll.init({
+        speed: 500, // Integer. How fast to complete the scroll in milliseconds
+        easing: 'easeInOutCubic', // Easing pattern to use
+        offset: 20, // Integer. How far to offset the scrolling anchor location in pixels
+      });
+    </script>
+    <!-- <script src=" /js/scroll.min.js " charset="utf-8"></script> -->
+  </body>
+
+</html>

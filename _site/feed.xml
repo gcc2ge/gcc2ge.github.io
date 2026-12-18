@@ -5,8 +5,8 @@
     <description></description>
     <link>https://gcc2ge.github.io/</link>
     <atom:link href="https://gcc2ge.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-    <pubDate>Fri, 18 Dec 2026 11:55:15 +0800</pubDate>
-    <lastBuildDate>Fri, 18 Dec 2026 11:55:15 +0800</lastBuildDate>
+    <pubDate>Fri, 18 Dec 2026 12:00:37 +0800</pubDate>
+    <lastBuildDate>Fri, 18 Dec 2026 12:00:37 +0800</lastBuildDate>
     <generator>Jekyll v4.2.2</generator>
     
       <item>
@@ -863,22 +863,289 @@ AI 越来越强，真正稀缺的东西在变少。生产在变便宜，判断�
       </item>
     
       <item>
-        <title>精通 Uniswap</title>
-        <description>
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Uniswap&lt;/code&gt;是&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;DeFi&lt;/code&gt;中最著名的协议之一，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Uniswap&lt;/code&gt;本质是一个自动化做市商（&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;AMM&lt;/code&gt;），它舍弃了传统订单薄的撮合方式，采用流动池加恒定乘积公式算法($x \times y=k$)为不同加密资产提供即时报价和兑换服务。
+        <title>IBC协议介绍</title>
+        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
+  &lt;li&gt;&lt;a href=&quot;#什么是ibc&quot; id=&quot;markdown-toc-什么是ibc&quot;&gt;什么是IBC&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#ibctao-网络传输层&quot; id=&quot;markdown-toc-ibctao-网络传输层&quot;&gt;IBC/TAO 网络传输层&lt;/a&gt;    &lt;ul&gt;
+      &lt;li&gt;&lt;a href=&quot;#light-client&quot; id=&quot;markdown-toc-light-client&quot;&gt;Light Client&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href=&quot;#connection&quot; id=&quot;markdown-toc-connection&quot;&gt;Connection&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href=&quot;#channel&quot; id=&quot;markdown-toc-channel&quot;&gt;Channel&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#ibcapp-应用层&quot; id=&quot;markdown-toc-ibcapp-应用层&quot;&gt;IBC/APP 应用层&lt;/a&gt;    &lt;ul&gt;
+      &lt;li&gt;&lt;a href=&quot;#跨链转账&quot; id=&quot;markdown-toc-跨链转账&quot;&gt;跨链转账&lt;/a&gt;        &lt;ul&gt;
+          &lt;li&gt;&lt;a href=&quot;#案例&quot; id=&quot;markdown-toc-案例&quot;&gt;案例&lt;/a&gt;            &lt;ul&gt;
+              &lt;li&gt;&lt;a href=&quot;#iris-cosmos-kava&quot; id=&quot;markdown-toc-iris-cosmos-kava&quot;&gt;IRIS-&amp;gt;COSMOS-KAVA&lt;/a&gt;&lt;/li&gt;
+              &lt;li&gt;&lt;a href=&quot;#kava-cosmos-iris&quot; id=&quot;markdown-toc-kava-cosmos-iris&quot;&gt;KAVA-&amp;gt;COSMOS-&amp;gt;IRIS&lt;/a&gt;&lt;/li&gt;
+            &lt;/ul&gt;
+          &lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/li&gt;
+      &lt;li&gt;&lt;a href=&quot;#interchain-account&quot; id=&quot;markdown-toc-interchain-account&quot;&gt;interchain account&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#总结&quot; id=&quot;markdown-toc-总结&quot;&gt;总结&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;可以认为是连接&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;cosmos&lt;/code&gt;生态中各个链之间的高速公路，那么，什么是&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;？&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;是如何实现区块链之间的互操作性的？我将介绍&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;的架构和主要组成部分，包括&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC/TAO&lt;/code&gt;和&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC/APP&lt;/code&gt;。在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;协议的基础是可以建立跨链应用例如：跨链转账，链间账户等。最后，我将举例说明如何实现跨链代币转移。
+
+&lt;h2 id=&quot;什么是ibc&quot;&gt;什么是IBC&lt;/h2&gt;
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;是&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Inter-Blockchain Communication&lt;/code&gt;（跨链通信）的缩写。&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;是一个端到端的、面向连接的、有状态的协议，用于可靠、有序和认证的分布式账本上的模块之间的通信。
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;协议采用分层设计，主要分为2层：
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC/TAO&lt;/code&gt;：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;TAO&lt;/code&gt;指的是：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;transport&lt;/code&gt;, &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;authorization&lt;/code&gt;,
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;organization&lt;/code&gt;，该协议处理分布式账本之间的数据之间的传输，认证，排序。&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC/APP&lt;/code&gt;：基于&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;TAO&lt;/code&gt;构建的上层应用层，定义了从传输层发送过来的数据的处理方式，如可分割代币转移(&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ICS-20&lt;/code&gt;),&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;NFT&lt;/code&gt;代币转移(&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ICS-721&lt;/code&gt;)，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;interchain accounts&lt;/code&gt;（链间账户
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ICS-27&lt;/code&gt;)&lt;/li&gt;
+&lt;/ul&gt;
+
+实现&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;协议的大多数工作集中在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;TAO&lt;/code&gt;层，一旦&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;TAO&lt;/code&gt;层实现，则很容易在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;TAO&lt;/code&gt;层之上实现不同的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;APP&lt;/code&gt;层协议。
+
+和&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;TCP/IP&lt;/code&gt;协议类似，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;的特殊性在于它可以将应用层（&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;application layer&lt;/code&gt;）从传输层和网络层（&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;TAO&lt;/code&gt;,
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;transport&lt;/code&gt;, &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;authorization&lt;/code&gt;,
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;organization&lt;/code&gt;）中剥离出来。这意味着&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;定义了数据是如何跨链被发送和接受的。不过它并没有明确具体的数据以及这些数据是如何组织的。这使得&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;从其他一些需要在应用层实现大量标准化的跨链解决方案中脱引而出。
+
+下图展示了&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;工作流程：
+
+&lt;img src=&quot;/assets/2022-06-01/16538828725861.jpg&quot; alt=&quot;&quot; /&gt;
+
+上图中有三个关键点需要注意:
+
+&lt;ul&gt;
+  &lt;li&gt;链之间依赖&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;relayer&lt;/code&gt;通信，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;relayer&lt;/code&gt;相当于&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;协议中的物理层连接，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;relayer&lt;/code&gt;会扫描运行&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;协议的链，并负责向其他链报告最新的状态。&lt;/li&gt;
+  &lt;li&gt;多个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;relayer&lt;/code&gt;可以为多个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;传输数据&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;relayer&lt;/code&gt;使用每个链上的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;light client&lt;/code&gt;来交易发送过来的消息&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;ibctao-网络传输层&quot;&gt;IBC/TAO 网络传输层&lt;/h2&gt;
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC/TAO&lt;/code&gt;层的主要作用为：在两链之间以&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;reliable&lt;/code&gt;，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ordered and authenticated&lt;/code&gt;方式传递数据包。
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;reliable&lt;/code&gt;：是指源链仅发送一个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;packet&lt;/code&gt;，目标链仅接收一次，二者无需信任任何第三方。&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ordered&lt;/code&gt;：是指目标链接收&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;packet&lt;/code&gt;的顺序与源链发送&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;packet&lt;/code&gt;的顺序一致。&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;authenticated&lt;/code&gt;：每个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;分配给特定的智能合约，只有分配到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;的智能合约可以通过这个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;发送&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;packet&lt;/code&gt;，任何其他智能合约无法使用该&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;发送packet。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC/TAO&lt;/code&gt;主要包含以下三个模块：
+
+&lt;ul&gt;
+  &lt;li&gt;链上轻客户端（&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;on-chain light client&lt;/code&gt;）&lt;/li&gt;
+  &lt;li&gt;连接（&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connection&lt;/code&gt;）&lt;/li&gt;
+  &lt;li&gt;通道（&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;）&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3 id=&quot;light-client&quot;&gt;Light Client&lt;/h3&gt;
+
+轻客户端是
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC/TAO&lt;/code&gt;的基础，轻客户端有一个为一个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;client ID&lt;/code&gt;作为标识，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;light client&lt;/code&gt;会追踪其他区块链的共识状态，并且会基于共识状态交易对方区块链发送过来数据的合法性。&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;relayer&lt;/code&gt;只负责消息的传递，消息的合法性是依赖于轻客户端做验证，所以&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;的安全性并不依赖于第三方服务比如&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;relayer&lt;/code&gt;。
+
+&lt;img src=&quot;/assets/2022-06-01/16538818321691.png&quot; alt=&quot;img&quot; /&gt;
+
+&lt;h3 id=&quot;connection&quot;&gt;Connection&lt;/h3&gt;
+
+有了&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;light client&lt;/code&gt;
+就可以在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;light client&lt;/code&gt;上建立&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connection&lt;/code&gt;，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connection&lt;/code&gt;算是一个连接两个分布式账本的通道，一个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;light client&lt;/code&gt;可以接受任意数量的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connection&lt;/code&gt;。
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connection&lt;/code&gt;通过四次握手完成，所有操作都是由&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;relayer&lt;/code&gt;发起交易来触发，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;A&lt;/code&gt;链发起连接到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;链过程如下：
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connOpenInit&lt;/code&gt;：在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;A&lt;/code&gt;链上会创建并存储&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;INIT&lt;/code&gt;状态。&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connOpenTry&lt;/code&gt;：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;链若验证&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;A&lt;/code&gt;链上该&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connection&lt;/code&gt;状态为&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;INIT&lt;/code&gt;，则在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;链上创建并存储&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;TRYOPEN&lt;/code&gt;状态。&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connOpenAck&lt;/code&gt;：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;A&lt;/code&gt;链若验证&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;链上该&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connection&lt;/code&gt;状态为&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;TRYOPEN&lt;/code&gt;，则将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;A&lt;/code&gt;链上该&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connection&lt;/code&gt;的状态由&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;INIT&lt;/code&gt;更新为&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;OPEN&lt;/code&gt;。&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connOpenConfirm&lt;/code&gt;：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;链若验证&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;A&lt;/code&gt;链上该&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connection&lt;/code&gt;状态已由&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;INIT&lt;/code&gt;更新为&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;OPEN&lt;/code&gt;，则将B链上该&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connection&lt;/code&gt;状态由&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;TRYOPEN&lt;/code&gt;更新为&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;OPEN&lt;/code&gt;。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;img src=&quot;/assets/2022-06-01/16540017966461.jpg&quot; alt=&quot;&quot; /&gt;
+
+&lt;h3 id=&quot;channel&quot;&gt;Channel&lt;/h3&gt;
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connection&lt;/code&gt;和&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;light client&lt;/code&gt;构成了&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;中传输层的主要组件。但是，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;中的应用程序之间的通信是通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;进行的，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;在应用程序模块与另一条链上的相应应用程序模块之间进行路由。这些应用程序由端口标识符命名，例如
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ICS-20 token&lt;/code&gt;传输的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;transfer&lt;/code&gt;。
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;通过四次握手完成，所有操作都是由&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;relayer&lt;/code&gt;发起交易来触发，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;A&lt;/code&gt;链发起连接到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;链过程如下：
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;chanOpenInit&lt;/code&gt;：在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;A&lt;/code&gt;链上会创建并存储&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;INIT&lt;/code&gt;状态。&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;chanOpenTry&lt;/code&gt;：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;链若验证&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;A&lt;/code&gt;链上该&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;为&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;INIT&lt;/code&gt;状态，则在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;链上创建并存储&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;TRYOPEN&lt;/code&gt;状态。&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;chanOpenAck&lt;/code&gt;：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;A&lt;/code&gt;链若验证&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;链上该&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;为&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;TRYOPEN&lt;/code&gt;状态，则将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;A&lt;/code&gt;链上该&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;的状态由INIT更新为&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;OPEN&lt;/code&gt;。&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;chanOpenConfirm&lt;/code&gt;：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;链若验证&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;A&lt;/code&gt;链上该&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;状态已由&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;INIT&lt;/code&gt;更新为&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;OPEN&lt;/code&gt;，则将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;链上该&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;状态由&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;TRYOPEN&lt;/code&gt;更新为&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;OPEN&lt;/code&gt;。&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;img src=&quot;/assets/2022-06-01/16540019847761.jpg&quot; alt=&quot;&quot; /&gt;
+
+&lt;h2 id=&quot;ibcapp-应用层&quot;&gt;IBC/APP 应用层&lt;/h2&gt;
+
+&lt;h3 id=&quot;跨链转账&quot;&gt;跨链转账&lt;/h3&gt;
+
+在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;的技术上可以构建跨链&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;转移的应用，在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;进行转移的时候最重要的是确定要转移的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;是不是属于当前链，下面流程图展示了如何区分&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;是是否是属于当前链：
+
+&lt;ul&gt;
+  &lt;li&gt;如果&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;是当前链的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;native token&lt;/code&gt;，那么当前链是&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;的源链&lt;/li&gt;
+  &lt;li&gt;如果&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;是当前链通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;从其他链接受的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;，那么当前链不是&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;的源链，否则当前链是&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;的源链&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;img src=&quot;/assets/2022-06-01/16541410108309.jpg&quot; alt=&quot;&quot; /&gt;
+
+区分当前链是否为&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;的源链就可以进行&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;转移了，因为&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;从源链到目标链，和&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;从目标链到源链的逻辑是不相同的。下图展示了两者的区别：
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;从目标链转移到目标链
+    &lt;ul&gt;
+      &lt;li&gt;托管&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;&lt;/li&gt;
+      &lt;li&gt;目标链mint新的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;从目标链转移回源链
+    &lt;ul&gt;
+      &lt;li&gt;目标链&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;burn token&lt;/code&gt;&lt;/li&gt;
+      &lt;li&gt;源链释放托管的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;img src=&quot;/assets/2022-06-01/16541411040043.jpg&quot; alt=&quot;&quot; /&gt;
+
+当&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;从一个链转到另一个链后，它的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;denom&lt;/code&gt;（&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;的标识符类似&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ethereum&lt;/code&gt;中的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;symbol&lt;/code&gt;）会产生变化，比如在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Ethereum&lt;/code&gt;的跨链桥方案中，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;eth&lt;/code&gt;从&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Ethereum&lt;/code&gt;跨到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;bsc&lt;/code&gt;链上时就会变成&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;eth.e&lt;/code&gt;或者其他的名称（和你使用的跨链桥有关，不同的桥跨链后的资产名称是不一样的）。那么在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;方案中并没有中心化的桥提供服务，那么跨链后的资产名称如何命名？
+
+&lt;img src=&quot;/assets/2022-06-01/16541434072190.jpg&quot; alt=&quot;&quot; /&gt;
+
+如上图所示，链&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;A&lt;/code&gt;（&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel-2&lt;/code&gt;）与链&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;（&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel-40&lt;/code&gt;）之间的已经建好了&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;，当&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;从A链转到B链时，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;链的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;denom&lt;/code&gt;为&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;{Port}/{Channel}/{denom}&lt;/code&gt;，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;建立好后，会绑定&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;port&lt;/code&gt;，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;transfer&lt;/code&gt;
+模块将绑定到一个名为 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;transfer&lt;/code&gt; 的端口。如果链&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;A&lt;/code&gt;发送 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;100&lt;/code&gt;
+个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ATOM token&lt;/code&gt;，则链&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;将收到 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;100&lt;/code&gt; 个 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ATOM token&lt;/code&gt;
+并附加链B的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;前缀&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;port/channel-id&lt;/code&gt;。所以链 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt; 会将这 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;100&lt;/code&gt; 个
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ATOM&lt;/code&gt; 代币铸造为&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;transfer/channel-40/atom&lt;/code&gt;。
+
+&lt;h4 id=&quot;案例&quot;&gt;案例&lt;/h4&gt;
+
+接下来演示&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IRIS&lt;/code&gt;的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;native token uiris&lt;/code&gt;经过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;cosmos hub&lt;/code&gt;转移到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;KAVA&lt;/code&gt;链的过程。
+
+&lt;strong&gt;Native Token On &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IRIS&lt;/code&gt;&lt;/strong&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;denom: &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;uiris&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;strong&gt;IBC Token On &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;COSMOS&lt;/code&gt;&lt;/strong&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;Denom: &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ibc/hash(transfer/channel-20/uiris)&lt;/code&gt;&lt;/li&gt;
+  &lt;li&gt;DenomTrace
+    &lt;ul&gt;
+      &lt;li&gt;BaseDenom: &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;uiris&lt;/code&gt;&lt;/li&gt;
+      &lt;li&gt;Path: &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;transfer/channel-20&lt;/code&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;strong&gt;IBC Token On &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;KAVA&lt;/code&gt;&lt;/strong&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;Denom: &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ibc/hash(transfer/channel-30/transfer/channel-20/uiris)&lt;/code&gt;&lt;/li&gt;
+  &lt;li&gt;DenomTrace
+    &lt;ul&gt;
+      &lt;li&gt;BaseDenom: &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;uiris&lt;/code&gt;&lt;/li&gt;
+      &lt;li&gt;Path: &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;transfer/channel-30/transfer/channel-20&lt;/code&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h5 id=&quot;iris-cosmos-kava&quot;&gt;IRIS-&amp;gt;COSMOS-KAVA&lt;/h5&gt;
+
+&lt;img src=&quot;/assets/2022-06-01/23.png&quot; alt=&quot;未命名23&quot; /&gt;
+
+上图流程如下：
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;uiris&lt;/code&gt;是&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IRIS&lt;/code&gt;的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;native token&lt;/code&gt;所以直接将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;uiris&lt;/code&gt;托管在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IRIS&lt;/code&gt;链中&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;cosmos&lt;/code&gt;链在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel-20&lt;/code&gt;通道中&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;mint ibc token&lt;/code&gt;
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;transfer/channel-20/uiris&lt;/code&gt;，并将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ibc token&lt;/code&gt;从&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel-21&lt;/code&gt;通道发送给&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;KAVA&lt;/code&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;cosmos&lt;/code&gt;检查&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;transfer/channel-20/uris&lt;/code&gt;并不是通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel-21&lt;/code&gt;通道接收的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;token&lt;/code&gt;，所以在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel-21&lt;/code&gt;中托管&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ibc token&lt;/code&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Kava&lt;/code&gt;收到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;cosmos&lt;/code&gt;的消息，在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel-30&lt;/code&gt;中&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;mint ibc token&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h5 id=&quot;kava-cosmos-iris&quot;&gt;KAVA-&amp;gt;COSMOS-&amp;gt;IRIS&lt;/h5&gt;
+
+&lt;img src=&quot;/assets/2022-06-01/24.png&quot; alt=&quot;未命名24&quot; /&gt;
+
+上述过程的逆操作，可看上图中的注释。
+
+&lt;h3 id=&quot;interchain-account&quot;&gt;interchain account&lt;/h3&gt;
+
+跨链账户允许区块链使用&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;安全地控制另一个区块链上的账户。
+
+跨链账户最重要的两个特点如下：
+
+&lt;ul&gt;
+  &lt;li&gt;通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;在另一个链上创建一个新的跨链账户&lt;/li&gt;
+  &lt;li&gt;通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;可以控制远程的跨链账户&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;img src=&quot;/assets/2022-06-01/16541562167906.jpg&quot; alt=&quot;&quot; /&gt;
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Host Chain&lt;/code&gt;：跨链账户在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Host Chain&lt;/code&gt;上注册生成。&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Host Chain&lt;/code&gt;监听来自&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;controller chain&lt;/code&gt;的
+IBC 数据包（创建&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;interchain account&lt;/code&gt;的数据包）。
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;controller chain&lt;/code&gt;：该链可以在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Host Chain&lt;/code&gt;上注册跨链账户，完成后可以控制跨链账户（通过发送IBC
+packet给&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Host Chain&lt;/code&gt;来控制）。&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;controller chain&lt;/code&gt;必须具有至少一个跨链帐户身份验证模块（&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Authentication Module&lt;/code&gt;）才能充当&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;controller chain&lt;/code&gt;。
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Authentication Module&lt;/code&gt;（身份验证模块）：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;controller chain&lt;/code&gt;上的自定义&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;应用程序模块，使用跨链账户模块
+API
+构建自定义逻辑，用于创建和管理跨链账户。&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;controller chain&lt;/code&gt;需要身份验证模块才能利用链间帐户模块功能。
+
+跨链账户（&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ICA&lt;/code&gt;）：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Host Chain&lt;/code&gt;上的账户。跨链账户具有普通账户的所有功能。但是，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;controller chain&lt;/code&gt;的身份验证模块不会使用私钥对交易进行签名，而是将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;数据包发送到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Host Chain&lt;/code&gt;，以指示跨链帐户应该执行哪些交易。
+
+&lt;h2 id=&quot;总结&quot;&gt;总结&lt;/h2&gt;
+
+&lt;img src=&quot;/assets/2022-06-01/16541579881241.jpg&quot; alt=&quot;&quot; /&gt;
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;协议一共分为四层分别是：应用层，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connection&lt;/code&gt;，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;light client&lt;/code&gt;。
+应用层处理来自&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;的数据报，并将处理完成后的数据交给&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;发送给对方链。目前用的比较多的应用就是跨链token转移和链间账户。
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;建立在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connection&lt;/code&gt;上，一个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connection&lt;/code&gt;上可以拥有多个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;，每个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;的id是自增的，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;和模块进行绑定。
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connection&lt;/code&gt;建立在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;light client&lt;/code&gt;的基础上，一个
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;light client&lt;/code&gt;上可以有多个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connection&lt;/code&gt;，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connection&lt;/code&gt;的id也是自增的。
+
+每个链都会拥有另一条链的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;light client&lt;/code&gt;，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;light client&lt;/code&gt;跟踪其他链的共识状态，以及根据对方链的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;light client&lt;/code&gt;的共识状态验证对方的数据包的合法性。
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;relayer&lt;/code&gt;不对数据包进行任何验证，因此不需要被信任，但&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;relayer&lt;/code&gt;在 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;
+中具有特别重要的作用，除了通过提交数据包以保持&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IBC&lt;/code&gt;网络的活跃性。他们负责提交init消息以创建新&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;light client&lt;/code&gt;，并在每个链上保持&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;light client&lt;/code&gt;状态的更新，以确保&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;light client&lt;/code&gt;可以验证传递过来的数据包的合法性。&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;relayer&lt;/code&gt;还负责发送&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connection&lt;/code&gt;和&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;握手数据包，在链之间建立&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;connection&lt;/code&gt;和&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;channel&lt;/code&gt;。此外，如果连接另一端的链尝试分叉或尝试其他类型的恶意行为，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;relayer&lt;/code&gt;可以提交不当行为的证据。
+
+相关文章推荐
+
+&lt;ul&gt;
+  &lt;li&gt;
+    &lt;a href=&quot;/posts/3e17fcd9.html&quot;&gt;科普：什么是以太坊&lt;/a&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;a href=&quot;/posts/318c223a.html&quot;&gt;zkRollup介绍 原理篇&lt;/a&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;a href=&quot;/posts/58cf1c1b.html&quot;&gt;零知识证明介绍&lt;/a&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;a href=&quot;/posts/2e1e9deb.html&quot;&gt;精通 Uniswap&lt;/a&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
 </description>
-        <pubDate>Fri, 11 Sep 2020 08:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2020/09/11/master-uniswap/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2020/09/11/master-uniswap/</guid>
+        <pubDate>Wed, 01 Jun 2022 17:00:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2022/06/01/IBC%E5%8D%8F%E8%AE%AE%E4%BB%8B%E7%BB%8D/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2022/06/01/IBC%E5%8D%8F%E8%AE%AE%E4%BB%8B%E7%BB%8D/</guid>
         
-        <category>DeFi</category>
+        <category>IBC</category>
         
-        <category>以太坊</category>
+        <category>跨链</category>
         
-        <category>区块链</category>
+        <category>Cosmos</category>
+        
+        <category>Polkadot</category>
         
         
-        <category>DeFi</category>
+        <category>跨链</category>
         
       </item>
     

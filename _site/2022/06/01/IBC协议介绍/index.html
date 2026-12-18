@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>IBC协议介绍</title>
+    <meta name="description" content="  什么是IBC  IBC/TAO 网络传输层          Light Client      Connection      Channel        IBC/APP 应用层          跨链转账                  案例                          IRIS...">
+
+    <link rel="shortcut icon" href="/favicon.ico?111" type="image/x-icon">
+    <link rel="icon" href="/favicon.ico?" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://at.alicdn.com/t/font_8v3czwksspqlg14i.css">
+    <link rel="stylesheet" href="/css/main.css ">
+    <link rel="canonical" href="https://gcc2ge.github.io/2022/06/01/IBC%E5%8D%8F%E8%AE%AE%E4%BB%8B%E7%BB%8D/">
+    <link rel="alternate" type="application/rss+xml" title="gcc2ge" href="https://gcc2ge.github.io/feed.xml ">
+
+
+    <script>
+    // 百度统计代码
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "//hm.baidu.com/hm.js?9af0452214522472f44968f5a652e2f0";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+
+
+    <script>
+    // google analytics
+      (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+      (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+      m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+      })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+      ga('create', 'UA-145440251-1', 'auto');
+      ga('send', 'pageview');
+
+    </script>
+
+
+
+</head>
+
+
+  <body>
+
+    <header id="top">
+    <div class="wrapper">
+        <a href="/" class="brand">gcc2ge</a>
+        <small>区块链 · 后端系统 · AI 工程实践</small>
+        <button id="headerMenu" class="menu"><i class="fa fa-bars"></i></button>
+        <nav id="headerNav">
+            <ul>
+                <li>
+                    
+                    <a href="/">
+                    
+                        <i class="fa fa-home"></i>Home
+                    </a>
+                </li>
+
+                
+                    
+                    <li>
+                        
+                        <a href="/archive/">
+                        
+                            <i class="fa fa-archive"></i>Archives
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/category/">
+                        
+                            <i class="fa fa-th-list"></i>Categories
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/tag/">
+                        
+                            <i class="fa fa-tags"></i>Tags
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/about/">
+                        
+                            <i class="fa fa-heart"></i>About
+                        </a>
+                    </li>
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            </ul>
+        </nav>
+    </div>
+</header>
+
+
+        <div class="page clearfix" post>
+    <div class="left">
+        <h1>IBC协议介绍</h1>
+        <div class="label">
+
+            <div class="label-card">
+                <i class="fa fa-calendar"></i>2022-06-01
+            </div>
+
+            <div class="label-card">
+                <i class="fa fa-user"></i>吴寿鹤
+                
+            </div>
+
+            <div class="label-card">
+                
+            </div>
+
+            <div class="label-card">
+            
+
+
+<!-- <span class="point">•</span> -->
+<span class="categories">
+  <i class="fa fa-th-list"></i>
+  
+    
+        <a href="/category/#跨链" title="Category: 跨链" rel="category">跨链</a>
+    
+  
+
+  <!-- <span class="point">•</span> -->
+</span>
+
+
+            </div>
+
+            <div class="label-card">
+            
+<!-- <span class="point">•</span> -->
+<span class="pageTag">
+  <i class="fa fa-tags"></i>
+  
+    
+        <!--a href="/tag/#IBC" title="Tag: IBC" rel="tag">IBC</a-->
+        <a href="/tag/#IBC" title="Tag: IBC" rel="tag">IBC</a>&nbsp;
+    
+        <!--a href="/tag/#%E8%B7%A8%E9%93%BE" title="Tag: 跨链" rel="tag">跨链</a-->
+        <a href="/tag/#跨链" title="Tag: 跨链" rel="tag">跨链</a>&nbsp;
+    
+        <!--a href="/tag/#Cosmos" title="Tag: Cosmos" rel="tag">Cosmos</a-->
+        <a href="/tag/#Cosmos" title="Tag: Cosmos" rel="tag">Cosmos</a>&nbsp;
+    
+        <!--a href="/tag/#Polkadot" title="Tag: Polkadot" rel="tag">Polkadot</a-->
+        <a href="/tag/#Polkadot" title="Tag: Polkadot" rel="tag">Polkadot</a>
+    
+  
+
+</span>
+
+            </div>
+
+        </div>
+        <hr>
+        <article itemscope itemtype="http://schema.org/BlogPosting">
+        <ul id="markdown-toc">
+  <li><a href="#什么是ibc" id="markdown-toc-什么是ibc">什么是IBC</a></li>
+  <li><a href="#ibctao-网络传输层" id="markdown-toc-ibctao-网络传输层">IBC/TAO 网络传输层</a>    <ul>
+      <li><a href="#light-client" id="markdown-toc-light-client">Light Client</a></li>
+      <li><a href="#connection" id="markdown-toc-connection">Connection</a></li>
+      <li><a href="#channel" id="markdown-toc-channel">Channel</a></li>
+    </ul>
+  </li>
+  <li><a href="#ibcapp-应用层" id="markdown-toc-ibcapp-应用层">IBC/APP 应用层</a>    <ul>
+      <li><a href="#跨链转账" id="markdown-toc-跨链转账">跨链转账</a>        <ul>
+          <li><a href="#案例" id="markdown-toc-案例">案例</a>            <ul>
+              <li><a href="#iris-cosmos-kava" id="markdown-toc-iris-cosmos-kava">IRIS-&gt;COSMOS-KAVA</a></li>
+              <li><a href="#kava-cosmos-iris" id="markdown-toc-kava-cosmos-iris">KAVA-&gt;COSMOS-&gt;IRIS</a></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+      <li><a href="#interchain-account" id="markdown-toc-interchain-account">interchain account</a></li>
+    </ul>
+  </li>
+  <li><a href="#总结" id="markdown-toc-总结">总结</a></li>
+</ul>
+
+<p><code class="language-plaintext highlighter-rouge">IBC</code>可以认为是连接<code class="language-plaintext highlighter-rouge">cosmos</code>生态中各个链之间的高速公路，那么，什么是<code class="language-plaintext highlighter-rouge">IBC</code>？<code class="language-plaintext highlighter-rouge">IBC</code>是如何实现区块链之间的互操作性的？我将介绍<code class="language-plaintext highlighter-rouge">IBC</code>的架构和主要组成部分，包括<code class="language-plaintext highlighter-rouge">IBC/TAO</code>和<code class="language-plaintext highlighter-rouge">IBC/APP</code>。在<code class="language-plaintext highlighter-rouge">IBC</code>协议的基础是可以建立跨链应用例如：跨链转账，链间账户等。最后，我将举例说明如何实现跨链代币转移。</p>
+
+<h2 id="什么是ibc">什么是IBC</h2>
+
+<p><code class="language-plaintext highlighter-rouge">IBC</code>是<code class="language-plaintext highlighter-rouge">Inter-Blockchain Communication</code>（跨链通信）的缩写。<code class="language-plaintext highlighter-rouge">IBC</code>是一个端到端的、面向连接的、有状态的协议，用于可靠、有序和认证的分布式账本上的模块之间的通信。</p>
+
+<p><code class="language-plaintext highlighter-rouge">IBC</code>协议采用分层设计，主要分为2层：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">IBC/TAO</code>：<code class="language-plaintext highlighter-rouge">TAO</code>指的是：<code class="language-plaintext highlighter-rouge">transport</code>, <code class="language-plaintext highlighter-rouge">authorization</code>,
+<code class="language-plaintext highlighter-rouge">organization</code>，该协议处理分布式账本之间的数据之间的传输，认证，排序。</li>
+  <li><code class="language-plaintext highlighter-rouge">IBC/APP</code>：基于<code class="language-plaintext highlighter-rouge">TAO</code>构建的上层应用层，定义了从传输层发送过来的数据的处理方式，如可分割代币转移(<code class="language-plaintext highlighter-rouge">ICS-20</code>),<code class="language-plaintext highlighter-rouge">NFT</code>代币转移(<code class="language-plaintext highlighter-rouge">ICS-721</code>)，<code class="language-plaintext highlighter-rouge">interchain accounts</code>（链间账户
+<code class="language-plaintext highlighter-rouge">ICS-27</code>)</li>
+</ul>
+
+<p>实现<code class="language-plaintext highlighter-rouge">IBC</code>协议的大多数工作集中在<code class="language-plaintext highlighter-rouge">TAO</code>层，一旦<code class="language-plaintext highlighter-rouge">TAO</code>层实现，则很容易在<code class="language-plaintext highlighter-rouge">TAO</code>层之上实现不同的<code class="language-plaintext highlighter-rouge">APP</code>层协议。</p>
+
+<p>和<code class="language-plaintext highlighter-rouge">TCP/IP</code>协议类似，<code class="language-plaintext highlighter-rouge">IBC</code>的特殊性在于它可以将应用层（<code class="language-plaintext highlighter-rouge">application layer</code>）从传输层和网络层（<code class="language-plaintext highlighter-rouge">TAO</code>,
+<code class="language-plaintext highlighter-rouge">transport</code>, <code class="language-plaintext highlighter-rouge">authorization</code>,
+<code class="language-plaintext highlighter-rouge">organization</code>）中剥离出来。这意味着<code class="language-plaintext highlighter-rouge">IBC</code>定义了数据是如何跨链被发送和接受的。不过它并没有明确具体的数据以及这些数据是如何组织的。这使得<code class="language-plaintext highlighter-rouge">IBC</code>从其他一些需要在应用层实现大量标准化的跨链解决方案中脱引而出。</p>
+
+<p>下图展示了<code class="language-plaintext highlighter-rouge">IBC</code>工作流程：</p>
+
+<p><img src="/assets/2022-06-01/16538828725861.jpg" alt="" /></p>
+
+<p>上图中有三个关键点需要注意:</p>
+
+<ul>
+  <li>链之间依赖<code class="language-plaintext highlighter-rouge">relayer</code>通信，<code class="language-plaintext highlighter-rouge">relayer</code>相当于<code class="language-plaintext highlighter-rouge">IBC</code>协议中的物理层连接，<code class="language-plaintext highlighter-rouge">relayer</code>会扫描运行<code class="language-plaintext highlighter-rouge">IBC</code>协议的链，并负责向其他链报告最新的状态。</li>
+  <li>多个<code class="language-plaintext highlighter-rouge">relayer</code>可以为多个<code class="language-plaintext highlighter-rouge">channel</code>传输数据</li>
+  <li><code class="language-plaintext highlighter-rouge">relayer</code>使用每个链上的<code class="language-plaintext highlighter-rouge">light client</code>来交易发送过来的消息</li>
+</ul>
+
+<h2 id="ibctao-网络传输层">IBC/TAO 网络传输层</h2>
+
+<p><code class="language-plaintext highlighter-rouge">IBC/TAO</code>层的主要作用为：在两链之间以<code class="language-plaintext highlighter-rouge">reliable</code>，<code class="language-plaintext highlighter-rouge">ordered and authenticated</code>方式传递数据包。</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">reliable</code>：是指源链仅发送一个<code class="language-plaintext highlighter-rouge">packet</code>，目标链仅接收一次，二者无需信任任何第三方。</li>
+  <li><code class="language-plaintext highlighter-rouge">ordered</code>：是指目标链接收<code class="language-plaintext highlighter-rouge">packet</code>的顺序与源链发送<code class="language-plaintext highlighter-rouge">packet</code>的顺序一致。</li>
+  <li><code class="language-plaintext highlighter-rouge">authenticated</code>：每个<code class="language-plaintext highlighter-rouge">channel</code>分配给特定的智能合约，只有分配到<code class="language-plaintext highlighter-rouge">channel</code>的智能合约可以通过这个<code class="language-plaintext highlighter-rouge">channel</code>发送<code class="language-plaintext highlighter-rouge">packet</code>，任何其他智能合约无法使用该<code class="language-plaintext highlighter-rouge">channel</code>发送packet。</li>
+</ul>
+
+<p><code class="language-plaintext highlighter-rouge">IBC/TAO</code>主要包含以下三个模块：</p>
+
+<ul>
+  <li>链上轻客户端（<code class="language-plaintext highlighter-rouge">on-chain light client</code>）</li>
+  <li>连接（<code class="language-plaintext highlighter-rouge">connection</code>）</li>
+  <li>通道（<code class="language-plaintext highlighter-rouge">channel</code>）</li>
+</ul>
+
+<h3 id="light-client">Light Client</h3>
+
+<p>轻客户端是
+<code class="language-plaintext highlighter-rouge">IBC/TAO</code>的基础，轻客户端有一个为一个<code class="language-plaintext highlighter-rouge">client ID</code>作为标识，<code class="language-plaintext highlighter-rouge">light client</code>会追踪其他区块链的共识状态，并且会基于共识状态交易对方区块链发送过来数据的合法性。<code class="language-plaintext highlighter-rouge">relayer</code>只负责消息的传递，消息的合法性是依赖于轻客户端做验证，所以<code class="language-plaintext highlighter-rouge">IBC</code>的安全性并不依赖于第三方服务比如<code class="language-plaintext highlighter-rouge">relayer</code>。</p>
+
+<p><img src="/assets/2022-06-01/16538818321691.png" alt="img" /></p>
+
+<h3 id="connection">Connection</h3>
+
+<p>有了<code class="language-plaintext highlighter-rouge">light client</code>
+就可以在<code class="language-plaintext highlighter-rouge">light client</code>上建立<code class="language-plaintext highlighter-rouge">connection</code>，<code class="language-plaintext highlighter-rouge">connection</code>算是一个连接两个分布式账本的通道，一个<code class="language-plaintext highlighter-rouge">light client</code>可以接受任意数量的<code class="language-plaintext highlighter-rouge">connection</code>。</p>
+
+<p><code class="language-plaintext highlighter-rouge">connection</code>通过四次握手完成，所有操作都是由<code class="language-plaintext highlighter-rouge">relayer</code>发起交易来触发，<code class="language-plaintext highlighter-rouge">A</code>链发起连接到<code class="language-plaintext highlighter-rouge">B</code>链过程如下：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">connOpenInit</code>：在<code class="language-plaintext highlighter-rouge">A</code>链上会创建并存储<code class="language-plaintext highlighter-rouge">INIT</code>状态。</li>
+  <li><code class="language-plaintext highlighter-rouge">connOpenTry</code>：<code class="language-plaintext highlighter-rouge">B</code>链若验证<code class="language-plaintext highlighter-rouge">A</code>链上该<code class="language-plaintext highlighter-rouge">connection</code>状态为<code class="language-plaintext highlighter-rouge">INIT</code>，则在<code class="language-plaintext highlighter-rouge">B</code>链上创建并存储<code class="language-plaintext highlighter-rouge">TRYOPEN</code>状态。</li>
+  <li><code class="language-plaintext highlighter-rouge">connOpenAck</code>：<code class="language-plaintext highlighter-rouge">A</code>链若验证<code class="language-plaintext highlighter-rouge">B</code>链上该<code class="language-plaintext highlighter-rouge">connection</code>状态为<code class="language-plaintext highlighter-rouge">TRYOPEN</code>，则将<code class="language-plaintext highlighter-rouge">A</code>链上该<code class="language-plaintext highlighter-rouge">connection</code>的状态由<code class="language-plaintext highlighter-rouge">INIT</code>更新为<code class="language-plaintext highlighter-rouge">OPEN</code>。</li>
+  <li><code class="language-plaintext highlighter-rouge">connOpenConfirm</code>：<code class="language-plaintext highlighter-rouge">B</code>链若验证<code class="language-plaintext highlighter-rouge">A</code>链上该<code class="language-plaintext highlighter-rouge">connection</code>状态已由<code class="language-plaintext highlighter-rouge">INIT</code>更新为<code class="language-plaintext highlighter-rouge">OPEN</code>，则将B链上该<code class="language-plaintext highlighter-rouge">connection</code>状态由<code class="language-plaintext highlighter-rouge">TRYOPEN</code>更新为<code class="language-plaintext highlighter-rouge">OPEN</code>。</li>
+</ul>
+
+<p><img src="/assets/2022-06-01/16540017966461.jpg" alt="" /></p>
+
+<h3 id="channel">Channel</h3>
+
+<p><code class="language-plaintext highlighter-rouge">connection</code>和<code class="language-plaintext highlighter-rouge">light client</code>构成了<code class="language-plaintext highlighter-rouge">IBC</code>中传输层的主要组件。但是，<code class="language-plaintext highlighter-rouge">IBC</code>中的应用程序之间的通信是通过<code class="language-plaintext highlighter-rouge">channel</code>进行的，<code class="language-plaintext highlighter-rouge">channel</code>在应用程序模块与另一条链上的相应应用程序模块之间进行路由。这些应用程序由端口标识符命名，例如
+<code class="language-plaintext highlighter-rouge">ICS-20 token</code>传输的<code class="language-plaintext highlighter-rouge">transfer</code>。</p>
+
+<p><code class="language-plaintext highlighter-rouge">channel</code>通过四次握手完成，所有操作都是由<code class="language-plaintext highlighter-rouge">relayer</code>发起交易来触发，<code class="language-plaintext highlighter-rouge">A</code>链发起连接到<code class="language-plaintext highlighter-rouge">B</code>链过程如下：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">chanOpenInit</code>：在<code class="language-plaintext highlighter-rouge">A</code>链上会创建并存储<code class="language-plaintext highlighter-rouge">INIT</code>状态。</li>
+  <li><code class="language-plaintext highlighter-rouge">chanOpenTry</code>：<code class="language-plaintext highlighter-rouge">B</code>链若验证<code class="language-plaintext highlighter-rouge">A</code>链上该<code class="language-plaintext highlighter-rouge">channel</code>为<code class="language-plaintext highlighter-rouge">INIT</code>状态，则在<code class="language-plaintext highlighter-rouge">B</code>链上创建并存储<code class="language-plaintext highlighter-rouge">TRYOPEN</code>状态。</li>
+  <li><code class="language-plaintext highlighter-rouge">chanOpenAck</code>：<code class="language-plaintext highlighter-rouge">A</code>链若验证<code class="language-plaintext highlighter-rouge">B</code>链上该<code class="language-plaintext highlighter-rouge">channel</code>为<code class="language-plaintext highlighter-rouge">TRYOPEN</code>状态，则将<code class="language-plaintext highlighter-rouge">A</code>链上该<code class="language-plaintext highlighter-rouge">channel</code>的状态由INIT更新为<code class="language-plaintext highlighter-rouge">OPEN</code>。</li>
+  <li><code class="language-plaintext highlighter-rouge">chanOpenConfirm</code>：<code class="language-plaintext highlighter-rouge">B</code>链若验证<code class="language-plaintext highlighter-rouge">A</code>链上该<code class="language-plaintext highlighter-rouge">channel</code>状态已由<code class="language-plaintext highlighter-rouge">INIT</code>更新为<code class="language-plaintext highlighter-rouge">OPEN</code>，则将<code class="language-plaintext highlighter-rouge">B</code>链上该<code class="language-plaintext highlighter-rouge">channel</code>状态由<code class="language-plaintext highlighter-rouge">TRYOPEN</code>更新为<code class="language-plaintext highlighter-rouge">OPEN</code>。</li>
+</ul>
+
+<p><img src="/assets/2022-06-01/16540019847761.jpg" alt="" /></p>
+
+<h2 id="ibcapp-应用层">IBC/APP 应用层</h2>
+
+<h3 id="跨链转账">跨链转账</h3>
+
+<p>在<code class="language-plaintext highlighter-rouge">IBC</code>的技术上可以构建跨链<code class="language-plaintext highlighter-rouge">token</code>转移的应用，在<code class="language-plaintext highlighter-rouge">token</code>进行转移的时候最重要的是确定要转移的<code class="language-plaintext highlighter-rouge">token</code>是不是属于当前链，下面流程图展示了如何区分<code class="language-plaintext highlighter-rouge">token</code>是是否是属于当前链：</p>
+
+<ul>
+  <li>如果<code class="language-plaintext highlighter-rouge">token</code>是当前链的<code class="language-plaintext highlighter-rouge">native token</code>，那么当前链是<code class="language-plaintext highlighter-rouge">token</code>的源链</li>
+  <li>如果<code class="language-plaintext highlighter-rouge">token</code>是当前链通过<code class="language-plaintext highlighter-rouge">channel</code>从其他链接受的<code class="language-plaintext highlighter-rouge">token</code>，那么当前链不是<code class="language-plaintext highlighter-rouge">token</code>的源链，否则当前链是<code class="language-plaintext highlighter-rouge">token</code>的源链</li>
+</ul>
+
+<p><img src="/assets/2022-06-01/16541410108309.jpg" alt="" /></p>
+
+<p>区分当前链是否为<code class="language-plaintext highlighter-rouge">token</code>的源链就可以进行<code class="language-plaintext highlighter-rouge">token</code>转移了，因为<code class="language-plaintext highlighter-rouge">token</code>从源链到目标链，和<code class="language-plaintext highlighter-rouge">token</code>从目标链到源链的逻辑是不相同的。下图展示了两者的区别：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">token</code>从目标链转移到目标链
+    <ul>
+      <li>托管<code class="language-plaintext highlighter-rouge">token</code></li>
+      <li>目标链mint新的<code class="language-plaintext highlighter-rouge">token</code></li>
+    </ul>
+  </li>
+  <li><code class="language-plaintext highlighter-rouge">token</code>从目标链转移回源链
+    <ul>
+      <li>目标链<code class="language-plaintext highlighter-rouge">burn token</code></li>
+      <li>源链释放托管的<code class="language-plaintext highlighter-rouge">token</code></li>
+    </ul>
+  </li>
+</ul>
+
+<p><img src="/assets/2022-06-01/16541411040043.jpg" alt="" /></p>
+
+<p>当<code class="language-plaintext highlighter-rouge">token</code>从一个链转到另一个链后，它的<code class="language-plaintext highlighter-rouge">denom</code>（<code class="language-plaintext highlighter-rouge">token</code>的标识符类似<code class="language-plaintext highlighter-rouge">ethereum</code>中的<code class="language-plaintext highlighter-rouge">symbol</code>）会产生变化，比如在<code class="language-plaintext highlighter-rouge">Ethereum</code>的跨链桥方案中，<code class="language-plaintext highlighter-rouge">eth</code>从<code class="language-plaintext highlighter-rouge">Ethereum</code>跨到<code class="language-plaintext highlighter-rouge">bsc</code>链上时就会变成<code class="language-plaintext highlighter-rouge">eth.e</code>或者其他的名称（和你使用的跨链桥有关，不同的桥跨链后的资产名称是不一样的）。那么在<code class="language-plaintext highlighter-rouge">IBC</code>方案中并没有中心化的桥提供服务，那么跨链后的资产名称如何命名？</p>
+
+<p><img src="/assets/2022-06-01/16541434072190.jpg" alt="" /></p>
+
+<p>如上图所示，链<code class="language-plaintext highlighter-rouge">A</code>（<code class="language-plaintext highlighter-rouge">channel-2</code>）与链<code class="language-plaintext highlighter-rouge">B</code>（<code class="language-plaintext highlighter-rouge">channel-40</code>）之间的已经建好了<code class="language-plaintext highlighter-rouge">channel</code>，当<code class="language-plaintext highlighter-rouge">token</code>从A链转到B链时，<code class="language-plaintext highlighter-rouge">token</code>在<code class="language-plaintext highlighter-rouge">B</code>链的<code class="language-plaintext highlighter-rouge">denom</code>为<code class="language-plaintext highlighter-rouge">{Port}/{Channel}/{denom}</code>，<code class="language-plaintext highlighter-rouge">channel</code>建立好后，会绑定<code class="language-plaintext highlighter-rouge">port</code>，<code class="language-plaintext highlighter-rouge">transfer</code>
+模块将绑定到一个名为 <code class="language-plaintext highlighter-rouge">transfer</code> 的端口。如果链<code class="language-plaintext highlighter-rouge">A</code>发送 <code class="language-plaintext highlighter-rouge">100</code>
+个<code class="language-plaintext highlighter-rouge">ATOM token</code>，则链<code class="language-plaintext highlighter-rouge">B</code>将收到 <code class="language-plaintext highlighter-rouge">100</code> 个 <code class="language-plaintext highlighter-rouge">ATOM token</code>
+并附加链B的<code class="language-plaintext highlighter-rouge">channel</code>前缀<code class="language-plaintext highlighter-rouge">port/channel-id</code>。所以链 <code class="language-plaintext highlighter-rouge">B</code> 会将这 <code class="language-plaintext highlighter-rouge">100</code> 个
+<code class="language-plaintext highlighter-rouge">ATOM</code> 代币铸造为<code class="language-plaintext highlighter-rouge">transfer/channel-40/atom</code>。</p>
+
+<h4 id="案例">案例</h4>
+
+<p>接下来演示<code class="language-plaintext highlighter-rouge">IRIS</code>的<code class="language-plaintext highlighter-rouge">native token uiris</code>经过<code class="language-plaintext highlighter-rouge">cosmos hub</code>转移到<code class="language-plaintext highlighter-rouge">KAVA</code>链的过程。</p>
+
+<p><strong>Native Token On <code class="language-plaintext highlighter-rouge">IRIS</code></strong></p>
+
+<ul>
+  <li>denom: <code class="language-plaintext highlighter-rouge">uiris</code></li>
+</ul>
+
+<p><strong>IBC Token On <code class="language-plaintext highlighter-rouge">COSMOS</code></strong></p>
+
+<ul>
+  <li>Denom: <code class="language-plaintext highlighter-rouge">ibc/hash(transfer/channel-20/uiris)</code></li>
+  <li>DenomTrace
+    <ul>
+      <li>BaseDenom: <code class="language-plaintext highlighter-rouge">uiris</code></li>
+      <li>Path: <code class="language-plaintext highlighter-rouge">transfer/channel-20</code></li>
+    </ul>
+  </li>
+</ul>
+
+<p><strong>IBC Token On <code class="language-plaintext highlighter-rouge">KAVA</code></strong></p>
+
+<ul>
+  <li>Denom: <code class="language-plaintext highlighter-rouge">ibc/hash(transfer/channel-30/transfer/channel-20/uiris)</code></li>
+  <li>DenomTrace
+    <ul>
+      <li>BaseDenom: <code class="language-plaintext highlighter-rouge">uiris</code></li>
+      <li>Path: <code class="language-plaintext highlighter-rouge">transfer/channel-30/transfer/channel-20</code></li>
+    </ul>
+  </li>
+</ul>
+
+<h5 id="iris-cosmos-kava">IRIS-&gt;COSMOS-KAVA</h5>
+
+<p><img src="/assets/2022-06-01/23.png" alt="未命名23" /></p>
+
+<p>上图流程如下：</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">uiris</code>是<code class="language-plaintext highlighter-rouge">IRIS</code>的<code class="language-plaintext highlighter-rouge">native token</code>所以直接将<code class="language-plaintext highlighter-rouge">uiris</code>托管在<code class="language-plaintext highlighter-rouge">IRIS</code>链中</li>
+  <li><code class="language-plaintext highlighter-rouge">cosmos</code>链在<code class="language-plaintext highlighter-rouge">channel-20</code>通道中<code class="language-plaintext highlighter-rouge">mint ibc token</code>
+<code class="language-plaintext highlighter-rouge">transfer/channel-20/uiris</code>，并将<code class="language-plaintext highlighter-rouge">ibc token</code>从<code class="language-plaintext highlighter-rouge">channel-21</code>通道发送给<code class="language-plaintext highlighter-rouge">KAVA</code></li>
+  <li><code class="language-plaintext highlighter-rouge">cosmos</code>检查<code class="language-plaintext highlighter-rouge">transfer/channel-20/uris</code>并不是通过<code class="language-plaintext highlighter-rouge">channel-21</code>通道接收的<code class="language-plaintext highlighter-rouge">token</code>，所以在<code class="language-plaintext highlighter-rouge">channel-21</code>中托管<code class="language-plaintext highlighter-rouge">ibc token</code></li>
+  <li><code class="language-plaintext highlighter-rouge">Kava</code>收到<code class="language-plaintext highlighter-rouge">cosmos</code>的消息，在<code class="language-plaintext highlighter-rouge">channel-30</code>中<code class="language-plaintext highlighter-rouge">mint ibc token</code></li>
+</ul>
+
+<h5 id="kava-cosmos-iris">KAVA-&gt;COSMOS-&gt;IRIS</h5>
+
+<p><img src="/assets/2022-06-01/24.png" alt="未命名24" /></p>
+
+<p>上述过程的逆操作，可看上图中的注释。</p>
+
+<h3 id="interchain-account">interchain account</h3>
+
+<p>跨链账户允许区块链使用<code class="language-plaintext highlighter-rouge">IBC</code>安全地控制另一个区块链上的账户。</p>
+
+<p>跨链账户最重要的两个特点如下：</p>
+
+<ul>
+  <li>通过<code class="language-plaintext highlighter-rouge">IBC</code>在另一个链上创建一个新的跨链账户</li>
+  <li>通过<code class="language-plaintext highlighter-rouge">IBC</code>可以控制远程的跨链账户</li>
+</ul>
+
+<p><img src="/assets/2022-06-01/16541562167906.jpg" alt="" /></p>
+
+<p><code class="language-plaintext highlighter-rouge">Host Chain</code>：跨链账户在<code class="language-plaintext highlighter-rouge">Host Chain</code>上注册生成。<code class="language-plaintext highlighter-rouge">Host Chain</code>监听来自<code class="language-plaintext highlighter-rouge">controller chain</code>的
+IBC 数据包（创建<code class="language-plaintext highlighter-rouge">interchain account</code>的数据包）。</p>
+
+<p><code class="language-plaintext highlighter-rouge">controller chain</code>：该链可以在<code class="language-plaintext highlighter-rouge">Host Chain</code>上注册跨链账户，完成后可以控制跨链账户（通过发送IBC
+packet给<code class="language-plaintext highlighter-rouge">Host Chain</code>来控制）。<code class="language-plaintext highlighter-rouge">controller chain</code>必须具有至少一个跨链帐户身份验证模块（<code class="language-plaintext highlighter-rouge">Authentication Module</code>）才能充当<code class="language-plaintext highlighter-rouge">controller chain</code>。</p>
+
+<p><code class="language-plaintext highlighter-rouge">Authentication Module</code>（身份验证模块）：<code class="language-plaintext highlighter-rouge">controller chain</code>上的自定义<code class="language-plaintext highlighter-rouge">IBC</code>应用程序模块，使用跨链账户模块
+API
+构建自定义逻辑，用于创建和管理跨链账户。<code class="language-plaintext highlighter-rouge">controller chain</code>需要身份验证模块才能利用链间帐户模块功能。</p>
+
+<p>跨链账户（<code class="language-plaintext highlighter-rouge">ICA</code>）：<code class="language-plaintext highlighter-rouge">Host Chain</code>上的账户。跨链账户具有普通账户的所有功能。但是，<code class="language-plaintext highlighter-rouge">controller chain</code>的身份验证模块不会使用私钥对交易进行签名，而是将<code class="language-plaintext highlighter-rouge">IBC</code>数据包发送到<code class="language-plaintext highlighter-rouge">Host Chain</code>，以指示跨链帐户应该执行哪些交易。</p>
+
+<h2 id="总结">总结</h2>
+
+<p><img src="/assets/2022-06-01/16541579881241.jpg" alt="" /></p>
+
+<p><code class="language-plaintext highlighter-rouge">IBC</code>协议一共分为四层分别是：应用层，<code class="language-plaintext highlighter-rouge">channel</code>，<code class="language-plaintext highlighter-rouge">connection</code>，<code class="language-plaintext highlighter-rouge">light client</code>。
+应用层处理来自<code class="language-plaintext highlighter-rouge">channel</code>的数据报，并将处理完成后的数据交给<code class="language-plaintext highlighter-rouge">channel</code>发送给对方链。目前用的比较多的应用就是跨链token转移和链间账户。</p>
+
+<p><code class="language-plaintext highlighter-rouge">channel</code>建立在<code class="language-plaintext highlighter-rouge">connection</code>上，一个<code class="language-plaintext highlighter-rouge">connection</code>上可以拥有多个<code class="language-plaintext highlighter-rouge">channel</code>，每个<code class="language-plaintext highlighter-rouge">channel</code>的id是自增的，<code class="language-plaintext highlighter-rouge">channel</code>和模块进行绑定。</p>
+
+<p><code class="language-plaintext highlighter-rouge">connection</code>建立在<code class="language-plaintext highlighter-rouge">light client</code>的基础上，一个
+<code class="language-plaintext highlighter-rouge">light client</code>上可以有多个<code class="language-plaintext highlighter-rouge">connection</code>，<code class="language-plaintext highlighter-rouge">connection</code>的id也是自增的。</p>
+
+<p>每个链都会拥有另一条链的<code class="language-plaintext highlighter-rouge">light client</code>，<code class="language-plaintext highlighter-rouge">light client</code>跟踪其他链的共识状态，以及根据对方链的<code class="language-plaintext highlighter-rouge">light client</code>的共识状态验证对方的数据包的合法性。</p>
+
+<p><code class="language-plaintext highlighter-rouge">relayer</code>不对数据包进行任何验证，因此不需要被信任，但<code class="language-plaintext highlighter-rouge">relayer</code>在 <code class="language-plaintext highlighter-rouge">IBC</code>
+中具有特别重要的作用，除了通过提交数据包以保持<code class="language-plaintext highlighter-rouge">IBC</code>网络的活跃性。他们负责提交init消息以创建新<code class="language-plaintext highlighter-rouge">light client</code>，并在每个链上保持<code class="language-plaintext highlighter-rouge">light client</code>状态的更新，以确保<code class="language-plaintext highlighter-rouge">light client</code>可以验证传递过来的数据包的合法性。<code class="language-plaintext highlighter-rouge">relayer</code>还负责发送<code class="language-plaintext highlighter-rouge">connection</code>和<code class="language-plaintext highlighter-rouge">channel</code>握手数据包，在链之间建立<code class="language-plaintext highlighter-rouge">connection</code>和<code class="language-plaintext highlighter-rouge">channel</code>。此外，如果连接另一端的链尝试分叉或尝试其他类型的恶意行为，<code class="language-plaintext highlighter-rouge">relayer</code>可以提交不当行为的证据。</p>
+
+<p>相关文章推荐</p>
+
+<ul>
+  <li>
+    <p><a href="/posts/3e17fcd9.html">科普：什么是以太坊</a></p>
+  </li>
+  <li>
+    <p><a href="/posts/318c223a.html">zkRollup介绍 原理篇</a></p>
+  </li>
+  <li>
+    <p><a href="/posts/58cf1c1b.html">零知识证明介绍</a></p>
+  </li>
+  <li>
+    <p><a href="/posts/2e1e9deb.html">精通 Uniswap</a></p>
+  </li>
+</ul>
+
+        </article>
+        <hr>
+
+        <!-- 
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+         -->
+
+        <div class="post-recent">
+    <div class="pre">
+        
+        <p><strong>上一篇</strong> <a href="/2020/09/11/master-uniswap/">精通 Uniswap</a></p>
+        
+    </div>
+    <div class="nex">
+
+        
+        <p><strong>下一篇</strong> <a href="/2026/10/19/AI%E7%A7%9F%E9%87%91%E6%B5%81%E5%90%91/">AI 火成这样，钱到底会流向谁？</a></p>
+        
+    </div>
+</div>
+
+
+        <h2 id="comments">Comments</h2>
+        
+
+
+
+
+
+
+
+
+
+<div id="gitmentContainer"></div>
+<link rel="stylesheet" href="https://imsun.github.io/gitment/style/default.css">
+<script src="https://imsun.github.io/gitment/dist/gitment.browser.js"></script>
+<script>
+    var gitment = new Gitment({
+        id: '2022-06-01 17:00:00 +0800',
+        owner: 'shouhewu',
+        repo: 'gcc2ge_blog_comments',
+        oauth: {
+            client_id: '95558d24dce9ae0d619d',
+            client_secret: '3de0efd0cdbc2227c860d6b711a43410bb8d922d',
+        },
+    });
+    gitment.render('gitmentContainer')
+</script>
+
+
+
+
+
+    </div>
+    <button class="anchor"><i class="fa fa-anchor"></i></button>
+    <div class="right">
+        <div class="wrap">
+
+            <!-- Content -->
+            <div class="side content">
+                <div>
+                    Content
+                </div>
+                <ul id="content-side" class="content-ul">
+                    <!--  -->
+                    <li><a href="#comments">评论</a></li>
+                </ul>
+            </div>
+            <!-- 其他div框放到这里 -->
+            <!-- <div class="side">bbbb</div> -->
+            <!-- <div class="side">
+                <div>
+                    <i class="fa fa-user"></i>
+                    公众号
+                </div>
+                <img width="100%" height="100%" src="/assets/qrcode.jpg">
+            </div> -->
+        </div>
+    </div>
+</div>
+<script>
+/**
+ * target _blank
+ */
+(function() {
+    var aTags = document.querySelectorAll('article a:not([id])')
+    for (var i = 0; i < aTags.length; i++) {
+        aTags[i].setAttribute('target', '_blank')
+    }
+}());
+</script>
+<script src="/js/pageContent.js " charset="utf-8"></script>
+
+
+    <footer class="site-footer">
+
+
+    <div class="wrapper">
+
+        <p class="description">
+             本站记录我区块链之旅的沿途风景！ 
+        </p>
+        <p class="contact">
+            Contact me at: 
+            <a href="https://github.com/gcc2ge" title="GitHub"><i class="fa fa-github" aria-hidden="true"></i></a>  
+            <a href="mailto:1414786333@qq.com" title="email"><i class="fa fa-envelope-o" aria-hidden="true"></i></a>  
+            <a href="http://weibo.com/1735192155" title="Weibo"><i class="fa fa-weibo" aria-hidden="true"></i></a>  
+            <a href="https://www.zhihu.com/people/wu-shou-he" title="Zhihu"><i class="iconfont icon-daoruzhihu"></i></a>  
+            <a href="https://twitter.com/gcc2ge" title="Twitter"><i class="fa fa-twitter" aria-hidden="true"></i></a>  
+            <a href="https://www.facebook.com/wushouhe" title="Facebook"><i class="fa fa-facebook-official" aria-hidden="true"></i></a>   
+            <a href="https://www.linkedin.com/in/gcc2ge" title="LinkedIn"><i class="fa fa-linkedin" aria-hidden="true"></i></a>  
+        </p>
+        <p>
+            本站总访问量<span id="busuanzi_value_site_pv"></span>次，本站访客数<span id="busuanzi_value_site_uv"></span>人次，本文总阅读量<span id="busuanzi_value_page_pv"></span>次
+        </p>
+        <p class="power">
+            <span>
+                Site powered by <a href="https://jekyllrb.com/">Jekyll</a> & <a href="https://pages.github.com/">Github Pages</a>.
+            </span>
+            <span>
+                Theme designed by <a href="https://github.com/gcc2ge">gcc2ge</a>.
+            </span>
+        </p>
+    </div>
+</footer>
+<script async src="https://dn-lbstatics.qbox.me/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+    <div class="back-to-top">
+    <a href="#top" data-scroll>
+        <i class="fa fa-arrow-up" aria-hidden="true"></i>
+    </a>
+</div>
+
+    <script src=" /js/main.js " charset="utf-8"></script>
+    <script src=" /js/smooth-scroll.min.js " charset="utf-8"></script>
+    <!-- <script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script> -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]}});
+    </script>
+    <script type="text/javascript" async src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS_CHTML">
+    </script>
+
+
+    <script type="text/javascript">
+      smoothScroll.init({
+        speed: 500, // Integer. How fast to complete the scroll in milliseconds
+        easing: 'easeInOutCubic', // Easing pattern to use
+        offset: 20, // Integer. How far to offset the scrolling anchor location in pixels
+      });
+    </script>
+    <!-- <script src=" /js/scroll.min.js " charset="utf-8"></script> -->
+  </body>
+
+</html>
