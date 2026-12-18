@@ -7,7 +7,7 @@
 
 # Site settings
 title: gcc2ge
-brief-intro: 区块链早期先行者
+brief-intro: 区块链 · 后端系统 · AI 工程实践
 baseurl: "" # the subpath of your site, e.g. /blog
 url: "https://gcc2ge.github.io" # the base hostname & protocol for your site
 

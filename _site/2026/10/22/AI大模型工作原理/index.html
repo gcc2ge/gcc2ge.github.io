@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>AI 不是数据库，是只会猜下一个字的概率机器</title>
+    <meta name="description" content="先用一个比喻把答案摆在这：大模型就像一个只记得”最近聊过什么”的接龙高手，你每说一句，它就顺着整个对话的语境，赌一个最可能出现的下一个字；赌完再赌下一个，直到一整段话被它一个字一个字地凑出来。 它不查资料，不翻笔记，硬盘里也没有一本装着百科全书的字典。它做且只做一件事——猜下一个字。你可能会觉得”猜下一个字”听着...">
+
+    <link rel="shortcut icon" href="/favicon.ico?111" type="image/x-icon">
+    <link rel="icon" href="/favicon.ico?" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://at.alicdn.com/t/font_8v3czwksspqlg14i.css">
+    <link rel="stylesheet" href="/css/main.css ">
+    <link rel="canonical" href="https://gcc2ge.github.io/2026/10/22/AI%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86/">
+    <link rel="alternate" type="application/rss+xml" title="gcc2ge" href="https://gcc2ge.github.io/feed.xml ">
+
+
+    <script>
+    // 百度统计代码
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "//hm.baidu.com/hm.js?9af0452214522472f44968f5a652e2f0";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+
+
+    <script>
+    // google analytics
+      (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+      (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+      m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+      })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+      ga('create', 'UA-145440251-1', 'auto');
+      ga('send', 'pageview');
+
+    </script>
+
+
+
+</head>
+
+
+  <body>
+
+    <header id="top">
+    <div class="wrapper">
+        <a href="/" class="brand">gcc2ge</a>
+        <small>区块链 · 后端系统 · AI 工程实践</small>
+        <button id="headerMenu" class="menu"><i class="fa fa-bars"></i></button>
+        <nav id="headerNav">
+            <ul>
+                <li>
+                    
+                    <a href="/">
+                    
+                        <i class="fa fa-home"></i>Home
+                    </a>
+                </li>
+
+                
+                    
+                    <li>
+                        
+                        <a href="/archive/">
+                        
+                            <i class="fa fa-archive"></i>Archives
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/category/">
+                        
+                            <i class="fa fa-th-list"></i>Categories
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/tag/">
+                        
+                            <i class="fa fa-tags"></i>Tags
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/about/">
+                        
+                            <i class="fa fa-heart"></i>About
+                        </a>
+                    </li>
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            </ul>
+        </nav>
+    </div>
+</header>
+
+
+        <div class="page clearfix" post>
+    <div class="left">
+        <h1>AI 不是数据库，是只会猜下一个字的概率机器</h1>
+        <div class="label">
+
+            <div class="label-card">
+                <i class="fa fa-calendar"></i>2026-10-22
+            </div>
+
+            <div class="label-card">
+                <i class="fa fa-user"></i>吴寿鹤
+                
+            </div>
+
+            <div class="label-card">
+                
+            </div>
+
+            <div class="label-card">
+            
+
+
+<!-- <span class="point">•</span> -->
+<span class="categories">
+  <i class="fa fa-th-list"></i>
+  
+    
+        <a href="/category/#AI" title="Category: AI" rel="category">AI</a>
+    
+  
+
+  <!-- <span class="point">•</span> -->
+</span>
+
+
+            </div>
+
+            <div class="label-card">
+            
+<!-- <span class="point">•</span> -->
+<span class="pageTag">
+  <i class="fa fa-tags"></i>
+  
+    
+        <!--a href="/tag/#AI" title="Tag: AI" rel="tag">AI</a-->
+        <a href="/tag/#AI" title="Tag: AI" rel="tag">AI</a>&nbsp;
+    
+        <!--a href="/tag/#%E5%A4%A7%E6%A8%A1%E5%9E%8B" title="Tag: 大模型" rel="tag">大模型</a-->
+        <a href="/tag/#大模型" title="Tag: 大模型" rel="tag">大模型</a>&nbsp;
+    
+        <!--a href="/tag/#LLM" title="Tag: LLM" rel="tag">LLM</a-->
+        <a href="/tag/#LLM" title="Tag: LLM" rel="tag">LLM</a>
+    
+  
+
+</span>
+
+            </div>
+
+        </div>
+        <hr>
+        <article itemscope itemtype="http://schema.org/BlogPosting">
+        
+<p>先用一个比喻把答案摆在这：<strong>大模型就像一个只记得”最近聊过什么”的接龙高手，你每说一句，它就顺着整个对话的语境，赌一个最可能出现的下一个字；赌完再赌下一个，直到一整段话被它一个字一个字地凑出来。</strong> 它不查资料，不翻笔记，硬盘里也没有一本装着百科全书的字典。它做且只做一件事——猜下一个字。</p>
+
+<p>你可能会觉得”猜下一个字”听着太简单了。但下面这两件事，才是网上绝大多数科普文章没讲透的地方，也是决定你手里这个 AI 到底好不好用的关键：</p>
+
+<ol>
+  <li>这个”猜字游戏”的规则，决定了它为什么会一本正经地胡说八道；</li>
+  <li>它唯一能”记住”你的地方，不是无限大的硬盘，而是一张会随时间腐烂的、有限的<strong>工作台</strong>。</li>
+</ol>
+
+<p>讲清楚这两点，你就能立刻分清：什么时候 AI 值得信任，什么时候它在给你编。</p>
+
+<p><strong>一、它不”懂”你，它只是在续写</strong></p>
+
+<p>先说这台”猜字机器”到底怎么转的。</p>
+
+<p>你输入的每个字，模型先会切成一块块叫 <strong>token</strong> 的小碎片。token 不是字，是模型自己的计数单位——英文大约四个字符算一个 token，中文大约一两个汉字算一个 token。所以同样一句话，中文和英文”花的钱”不一样，你喂给它的材料有多少，也是按 token 算的。</p>
+
+<p>切完碎片之后的事，简单得有点反直觉：<strong>它根据已经出现的所有 token，算下一个 token 最可能是哪个。</strong> 不是去查一个标准答案，是给每一个候选词算概率——哪个概率最高，它就输出哪个。然后这个新输出的词，又变成下一轮判断的”已知条件”，接着猜下一个。</p>
+
+<p>你让它写一首诗，它脑子里没有一个叫”诗意”的概念；它只是从读过的海量文字里，学会了”在这种语境下，下一个最该出现的字是什么”。你让它总结一份财报，它不懂”利润”的喜悦，它只学会了”当一串数字后面跟着那个词时，下一个最可能接什么”。</p>
+
+<p>所以它表现出的旁征博引、出口成章，别急着理解成”学识渊博”。它更像一个把人类几乎全部文字都通读过一遍的接龙高手：手速极快、词汇量惊人，但每一步都是在赌。赌得多了，自然比一般人”接得更像”。</p>
+
+<p><strong>二、它为什么总是一本正经地胡说八道？</strong></p>
+
+<p>这是被问得最多的一个问题：AI 都在瞎编，为什么语气还那么确定？</p>
+
+<p>答案就藏在”猜下一个字”这个机制里。它给每个候选词算完概率之后，只告诉你选中的那一个，<strong>从不告诉你这一手的胜率到底是 99% 还是 51%。</strong> 有时候它真的非常确定，有时候只是矮子里拔高个、勉勉强强选了个不太差的——但说出来的语气，永远是”就是这样”。</p>
+
+<p>更要命的是连锁反应：它一旦说错一个字，这个错就成了下一轮推理的”已知条件”，后面全跟着错，而且它自己完全不知道。就像一个在迷宫里赶路的人，第一个岔路口走错了方向，后面每一步都走得信心十足，直到撞了墙才停下来——可撞墙的时候，它已经给你交出了一整篇逻辑通顺、理直气壮的废话。</p>
+
+<p>所以”AI 幻觉”不是某个版本能修掉的小 bug，是这套机制的天生属性：<strong>它不是记错了，它只是赌错了。</strong> 判断它的话能不能信，别只看语气多笃定——凡是涉及事实、数字、引用、合同这类”错一个字就出事”的事，务必拿答案去源头核对一遍。它语气越顺，你越要留个心眼。</p>
+
+<p><strong>三、它的”记忆”是一张工作台，不是仓库</strong></p>
+
+<p>这是全文最重要的一段，也是网上讲得最少的一段。</p>
+
+<p>很多人默认模型什么都记得。真相是：<strong>模型能”看见”的全部东西，就是这次对话里被塞进窗口的那点文字；超出窗口的内容，它一个字都看不到。</strong> 这个窗口叫上下文窗口，就是模型的工作台——不是它的硬盘。</p>
+
+<p>更反常识的还在后面。过去几年，窗口越做越大，从 4K 做到几万、几十万，最新的甚至号称百万 token。听起来像”它的记忆力翻了百倍”，对不对？工程界有句狠话，把这件事一次戳破：<strong>上下文不是仓库，而是工作台。</strong> 因为 token 只是空间——窗口里能摆多少字；模型真正能聚焦多少，由另一件事决定，叫注意力。<strong>窗口可以扩，注意力不会跟着扩。</strong> 你从 1 平米的小工位换到 100 平米的办公室，能同时专心处理的事，还是那么几件。</p>
+
+<p>这不是玄学，是被反复验证过的三个现象：</p>
+
+<ul>
+  <li><strong>中间遗忘</strong>：把一段关键信息放在一大堆文字的正中间，模型明显处理不好；放到最前面或最后面，它就记得很牢。和人开会一样——会议纪要里最容易被人漏掉的，永远是中间那部分。</li>
+  <li><strong>上下文腐烂</strong>：对话聊到二十轮以上，你开头反复叮嘱的那几条规矩，大约十轮之后它就开始”忘”。不是它失忆了，是工作台上后来堆的东西把它挤下去了。</li>
+  <li><strong>注意力稀释</strong>：当真正有用的信息，只占你喂给它全部内容的 5% 时，它能”看见”这份资料，也很容易”看错”。跟你在嘈杂的大厅里找一个人的声音一模一样——有用信号越少，越容易听岔。</li>
+</ul>
+
+<p>这三个现象合起来，就一句话：<strong>它不是一个可以无限往里塞资料的图书馆，而是一张只摆得下当前要紧事的工作台；而且这张台面还会随着对话变长，被新东西一点一点占满。</strong> 窗口再大，台面还是那张台面。</p>
+
+<p><strong>四、既然台面有限，怎么用它才不浪费</strong></p>
+
+<p>知道了它是个这么个东西，用法立刻就变了。给你四条马上能上手的：</p>
+
+<p><strong>第一，把一次重要对话当”摆台面”，别当闲聊。</strong> 开始正事前，把你最想让它在意的目标、规则、背景，用最少的字数放在最前面。塞进去的无关背景越多，等于往工作台上堆杂物——它该盯的那张图纸，反而被埋在底下看不见了。</p>
+
+<p><strong>第二，关键材料别埋在中间。</strong> 给它资料，要么放最前、要么放最后；而且别贪多。与其给它三十份沾边的材料，不如给它五份最准的——信息越集中，它”看错”的概率越低。这是上面”中间遗忘”和”注意力稀释”直接教你的。</p>
+
+<p><strong>第三，长对话要懂得”归档重开”。</strong> 聊了很多轮之后，它会慢慢丢掉开头的约定，这不是它的错，是台面满了。这时候最有效的不是继续往上加新内容，而是先让它把你已经确认的东西总结成几条要点，再拿着这几条要点接着聊——等于把台面清空，只摆新任务需要的几样。</p>
+
+<p><strong>第四，问题问得越具体，它越少瞎编。</strong> 它读过的文字比任何人都多，但你的上下文越模糊，它猜的余地就越大，胡说八道的空间也越大。你把问题问成一个”填空题”，它就只能在空里猜；你把它问成一道”自由发挥的作文题”，它就会给你写一篇。</p>
+
+<p>这四条的本质都是同一件事：<strong>管理好那张工作台上摆了些什么。</strong></p>
+
+<p><strong>五、别再问”它怎么不知道”，改问”我怎么没喂到”</strong></p>
+
+<p>最后给你一个马上能用的判断工具。</p>
+
+<p>下次你觉得 AI “不够聪明”的时候，先别急着怪模型。先看看这次对话里，你真正喂给它的有效信息占多少——如果你前面塞了一堆背景、寒暄、旧话题，那它”变笨”，一半是被你喂出来的。反过来，把台面摆干净、把最相关的资料放在最显眼的位置，你会发现很多你以为”模型能力不够”的时刻，其实是台面没摆对。</p>
+
+<p>一句话总结，值得记下来：<strong>AI 的真实能力，一半在模型里，一半在你喂它的那张工作台上。</strong> 模型决定它能走到多高，上下文决定它这一次能发挥出多少。</p>
+
+<p>所以下次打开聊天框，别急着问。先花两分钟把你手头的资料理一遍，去粗取精，再发给它。你会发现同一个模型，突然就”聪明”了不少——不是它变了，是你终于把台面擦干净了。</p>
+
+        </article>
+        <hr>
+
+        <!-- 
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                        
+                        <h2 id="similar_posts">Similar Posts</h2>
+                        <ul>
+                        
+                        <li class="relatedPost">
+                            <a href="/2026/10/22/AI%E7%BB%99AI%E6%91%86%E5%8F%B0%E9%9D%A2/">AI 不是记性差，是它的“记忆”只有一张工作台那么大
+                            
+                            </a>
+                        </li>
+                        
+                        
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                        
+                        <li class="relatedPost">
+                            <a href="/2026/10/22/AI-token%E6%98%AF%E4%BB%80%E4%B9%88/">用了这么久 AI，你可能不知道它根本不认识“字”——它只认 token
+                            
+                            </a>
+                        </li>
+                        
+                        
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                        
+                        <li class="relatedPost">
+                            <a href="/2026/10/21/Agent%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86/">ChatGPT 会聊天，Agent 会干活——差在哪？
+                            
+                            </a>
+                        </li>
+                        
+                        
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                        
+                        <li class="relatedPost">
+                            <a href="/2026/10/19/AI%E7%A7%9F%E9%87%91%E6%B5%81%E5%90%91/">AI 火成这样，钱到底会流向谁？
+                            
+                            </a>
+                        </li>
+                        
+                        
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+        
+            </ul>
+         -->
+
+        <div class="post-recent">
+    <div class="pre">
+        
+        <p><strong>上一篇</strong> <a href="/2026/10/21/Agent%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86/">ChatGPT 会聊天，Agent 会干活——差在哪？</a></p>
+        
+    </div>
+    <div class="nex">
+
+        
+        <p><strong>下一篇</strong> <a href="/2026/10/22/AI-token%E6%98%AF%E4%BB%80%E4%B9%88/">用了这么久 AI，你可能不知道它根本不认识“字”——它只认 token</a></p>
+        
+    </div>
+</div>
+
+
+        <h2 id="comments">Comments</h2>
+        
+
+
+
+
+
+
+
+
+
+<div id="gitmentContainer"></div>
+<link rel="stylesheet" href="https://imsun.github.io/gitment/style/default.css">
+<script src="https://imsun.github.io/gitment/dist/gitment.browser.js"></script>
+<script>
+    var gitment = new Gitment({
+        id: '2026-10-22 17:00:00 +0800',
+        owner: 'shouhewu',
+        repo: 'gcc2ge_blog_comments',
+        oauth: {
+            client_id: '95558d24dce9ae0d619d',
+            client_secret: '3de0efd0cdbc2227c860d6b711a43410bb8d922d',
+        },
+    });
+    gitment.render('gitmentContainer')
+</script>
+
+
+
+
+
+    </div>
+    <button class="anchor"><i class="fa fa-anchor"></i></button>
+    <div class="right">
+        <div class="wrap">
+
+            <!-- Content -->
+            <div class="side content">
+                <div>
+                    Content
+                </div>
+                <ul id="content-side" class="content-ul">
+                    <!-- 
+                    <li><a href="#similar_posts">Similar Posts</a></li>
+                     -->
+                    <li><a href="#comments">评论</a></li>
+                </ul>
+            </div>
+            <!-- 其他div框放到这里 -->
+            <!-- <div class="side">bbbb</div> -->
+            <!-- <div class="side">
+                <div>
+                    <i class="fa fa-user"></i>
+                    公众号
+                </div>
+                <img width="100%" height="100%" src="/assets/qrcode.jpg">
+            </div> -->
+        </div>
+    </div>
+</div>
+<script>
+/**
+ * target _blank
+ */
+(function() {
+    var aTags = document.querySelectorAll('article a:not([id])')
+    for (var i = 0; i < aTags.length; i++) {
+        aTags[i].setAttribute('target', '_blank')
+    }
+}());
+</script>
+<script src="/js/pageContent.js " charset="utf-8"></script>
+
+
+    <footer class="site-footer">
+
+
+    <div class="wrapper">
+
+        <p class="description">
+             本站记录我区块链之旅的沿途风景！ 
+        </p>
+        <p class="contact">
+            Contact me at: 
+            <a href="https://github.com/gcc2ge" title="GitHub"><i class="fa fa-github" aria-hidden="true"></i></a>  
+            <a href="mailto:1414786333@qq.com" title="email"><i class="fa fa-envelope-o" aria-hidden="true"></i></a>  
+            <a href="http://weibo.com/1735192155" title="Weibo"><i class="fa fa-weibo" aria-hidden="true"></i></a>  
+            <a href="https://www.zhihu.com/people/wu-shou-he" title="Zhihu"><i class="iconfont icon-daoruzhihu"></i></a>  
+            <a href="https://twitter.com/gcc2ge" title="Twitter"><i class="fa fa-twitter" aria-hidden="true"></i></a>  
+            <a href="https://www.facebook.com/wushouhe" title="Facebook"><i class="fa fa-facebook-official" aria-hidden="true"></i></a>   
+            <a href="https://www.linkedin.com/in/gcc2ge" title="LinkedIn"><i class="fa fa-linkedin" aria-hidden="true"></i></a>  
+        </p>
+        <p>
+            本站总访问量<span id="busuanzi_value_site_pv"></span>次，本站访客数<span id="busuanzi_value_site_uv"></span>人次，本文总阅读量<span id="busuanzi_value_page_pv"></span>次
+        </p>
+        <p class="power">
+            <span>
+                Site powered by <a href="https://jekyllrb.com/">Jekyll</a> & <a href="https://pages.github.com/">Github Pages</a>.
+            </span>
+            <span>
+                Theme designed by <a href="https://github.com/gcc2ge">gcc2ge</a>.
+            </span>
+        </p>
+    </div>
+</footer>
+<script async src="https://dn-lbstatics.qbox.me/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+    <div class="back-to-top">
+    <a href="#top" data-scroll>
+        <i class="fa fa-arrow-up" aria-hidden="true"></i>
+    </a>
+</div>
+
+    <script src=" /js/main.js " charset="utf-8"></script>
+    <script src=" /js/smooth-scroll.min.js " charset="utf-8"></script>
+    <!-- <script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script> -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]}});
+    </script>
+    <script type="text/javascript" async src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS_CHTML">
+    </script>
+
+
+    <script type="text/javascript">
+      smoothScroll.init({
+        speed: 500, // Integer. How fast to complete the scroll in milliseconds
+        easing: 'easeInOutCubic', // Easing pattern to use
+        offset: 20, // Integer. How far to offset the scrolling anchor location in pixels
+      });
+    </script>
+    <!-- <script src=" /js/scroll.min.js " charset="utf-8"></script> -->
+  </body>
+
+</html>
