@@ -28,7 +28,6 @@ type: page
 - [solana-aggregator](https://github.com/gcc2ge/solana-aggregator)（Rust）：Solana 流动性聚合与交易执行引擎
 - [pool_sync](https://github.com/gcc2ge/pool_sync)（EVM）：DEX 池状态索引器与链上套利演示
 - [Hyperledger blockchain-explorer](https://github.com/hyperledger/blockchain-explorer)：2017 年起向基金会上游贡献核心功能与可视化
-- 区块链兄弟：2017 年联合创办的区块链技术社区，[blockchainbrother.com](http://www.blockchainbrother.com)
 
 ## 经历
 
