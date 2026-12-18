@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>聚合器把一单拆成八条路，你怎么算清用户到底拿到多少</title>
-    <meta name="description" content="  方法：在单笔交易的 receipt 里累加  为什么中间代币不会冒出来  三个必须处理的盲区  拿到真实输出之后用 DEX 聚合器换币的都知道它会把一笔大额订单拆成多条路径：一部分走 Uniswap，一部分走 Curve，可能再掺一跳跨池中转。拆完之后报价页显示”预计得到 0.05 WBTC”——但用户实际拿...">
+    <meta name="description" content="  方法：在单笔交易的 receipt 里累加  为什么中间代币不会冒出来  三个必须处理的盲区  拿到真实输出之后用 DEX 聚合器换币的都知道它会把一笔大额订单拆成多条路径：一部分走 Uniswap，一部分走 Curve，可能再掺一跳跨池中转。拆完之后报价页显示”预计得到 0.0084 WBTC”——但用户实...">
 
     <link rel="shortcut icon" href="/favicon.ico?111" type="image/x-icon">
     <link rel="icon" href="/favicon.ico?" type="image/x-icon">
@@ -189,15 +189,15 @@
   <li><a href="#拿到真实输出之后" id="markdown-toc-拿到真实输出之后">拿到真实输出之后</a></li>
 </ul>
 
-<p>用 DEX 聚合器换币的都知道它会把一笔大额订单拆成多条路径：一部分走 Uniswap，一部分走 Curve，可能再掺一跳跨池中转。拆完之后报价页显示”预计得到 0.05 WBTC”——但用户<strong>实际</strong>拿到了多少？</p>
+<p>用 DEX 聚合器换币的都知道它会把一笔大额订单拆成多条路径：一部分走 Uniswap，一部分走 Curve，可能再掺一跳跨池中转。拆完之后报价页显示”预计得到 0.0084 WBTC”——但用户<strong>实际</strong>拿到了多少？</p>
 
-<p>这个问题对普通用户无所谓，差零点几个百分点骂一句就完了。但对做交易后端的人来说是个必须精确回答的问题：<strong>对账要它、滑点保护要它、”报价与实际成交偏差”这个核心风控指标也要它。</strong> 而链上数据看起来一团乱麻——一笔交易里几十条 Transfer 事件，中间路径、手续费、返佣混在一起。</p>
+<p>这个问题对普通用户无所谓，差零点几个百分点骂一句就完了。但对做交易后端的人来说是个必须精确回答的问题：<strong>对账要用这个数字，滑点保护（下单时设定的最低所得，低于就当失败）要用它，”报价与实际成交偏差”这个核心风控指标也要它。</strong> 而链上数据看起来一团乱麻——一笔交易里几十条 Transfer 事件，中间路径、手续费、返佣混在一起。</p>
 
 <p>先给结论：<strong>别试图理解交易做了什么，直接算用户地址的资产净变化。</strong> 这个方法叫 Transfer Delta，实现不到 50 行。</p>
 
 <h2 id="方法在单笔交易的-receipt-里累加">方法：在单笔交易的 receipt 里累加</h2>
 
-<p>一笔交易是一个原子上下文——要么全执行要么全回滚。聚合器无论拆多少条路，都发生在这笔交易的内部。于是解析逻辑简单得近乎暴力：</p>
+<p>一笔交易是一个原子上下文——要么全执行要么全回滚。只要聚合器是在这一笔交易里拆路，所有路径就都发生在它的内部。于是解析逻辑简单得近乎暴力。先交代一句背景：交易执行完，节点会返回一份 receipt，里面记录了这笔交易发出的全部事件日志（logs）；每条 log 的 topics[0] 是事件签名的哈希，Transfer 事件的 topics[1]、topics[2] 分别是转出方和接收方，data 是金额。</p>
 
 <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">parse_swap_delta</span><span class="p">(</span><span class="n">tx_receipt</span><span class="p">,</span> <span class="n">user_address</span><span class="p">):</span>
     <span class="n">deltas</span> <span class="o">=</span> <span class="p">{}</span>
@@ -218,40 +218,43 @@
 
 <p>这是这个方法最漂亮的地方。看一笔 USDC → WBTC 经过 ETH 中转的拆单：</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Transfer(user → aggregator, USDC, 1000)     ← 用户参与，记 -1000
-Transfer(aggregator → DEX_1, USDC, 400)     ← 用户不参与，跳过
-Transfer(DEX_1 → aggregator, ETH, 2)        ← 跳过
-Transfer(aggregator → DEX_2, ETH, 2)        ← 跳过
-Transfer(DEX_2 → aggregator, WBTC, 0.05)    ← 跳过
-Transfer(aggregator → user, WBTC, 0.05)     ← 用户参与，记 +0.05
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Transfer(user → aggregator, USDC, 1000)        ← 用户参与，记 -1000
+Transfer(aggregator → DEX_1, USDC, 400)        ← 用户不参与，跳过
+Transfer(DEX_1 → aggregator, ETH, 2)           ← 跳过
+Transfer(aggregator → DEX_2, ETH, 2)           ← 跳过
+Transfer(DEX_2 → aggregator, WBTC, 0.0034)     ← 跳过
+Transfer(aggregator → DEX_3, USDC, 600)        ← 跳过
+Transfer(DEX_3 → aggregator, WBTC, 0.005)      ← 跳过
+Transfer(aggregator → user, WBTC, 0.0084)      ← 用户参与，记 +0.0084
 </code></pre></div></div>
 
-<p>结果：USDC -1000，WBTC +0.05，<strong>ETH 根本不出现在结果里</strong>。</p>
+<p>结果：USDC -1000，WBTC +0.0084，<strong>ETH 根本不出现在结果里</strong>。</p>
 
-<p>原因一句话：中间代币只在聚合器合约内部流转，聚合器对它的净余额变化为零——进多少出多少。用户地址从未持有过它，所以”用户参与的 Transfer”这个过滤条件天然把整个中间层筛掉了。拆单拆八条路也一样：拆 N 次就累加 N 次，净值还是最终值。</p>
+<p>原因一句话：中间代币只在聚合器合约内部流转，聚合器对它的净余额变化为零——进多少出多少。用户地址从未持有过它，所以”用户参与的 Transfer”这个过滤条件天然把整个中间层筛掉了。拆八条路也一样：只有进出用户地址的那几条 Transfer 会被统计，中间环节一律不计。</p>
 
 <h2 id="三个必须处理的盲区">三个必须处理的盲区</h2>
 
 <p>方法简单，但直接上线会翻车，有三个盲区：</p>
 
-<p><strong>原生 ETH 没有 Transfer 事件。</strong> ETH 的转移要么在交易的 <code class="language-plaintext highlighter-rouge">value</code> 字段里，要么以 WETH 的 Deposit/Withdrawal 事件出现。所以解析要补两路：<code class="language-plaintext highlighter-rouge">tx.value</code> 计入 ETH delta，WETH 的 Deposit/Withdrawal 事件映射成 ETH 的进出。</p>
+<p><strong>原生 ETH 没有 Transfer 事件，要分三种情形。</strong> 用户主动转出 ETH，看交易的 <code class="language-plaintext highlighter-rouge">tx.value</code>；走 WETH 包装，看 Deposit/Withdrawal 事件；而合约在内部调用里直接把原生 ETH 打给用户地址，receipt 里既没有事件也不在 <code class="language-plaintext highlighter-rouge">tx.value</code>——完全不可见，需要 <code class="language-plaintext highlighter-rouge">debug_traceTransaction</code> 或前后余额差才能抓到。这也是聚合器普遍绕 WETH 的原因：绕了就有事件可查。</p>
 
-<p><strong>转账不等于交换。</strong> 用户地址参与的 Transfer 里可能混着纯粹的转账（返佣、退款、攻击者的干扰事件）。Delta 方法算出的”付出/收到”要判断哪些构成一次交换，需要结合交易的目标合约——只发给普通地址的转出不能算进成本。</p>
+<p><strong>转账不等于交换。</strong> 用户地址参与的 Transfer 里可能混着与交换无关的转账：成本侧，钱包自动带出的授权转出；收入侧，返佣、退款打到用户地址，会凭空多出一笔”收到”。要判断哪些转账真正构成这次交换，得结合交易的目标合约过滤，不能见 Transfer 就记。</p>
 
-<p><strong>多笔交易一个意图。</strong> 聚合器也可能把一单拆成多笔链上交易提交。单笔交易的原子性只保证单条路径内正确，跨交易要在外层按订单号把多笔的 delta 再合并一次。</p>
+<p><strong>多笔交易一个意图。</strong> 聚合器也可能把一单拆成多笔链上交易提交。单笔交易的 delta 只覆盖这一笔，整单的账要在外层按订单号把多笔 delta 合并。</p>
 
 <h2 id="拿到真实输出之后">拿到真实输出之后</h2>
 
-<p>Transfer Delta 的真正价值不在解析本身，而在它给对账闭环提供了<strong>链上权威事实</strong>：</p>
+<p>算出净变化，下一步就是把它接进对账——链上实际数与内部记录逐笔核对：</p>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>报价说：给你 0.0500 WBTC
-链上说：用户实际 +0.0487 WBTC
-偏差 2.6% &gt; 滑点保护 1% → 报警/拒算这笔报价
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>报价说：给你 0.0084 WBTC
+链上说：用户实际 +0.0082 WBTC
+实际成交率 0.0082/0.0084 ≈ 97.6%，偏差 2.4% &gt; 滑点保护 1%
+→ 报警，并暂停采用该聚合器的报价
 </code></pre></div></div>
 
-<p>从此”实际成交率”这个指标有了可计算的口径，聚合器路由质量、每个 DEX 源的真实滑点、甚至”报价好看执行拉胯”的协议，全部可以从这个数里长出来。</p>
+<p>从此”实际成交率”有了可计算的口径：聚合器的路由质量、每个 DEX 源的真实滑点、哪些协议”报价好看执行拉胯”，都能由这个数算出来。</p>
 
-<p>链上系统做数据解析有个通用原则，这次又验证了一遍：<strong>不要解析意图，要解析事实。</strong> 交易想干什么不重要，用户地址的余额实际怎么变，才是唯一可信的账本。</p>
+<p>这套账的关键，不在理解交易想干什么，而在直接统计用户地址实际进出了什么——前提是上面三个盲区处理干净。</p>
 
         </article>
         <hr>
