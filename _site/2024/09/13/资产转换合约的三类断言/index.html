@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>资产转换合约的三类断言：我用 Foundry 搭测试体系的方法</title>
+    <meta name="description" content="  第一类：守恒断言——转换前后总账必须闭合  第二类：权限与边界断言——转换只能由资产的合法支配者发起  第三类：事件断言——每个状态变化必须留下可对账的痕迹  主网 fork：让池子来当第二个测试者  顺序建议写 ERC-7629 实现（ERC-20 与 ERC-721 互转的统一代币接口）时，测试体系占掉的...">
+
+    <link rel="shortcut icon" href="/favicon.ico?111" type="image/x-icon">
+    <link rel="icon" href="/favicon.ico?" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://at.alicdn.com/t/font_8v3czwksspqlg14i.css">
+    <link rel="stylesheet" href="/css/main.css ">
+    <link rel="canonical" href="https://gcc2ge.github.io/2024/09/13/%E8%B5%84%E4%BA%A7%E8%BD%AC%E6%8D%A2%E5%90%88%E7%BA%A6%E7%9A%84%E4%B8%89%E7%B1%BB%E6%96%AD%E8%A8%80/">
+    <link rel="alternate" type="application/rss+xml" title="gcc2ge" href="https://gcc2ge.github.io/feed.xml ">
+
+
+    <script>
+    // 百度统计代码
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "//hm.baidu.com/hm.js?9af0452214522472f44968f5a652e2f0";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+
+
+    <script>
+    // google analytics
+      (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+      (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+      m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+      })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+      ga('create', 'UA-145440251-1', 'auto');
+      ga('send', 'pageview');
+
+    </script>
+
+
+
+</head>
+
+
+  <body>
+
+    <header id="top">
+    <div class="wrapper">
+        <a href="/" class="brand">gcc2ge</a>
+        <small>区块链 · 后端系统 · AI 工程实践</small>
+        <button id="headerMenu" class="menu"><i class="fa fa-bars"></i></button>
+        <nav id="headerNav">
+            <ul>
+                <li>
+                    
+                    <a href="/">
+                    
+                        <i class="fa fa-home"></i>Home
+                    </a>
+                </li>
+
+                
+                    
+                    <li>
+                        
+                        <a href="/archive/">
+                        
+                            <i class="fa fa-archive"></i>Archives
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/category/">
+                        
+                            <i class="fa fa-th-list"></i>Categories
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/tag/">
+                        
+                            <i class="fa fa-tags"></i>Tags
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/about/">
+                        
+                            <i class="fa fa-heart"></i>About
+                        </a>
+                    </li>
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            </ul>
+        </nav>
+    </div>
+</header>
+
+
+        <div class="page clearfix" post>
+    <div class="left">
+        <h1>资产转换合约的三类断言：我用 Foundry 搭测试体系的方法</h1>
+        <div class="label">
+
+            <div class="label-card">
+                <i class="fa fa-calendar"></i>2024-09-13
+            </div>
+
+            <div class="label-card">
+                <i class="fa fa-user"></i>吴寿鹤
+                
+            </div>
+
+            <div class="label-card">
+                
+            </div>
+
+            <div class="label-card">
+            
+
+
+<!-- <span class="point">•</span> -->
+<span class="categories">
+  <i class="fa fa-th-list"></i>
+  
+    
+        <a href="/category/#链上交易" title="Category: 链上交易" rel="category">链上交易</a>
+    
+  
+
+  <!-- <span class="point">•</span> -->
+</span>
+
+
+            </div>
+
+            <div class="label-card">
+            
+<!-- <span class="point">•</span> -->
+<span class="pageTag">
+  <i class="fa fa-tags"></i>
+  
+    
+        <!--a href="/tag/#Foundry" title="Tag: Foundry" rel="tag">Foundry</a-->
+        <a href="/tag/#Foundry" title="Tag: Foundry" rel="tag">Foundry</a>&nbsp;
+    
+        <!--a href="/tag/#%E6%99%BA%E8%83%BD%E5%90%88%E7%BA%A6" title="Tag: 智能合约" rel="tag">智能合约</a-->
+        <a href="/tag/#智能合约" title="Tag: 智能合约" rel="tag">智能合约</a>&nbsp;
+    
+        <!--a href="/tag/#%E6%B5%8B%E8%AF%95" title="Tag: 测试" rel="tag">测试</a-->
+        <a href="/tag/#测试" title="Tag: 测试" rel="tag">测试</a>&nbsp;
+    
+        <!--a href="/tag/#Solidity" title="Tag: Solidity" rel="tag">Solidity</a-->
+        <a href="/tag/#Solidity" title="Tag: Solidity" rel="tag">Solidity</a>
+    
+  
+
+</span>
+
+            </div>
+
+        </div>
+        <hr>
+        <article itemscope itemtype="http://schema.org/BlogPosting">
+        <ul id="markdown-toc">
+  <li><a href="#第一类守恒断言转换前后总账必须闭合" id="markdown-toc-第一类守恒断言转换前后总账必须闭合">第一类：守恒断言——转换前后总账必须闭合</a></li>
+  <li><a href="#第二类权限与边界断言转换只能由资产的合法支配者发起" id="markdown-toc-第二类权限与边界断言转换只能由资产的合法支配者发起">第二类：权限与边界断言——转换只能由资产的合法支配者发起</a></li>
+  <li><a href="#第三类事件断言每个状态变化必须留下可对账的痕迹" id="markdown-toc-第三类事件断言每个状态变化必须留下可对账的痕迹">第三类：事件断言——每个状态变化必须留下可对账的痕迹</a></li>
+  <li><a href="#主网-fork让池子来当第二个测试者" id="markdown-toc-主网-fork让池子来当第二个测试者">主网 fork：让池子来当第二个测试者</a></li>
+  <li><a href="#顺序建议" id="markdown-toc-顺序建议">顺序建议</a></li>
+</ul>
+
+<p>写 ERC-7629 实现（ERC-20 与 ERC-721 互转的统一代币接口）时，测试体系占掉的时间不比合约本身少。这篇讲方法：<strong>我经手的转换类合约 bug 里，绝大多数属于同一类——账对不上——所以测试体系应该围绕”守恒”来组织，而不是围绕功能点罗列。</strong></p>
+
+<p>转换类合约指一切”资产换形态”的逻辑：FT 合成 NFT、NFT 拆回 FT、代币包装（wETH 这类）、跨链桥的锁定与铸造。它们的共同点：同一份价值在两套账本之间流动。危险也正在这：单看任何一边都自洽，合起来才露馅。</p>
+
+<h2 id="第一类守恒断言转换前后总账必须闭合">第一类：守恒断言——转换前后总账必须闭合</h2>
+
+<p>这是最重要的一类，也是纯功能测试最容易漏掉的。三条不变式（invariant，任意时刻都应成立的性质），用 Foundry 的 invariant testing 让模糊测试器（fuzzer）随机组合调用去攻这三条：</p>
+
+<div class="language-solidity highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// 伪代码。以"锁定"结算模型为例（"销毁"模型的等式口径不同，
+// 先定模型，再写等式）
+// 1. 数量守恒：存入 amount 合成 NFT，该 NFT 拆回，拿到的必须原数
+</span><span class="n">assertEq</span><span class="p">(</span><span class="n">balanceAfterSplit</span><span class="p">,</span> <span class="n">balanceBeforeMint</span><span class="p">);</span>
+
+<span class="c1">// 2. 两侧账本对齐：全部存续 NFT 的可拆分价值之和 == 合约锁定的 FT 总量
+</span><span class="n">assertEq</span><span class="p">(</span><span class="n">sumRedeemableOfAllNfts</span><span class="p">,</span> <span class="n">ftLockedInContract</span><span class="p">);</span>
+
+<span class="c1">// 3. 无主资产为零：合约里不应残留任何 tokenId 都无法主张的余额
+</span><span class="n">assertEq</span><span class="p">(</span><span class="n">contractOrphanBalance</span><span class="p">(),</span> <span class="mi">0</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>功能断言（”调用 X 应该发生 Y”）只验证 happy path 的一条线；守恒断言验证的是<strong>任意路径序列之后</strong>账本仍然平。功能断言只能证明写它那天已覆盖的分支没坏，之后新加的每个函数都不在它的射程里；守恒断言则会自动攻击到它们——合约越大它越值钱。</p>
+
+<h2 id="第二类权限与边界断言转换只能由资产的合法支配者发起">第二类：权限与边界断言——转换只能由资产的合法支配者发起</h2>
+
+<ul>
+  <li>用别人的 tokenId 发起拆分、<code class="language-plaintext highlighter-rouge">approve</code> 之后额度被用到超额、零金额转换、tokenId 不在存在范围内——每一种都要有独立的 revert 断言；</li>
+  <li>回调面必须显式测：转换流程里凡是把控制权交回调用方的位置（类似 <code class="language-plaintext highlighter-rouge">safeTransferFrom</code> 触发的 <code class="language-plaintext highlighter-rouge">onERC721Received</code>），都要用一个”会在回调里重入”的恶意合约测一遍。转换合约天然有”先改哪边账本”的次序问题，次序错了重入就是白拿。</li>
+</ul>
+
+<p>这一类没有捷径，就是把每个外部函数的入口条件穷举一遍。入口参数的校验没有捷径，每个外部函数的条件都要穷举。另有一类坑在存储不在入口：<strong>换算比例的中间量如果存成更小的无符号类型，大额转换会静默截断不报错</strong>，每处换算都要配一条最大值边界用例。</p>
+
+<h2 id="第三类事件断言每个状态变化必须留下可对账的痕迹">第三类：事件断言——每个状态变化必须留下可对账的痕迹</h2>
+
+<p>这类最容易被偷懒，但它是链下系统的生命线：索引器和对账程序全靠事件日志工作，状态改了、事件没发（或者发错参数），链上是对的、链下全错——这种 bug 永远不会在合约自己的测试里爆炸，只在生产对账时爆雷。</p>
+
+<p>具体做法：每个转换函数的测试里，除状态断言外强制配对一条事件断言，参数逐字段核对：</p>
+
+<div class="language-solidity highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">vm</span><span class="p">.</span><span class="n">expectEmit</span><span class="p">(</span><span class="nb">true</span><span class="p">,</span> <span class="nb">true</span><span class="p">,</span> <span class="nb">false</span><span class="p">,</span> <span class="nb">true</span><span class="p">);</span>
+<span class="k">emit</span> <span class="n">ERC20ToERC721</span><span class="p">(</span><span class="n">alice</span><span class="p">,</span> <span class="n">amount</span><span class="p">,</span> <span class="n">tokenId</span><span class="p">);</span>
+<span class="k">contract</span><span class="p">.</span><span class="n">erc20ToERC721</span><span class="p">(</span><span class="n">amount</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>这套流程的第一个检查对象就是我们自己的规范初稿：它里面就有一处事件方向命名错误——NFT 转 FT 的事件沿用了 FT 转 NFT 的名字。事件断言逼着每个事件在测试里被显式声明一次，这种错误藏不住。</p>
+
+<h2 id="主网-fork让池子来当第二个测试者">主网 fork：让池子来当第二个测试者</h2>
+
+<p>ERC-7629 有一个特性没法在空环境里测：NFT 借道流动性池兑换——它依赖真实 DEX 池的价格行为。Foundry 的 <code class="language-plaintext highlighter-rouge">forge test --fork-url &lt;RPC 端点&gt;</code> 解决这个：在分叉出的真实状态上跑完整流程，NFT 合成 FT、进池兑换、换出另一种 FT、再合成 NFT，全程用真实池子结算。外部依赖不参与测试时，测的其实是”我以为外部依赖会怎么表现”；fork 把它变成事实。</p>
+
+<h2 id="顺序建议">顺序建议</h2>
+
+<p>如果给正在写这类合约的人一条落地顺序：<strong>先写守恒测试（哪怕只有三条不变式），再按函数补权限边界，事件断言从第一天就配对写</strong>。守恒测试搭起来最慢但暴露问题最狠，权限测试是体力活，事件断言几乎零成本——不写的唯一原因是没人提醒你它的代价在链下。</p>
+
+        </article>
+        <hr>
+
+        <!-- 
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+         -->
+
+        <div class="post-recent">
+    <div class="pre">
+        
+        <p><strong>上一篇</strong> <a href="/2024/03/15/%E6%88%91%E4%BB%AC%E6%8A%8ANFT%E5%92%8C%E4%BB%A3%E5%B8%81%E5%86%99%E8%BF%9B%E4%BA%86%E5%90%8C%E4%B8%80%E4%B8%AA%E6%A0%87%E5%87%86/">我们把 NFT 和代币写进了同一个接口：EIP-7629 的提案过程</a></p>
+        
+    </div>
+    <div class="nex">
+
+        
+        <p><strong>下一篇</strong> <a href="/2025/03/12/%E9%93%BE%E4%B8%8A%E4%BA%A4%E6%98%93%E4%B8%8D%E8%A7%81%E4%BA%86/">链上交易发出去却“不见了”——一条生产排查树</a></p>
+        
+    </div>
+</div>
+
+
+        <h2 id="comments">Comments</h2>
+        
+
+
+
+
+
+
+
+
+
+<div id="gitmentContainer"></div>
+<link rel="stylesheet" href="https://imsun.github.io/gitment/style/default.css">
+<script src="https://imsun.github.io/gitment/dist/gitment.browser.js"></script>
+<script>
+    var gitment = new Gitment({
+        id: '2024-09-13 17:00:00 +0800',
+        owner: 'shouhewu',
+        repo: 'gcc2ge_blog_comments',
+        oauth: {
+            client_id: '95558d24dce9ae0d619d',
+            client_secret: '3de0efd0cdbc2227c860d6b711a43410bb8d922d',
+        },
+    });
+    gitment.render('gitmentContainer')
+</script>
+
+
+
+
+
+    </div>
+    <button class="anchor"><i class="fa fa-anchor"></i></button>
+    <div class="right">
+        <div class="wrap">
+
+            <!-- Content -->
+            <div class="side content">
+                <div>
+                    Content
+                </div>
+                <ul id="content-side" class="content-ul">
+                    <!--  -->
+                    <li><a href="#comments">评论</a></li>
+                </ul>
+            </div>
+            <!-- 其他div框放到这里 -->
+            <!-- <div class="side">bbbb</div> -->
+            <!-- <div class="side">
+                <div>
+                    <i class="fa fa-user"></i>
+                    公众号
+                </div>
+                <img width="100%" height="100%" src="/assets/qrcode.jpg">
+            </div> -->
+        </div>
+    </div>
+</div>
+<script>
+/**
+ * target _blank
+ */
+(function() {
+    var aTags = document.querySelectorAll('article a:not([id])')
+    for (var i = 0; i < aTags.length; i++) {
+        aTags[i].setAttribute('target', '_blank')
+    }
+}());
+</script>
+<script src="/js/pageContent.js " charset="utf-8"></script>
+
+
+    <footer class="site-footer">
+
+
+    <div class="wrapper">
+
+        <p class="description">
+             本站记录我区块链之旅的沿途风景！ 
+        </p>
+        <p class="contact">
+            Contact me at: 
+            <a href="https://github.com/gcc2ge" title="GitHub"><i class="fa fa-github" aria-hidden="true"></i></a>  
+            <a href="mailto:1414786333@qq.com" title="email"><i class="fa fa-envelope-o" aria-hidden="true"></i></a>  
+            <a href="http://weibo.com/1735192155" title="Weibo"><i class="fa fa-weibo" aria-hidden="true"></i></a>  
+            <a href="https://www.zhihu.com/people/wu-shou-he" title="Zhihu"><i class="iconfont icon-daoruzhihu"></i></a>  
+            <a href="https://twitter.com/gcc2ge" title="Twitter"><i class="fa fa-twitter" aria-hidden="true"></i></a>  
+            <a href="https://www.facebook.com/wushouhe" title="Facebook"><i class="fa fa-facebook-official" aria-hidden="true"></i></a>   
+            <a href="https://www.linkedin.com/in/gcc2ge" title="LinkedIn"><i class="fa fa-linkedin" aria-hidden="true"></i></a>  
+        </p>
+        <p>
+            本站总访问量<span id="busuanzi_value_site_pv"></span>次，本站访客数<span id="busuanzi_value_site_uv"></span>人次，本文总阅读量<span id="busuanzi_value_page_pv"></span>次
+        </p>
+        <p class="power">
+            <span>
+                Site powered by <a href="https://jekyllrb.com/">Jekyll</a> & <a href="https://pages.github.com/">Github Pages</a>.
+            </span>
+            <span>
+                Theme designed by <a href="https://github.com/gcc2ge">gcc2ge</a>.
+            </span>
+        </p>
+    </div>
+</footer>
+<script async src="https://dn-lbstatics.qbox.me/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+    <div class="back-to-top">
+    <a href="#top" data-scroll>
+        <i class="fa fa-arrow-up" aria-hidden="true"></i>
+    </a>
+</div>
+
+    <script src=" /js/main.js " charset="utf-8"></script>
+    <script src=" /js/smooth-scroll.min.js " charset="utf-8"></script>
+    <!-- <script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script> -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]}});
+    </script>
+    <script type="text/javascript" async src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS_CHTML">
+    </script>
+
+
+    <script type="text/javascript">
+      smoothScroll.init({
+        speed: 500, // Integer. How fast to complete the scroll in milliseconds
+        easing: 'easeInOutCubic', // Easing pattern to use
+        offset: 20, // Integer. How far to offset the scrolling anchor location in pixels
+      });
+    </script>
+    <!-- <script src=" /js/scroll.min.js " charset="utf-8"></script> -->
+  </body>
+
+</html>

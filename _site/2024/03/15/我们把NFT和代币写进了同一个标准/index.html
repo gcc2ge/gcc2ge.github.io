@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>我们把 NFT 和代币写进了同一个接口：EIP-7629 的提案过程</title>
+    <meta name="description" content="  为什么要把两种币放进一个接口  接口核心：一个数字，两种含义  最大的坑：balanceOf 被两个标准各占了一次  一点生态观察  现在做到哪了2 月 18 号，我们向以太坊改进提案（EIP）仓库提交了一份标准提案：ERC-7629（提案未定稿前也常被写作 EIP-7629，同一个编号），目标是给 ERC-...">
+
+    <link rel="shortcut icon" href="/favicon.ico?111" type="image/x-icon">
+    <link rel="icon" href="/favicon.ico?" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://at.alicdn.com/t/font_8v3czwksspqlg14i.css">
+    <link rel="stylesheet" href="/css/main.css ">
+    <link rel="canonical" href="https://gcc2ge.github.io/2024/03/15/%E6%88%91%E4%BB%AC%E6%8A%8ANFT%E5%92%8C%E4%BB%A3%E5%B8%81%E5%86%99%E8%BF%9B%E4%BA%86%E5%90%8C%E4%B8%80%E4%B8%AA%E6%A0%87%E5%87%86/">
+    <link rel="alternate" type="application/rss+xml" title="gcc2ge" href="https://gcc2ge.github.io/feed.xml ">
+
+
+    <script>
+    // 百度统计代码
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "//hm.baidu.com/hm.js?9af0452214522472f44968f5a652e2f0";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+
+
+    <script>
+    // google analytics
+      (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+      (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+      m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+      })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+      ga('create', 'UA-145440251-1', 'auto');
+      ga('send', 'pageview');
+
+    </script>
+
+
+
+</head>
+
+
+  <body>
+
+    <header id="top">
+    <div class="wrapper">
+        <a href="/" class="brand">gcc2ge</a>
+        <small>区块链 · 后端系统 · AI 工程实践</small>
+        <button id="headerMenu" class="menu"><i class="fa fa-bars"></i></button>
+        <nav id="headerNav">
+            <ul>
+                <li>
+                    
+                    <a href="/">
+                    
+                        <i class="fa fa-home"></i>Home
+                    </a>
+                </li>
+
+                
+                    
+                    <li>
+                        
+                        <a href="/archive/">
+                        
+                            <i class="fa fa-archive"></i>Archives
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/category/">
+                        
+                            <i class="fa fa-th-list"></i>Categories
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/tag/">
+                        
+                            <i class="fa fa-tags"></i>Tags
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/about/">
+                        
+                            <i class="fa fa-heart"></i>About
+                        </a>
+                    </li>
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            </ul>
+        </nav>
+    </div>
+</header>
+
+
+        <div class="page clearfix" post>
+    <div class="left">
+        <h1>我们把 NFT 和代币写进了同一个接口：EIP-7629 的提案过程</h1>
+        <div class="label">
+
+            <div class="label-card">
+                <i class="fa fa-calendar"></i>2024-03-15
+            </div>
+
+            <div class="label-card">
+                <i class="fa fa-user"></i>吴寿鹤
+                
+            </div>
+
+            <div class="label-card">
+                
+            </div>
+
+            <div class="label-card">
+            
+
+
+<!-- <span class="point">•</span> -->
+<span class="categories">
+  <i class="fa fa-th-list"></i>
+  
+    
+        <a href="/category/#链上交易" title="Category: 链上交易" rel="category">链上交易</a>
+    
+  
+
+  <!-- <span class="point">•</span> -->
+</span>
+
+
+            </div>
+
+            <div class="label-card">
+            
+<!-- <span class="point">•</span> -->
+<span class="pageTag">
+  <i class="fa fa-tags"></i>
+  
+    
+        <!--a href="/tag/#EIP" title="Tag: EIP" rel="tag">EIP</a-->
+        <a href="/tag/#EIP" title="Tag: EIP" rel="tag">EIP</a>&nbsp;
+    
+        <!--a href="/tag/#ERC721" title="Tag: ERC721" rel="tag">ERC721</a-->
+        <a href="/tag/#ERC721" title="Tag: ERC721" rel="tag">ERC721</a>&nbsp;
+    
+        <!--a href="/tag/#ERC20" title="Tag: ERC20" rel="tag">ERC20</a-->
+        <a href="/tag/#ERC20" title="Tag: ERC20" rel="tag">ERC20</a>&nbsp;
+    
+        <!--a href="/tag/#%E5%8D%8F%E8%AE%AE%E6%A0%87%E5%87%86" title="Tag: 协议标准" rel="tag">协议标准</a-->
+        <a href="/tag/#协议标准" title="Tag: 协议标准" rel="tag">协议标准</a>&nbsp;
+    
+        <!--a href="/tag/#Solidity" title="Tag: Solidity" rel="tag">Solidity</a-->
+        <a href="/tag/#Solidity" title="Tag: Solidity" rel="tag">Solidity</a>
+    
+  
+
+</span>
+
+            </div>
+
+        </div>
+        <hr>
+        <article itemscope itemtype="http://schema.org/BlogPosting">
+        <ul id="markdown-toc">
+  <li><a href="#为什么要把两种币放进一个接口" id="markdown-toc-为什么要把两种币放进一个接口">为什么要把两种币放进一个接口</a></li>
+  <li><a href="#接口核心一个数字两种含义" id="markdown-toc-接口核心一个数字两种含义">接口核心：一个数字，两种含义</a></li>
+  <li><a href="#最大的坑balanceof-被两个标准各占了一次" id="markdown-toc-最大的坑balanceof-被两个标准各占了一次">最大的坑：<code class="language-plaintext highlighter-rouge">balanceOf</code> 被两个标准各占了一次</a></li>
+  <li><a href="#一点生态观察" id="markdown-toc-一点生态观察">一点生态观察</a></li>
+  <li><a href="#现在做到哪了" id="markdown-toc-现在做到哪了">现在做到哪了</a></li>
+</ul>
+
+<p>2 月 18 号，我们向以太坊改进提案（EIP）仓库提交了一份标准提案：ERC-7629（提案未定稿前也常被写作 EIP-7629，同一个编号），目标是给 ERC-20（同质化代币）和 ERC-721（NFT）定义一套统一的代币接口，现在它的状态是 Draft（草案，评审中）。这篇文章讲三件事：为什么需要它、接口长什么样、以及写标准这件事里我始料未及的最大工作量——和既有接口的冲突。</p>
+
+<h2 id="为什么要把两种币放进一个接口">为什么要把两种币放进一个接口</h2>
+
+<p>做 PFP 类项目（profile picture，头像类 NFT）时撞上的问题很具体：NFT 有独特性但流动性差——挂到交易市场等成交，是”一件件卖”的模式；ERC-20 有流动性但没有个体差异。很多资产其实两者都想要：一张图既想作为唯一的 NFT 存在（收藏、上链确权），又想能拆成份额进流动性池被随时买卖。</p>
+
+<p>现有的做法是两套合约各写一遍、用桥接函数手工同步，转换规则全靠业务方自己约定——每个项目一套私有协议，钱包和交易所每接一个都要重新开发。我们要做的事就是把”存 NFT、拆成代币、合成回 NFT、共用池子流动性”这个已经反复出现的模式，标准化成一套公共接口。</p>
+
+<h2 id="接口核心一个数字两种含义">接口核心：一个数字，两种含义</h2>
+
+<p>最有代表性的两个设计决定：</p>
+
+<p><strong>一、转换函数成对出现。</strong> <code class="language-plaintext highlighter-rouge">erc20ToERC721</code> 把一段代币数量按预设比例合成一个 NFT，<code class="language-plaintext highlighter-rouge">erc721ToERC20</code> 反向拆分回代币。转换规则和换算比例写进合约查询接口，任何钱包都能先问清楚再操作，而不是靠文档。</p>
+
+<p><strong>二、<code class="language-plaintext highlighter-rouge">approve</code> 和 <code class="language-plaintext highlighter-rouge">transferFrom</code> 用同一个参数位承载两种含义。</strong> 传入的数字是数量还是 tokenId，由合约按登记在案的资产形态判断。这样上层应用调用转账时不需要先分辨”我手里这个资产是 FT 还是 NFT”——统一接口的”统一”就体现在这里。代价也在这里：两个数字空间的边界怎么划，是这套设计里评审盯得最紧、规范至今仍在打磨的部分。</p>
+
+<p>统一接口还带来一个直接的好处：NFT 可以借道代币的流动性。NFT_A 想换 NFT_B，只要各自能拆成对应的 FT，而 FT_A/FT_B 在 DEX（去中心化交易所）上有池子，两跳就完成直接兑换——NFT 不用逐个挂单等待买家，池子里有多少流动性就能成交多少。</p>
+
+<h2 id="最大的坑balanceof-被两个标准各占了一次">最大的坑：<code class="language-plaintext highlighter-rouge">balanceOf</code> 被两个标准各占了一次</h2>
+
+<p>写接口设计文档时我以为主要工作是设计转换逻辑，实际最大的工作量在这里：ERC-20 和 ERC-721 两个标准里都有 <code class="language-plaintext highlighter-rouge">balanceOf</code>，但含义完全不同——一个数数量，一个数持有的 NFT 件数。塞进同一个合约，这两个函数签名冲突，无法共存。</p>
+
+<p>ERC-7629 的选择是拆开：<code class="language-plaintext highlighter-rouge">erc20BalanceOf</code> / <code class="language-plaintext highlighter-rouge">erc20TotalSupply</code> 查代币侧，<code class="language-plaintext highlighter-rouge">erc721BalanceOf</code> / <code class="language-plaintext highlighter-rouge">erc721TotalSupply</code> 查 NFT 侧，再加一个 <code class="language-plaintext highlighter-rouge">owned(owner)</code> 列出某地址持有的全部 tokenId。这个选择的代价我们很清楚：<strong>凡是只认识标准 <code class="language-plaintext highlighter-rouge">balanceOf</code> 的通用工具——钱包、区块浏览器、聚合器——对这个合约都是盲的</strong>，必须适配新接口才能正确显示余额。这也是评审意见里被讨论最多的兼容性问题：有人主张收回通用函数、用泛化 <code class="language-plaintext highlighter-rouge">balanceOf</code> 自己消歧，那等于把刚拆开的歧义重新请回来。</p>
+
+<p>没有完美答案，这是一次明确的取舍：要”一个合约两种形态可互转”，就要付”通用工具失明”的学费。标准里能做的，是把两种形态的视图接口定义得足够清楚，让适配成本可预期。</p>
+
+<h2 id="一点生态观察">一点生态观察</h2>
+
+<p>有意思的是时间线：我们提交三天后（2 月 21 日），另一组作者提出了 ERC-7631，方向是”两个独立合约互链同步”——和 ERC-7629 的”单合约统一接口”正好是同一需求的两种架构解。几天之内两个独立提案撞向同一个问题，我倾向于把这读成信号：FT/NFT 融合是真实且普遍的需求，剩下的只是解法竞争。标准的全部意义就在于此——与其每个项目发明一套私有协议，不如把争论公开放在一个编号下面。</p>
+
+<h2 id="现在做到哪了">现在做到哪了</h2>
+
+<p>提案之外，配套工程在做：合约实现、测试网部署、以及一个把转换流程封装好的 SDK。测试体系怎么搭——尤其是转换类合约”账目守恒”怎么测——会单独写一篇。标准本身还在 Draft 阶段，接口细节大概率会随评审意见修改，想引用的开发者请以仓库最新版本为准。</p>
+
+        </article>
+        <hr>
+
+        <!-- 
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+         -->
+
+        <div class="post-recent">
+    <div class="pre">
+        
+        <p><strong>上一篇</strong> <a href="/2022/06/01/IBC%E5%8D%8F%E8%AE%AE%E4%BB%8B%E7%BB%8D/">IBC协议介绍</a></p>
+        
+    </div>
+    <div class="nex">
+
+        
+        <p><strong>下一篇</strong> <a href="/2024/09/13/%E8%B5%84%E4%BA%A7%E8%BD%AC%E6%8D%A2%E5%90%88%E7%BA%A6%E7%9A%84%E4%B8%89%E7%B1%BB%E6%96%AD%E8%A8%80/">资产转换合约的三类断言：我用 Foundry 搭测试体系的方法</a></p>
+        
+    </div>
+</div>
+
+
+        <h2 id="comments">Comments</h2>
+        
+
+
+
+
+
+
+
+
+
+<div id="gitmentContainer"></div>
+<link rel="stylesheet" href="https://imsun.github.io/gitment/style/default.css">
+<script src="https://imsun.github.io/gitment/dist/gitment.browser.js"></script>
+<script>
+    var gitment = new Gitment({
+        id: '2024-03-15 17:00:00 +0800',
+        owner: 'shouhewu',
+        repo: 'gcc2ge_blog_comments',
+        oauth: {
+            client_id: '95558d24dce9ae0d619d',
+            client_secret: '3de0efd0cdbc2227c860d6b711a43410bb8d922d',
+        },
+    });
+    gitment.render('gitmentContainer')
+</script>
+
+
+
+
+
+    </div>
+    <button class="anchor"><i class="fa fa-anchor"></i></button>
+    <div class="right">
+        <div class="wrap">
+
+            <!-- Content -->
+            <div class="side content">
+                <div>
+                    Content
+                </div>
+                <ul id="content-side" class="content-ul">
+                    <!--  -->
+                    <li><a href="#comments">评论</a></li>
+                </ul>
+            </div>
+            <!-- 其他div框放到这里 -->
+            <!-- <div class="side">bbbb</div> -->
+            <!-- <div class="side">
+                <div>
+                    <i class="fa fa-user"></i>
+                    公众号
+                </div>
+                <img width="100%" height="100%" src="/assets/qrcode.jpg">
+            </div> -->
+        </div>
+    </div>
+</div>
+<script>
+/**
+ * target _blank
+ */
+(function() {
+    var aTags = document.querySelectorAll('article a:not([id])')
+    for (var i = 0; i < aTags.length; i++) {
+        aTags[i].setAttribute('target', '_blank')
+    }
+}());
+</script>
+<script src="/js/pageContent.js " charset="utf-8"></script>
+
+
+    <footer class="site-footer">
+
+
+    <div class="wrapper">
+
+        <p class="description">
+             本站记录我区块链之旅的沿途风景！ 
+        </p>
+        <p class="contact">
+            Contact me at: 
+            <a href="https://github.com/gcc2ge" title="GitHub"><i class="fa fa-github" aria-hidden="true"></i></a>  
+            <a href="mailto:1414786333@qq.com" title="email"><i class="fa fa-envelope-o" aria-hidden="true"></i></a>  
+            <a href="http://weibo.com/1735192155" title="Weibo"><i class="fa fa-weibo" aria-hidden="true"></i></a>  
+            <a href="https://www.zhihu.com/people/wu-shou-he" title="Zhihu"><i class="iconfont icon-daoruzhihu"></i></a>  
+            <a href="https://twitter.com/gcc2ge" title="Twitter"><i class="fa fa-twitter" aria-hidden="true"></i></a>  
+            <a href="https://www.facebook.com/wushouhe" title="Facebook"><i class="fa fa-facebook-official" aria-hidden="true"></i></a>   
+            <a href="https://www.linkedin.com/in/gcc2ge" title="LinkedIn"><i class="fa fa-linkedin" aria-hidden="true"></i></a>  
+        </p>
+        <p>
+            本站总访问量<span id="busuanzi_value_site_pv"></span>次，本站访客数<span id="busuanzi_value_site_uv"></span>人次，本文总阅读量<span id="busuanzi_value_page_pv"></span>次
+        </p>
+        <p class="power">
+            <span>
+                Site powered by <a href="https://jekyllrb.com/">Jekyll</a> & <a href="https://pages.github.com/">Github Pages</a>.
+            </span>
+            <span>
+                Theme designed by <a href="https://github.com/gcc2ge">gcc2ge</a>.
+            </span>
+        </p>
+    </div>
+</footer>
+<script async src="https://dn-lbstatics.qbox.me/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+    <div class="back-to-top">
+    <a href="#top" data-scroll>
+        <i class="fa fa-arrow-up" aria-hidden="true"></i>
+    </a>
+</div>
+
+    <script src=" /js/main.js " charset="utf-8"></script>
+    <script src=" /js/smooth-scroll.min.js " charset="utf-8"></script>
+    <!-- <script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script> -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]}});
+    </script>
+    <script type="text/javascript" async src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS_CHTML">
+    </script>
+
+
+    <script type="text/javascript">
+      smoothScroll.init({
+        speed: 500, // Integer. How fast to complete the scroll in milliseconds
+        easing: 'easeInOutCubic', // Easing pattern to use
+        offset: 20, // Integer. How far to offset the scrolling anchor location in pixels
+      });
+    </script>
+    <!-- <script src=" /js/scroll.min.js " charset="utf-8"></script> -->
+  </body>
+
+</html>

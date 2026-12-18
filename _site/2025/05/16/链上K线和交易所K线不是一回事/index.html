@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>链上 K 线和交易所 K 线不是一回事：低流动性币的三根刺</title>
+    <meta name="description" content="  刺一：K 线可能根本没有成交  刺二：同一个币，N 个池子，N 条”正确”的 K 线  刺三：K 线的尾巴会被链重写  管道的形状做多资产行情系统时，最容易犯的假设是：K 线就是 K 线，数据源换一个又能怎样。链上行情和交易所行情确实长得一样——开盘、最高、最低、收盘、成交量五个数——但生产它们的东西完全不同...">
+
+    <link rel="shortcut icon" href="/favicon.ico?111" type="image/x-icon">
+    <link rel="icon" href="/favicon.ico?" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://at.alicdn.com/t/font_8v3czwksspqlg14i.css">
+    <link rel="stylesheet" href="/css/main.css ">
+    <link rel="canonical" href="https://gcc2ge.github.io/2025/05/16/%E9%93%BE%E4%B8%8AK%E7%BA%BF%E5%92%8C%E4%BA%A4%E6%98%93%E6%89%80K%E7%BA%BF%E4%B8%8D%E6%98%AF%E4%B8%80%E5%9B%9E%E4%BA%8B/">
+    <link rel="alternate" type="application/rss+xml" title="gcc2ge" href="https://gcc2ge.github.io/feed.xml ">
+
+
+    <script>
+    // 百度统计代码
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "//hm.baidu.com/hm.js?9af0452214522472f44968f5a652e2f0";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+
+
+    <script>
+    // google analytics
+      (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+      (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+      m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+      })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+      ga('create', 'UA-145440251-1', 'auto');
+      ga('send', 'pageview');
+
+    </script>
+
+
+
+</head>
+
+
+  <body>
+
+    <header id="top">
+    <div class="wrapper">
+        <a href="/" class="brand">gcc2ge</a>
+        <small>区块链 · 后端系统 · AI 工程实践</small>
+        <button id="headerMenu" class="menu"><i class="fa fa-bars"></i></button>
+        <nav id="headerNav">
+            <ul>
+                <li>
+                    
+                    <a href="/">
+                    
+                        <i class="fa fa-home"></i>Home
+                    </a>
+                </li>
+
+                
+                    
+                    <li>
+                        
+                        <a href="/archive/">
+                        
+                            <i class="fa fa-archive"></i>Archives
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/category/">
+                        
+                            <i class="fa fa-th-list"></i>Categories
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/tag/">
+                        
+                            <i class="fa fa-tags"></i>Tags
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/about/">
+                        
+                            <i class="fa fa-heart"></i>About
+                        </a>
+                    </li>
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            </ul>
+        </nav>
+    </div>
+</header>
+
+
+        <div class="page clearfix" post>
+    <div class="left">
+        <h1>链上 K 线和交易所 K 线不是一回事：低流动性币的三根刺</h1>
+        <div class="label">
+
+            <div class="label-card">
+                <i class="fa fa-calendar"></i>2025-05-16
+            </div>
+
+            <div class="label-card">
+                <i class="fa fa-user"></i>吴寿鹤
+                
+            </div>
+
+            <div class="label-card">
+                
+            </div>
+
+            <div class="label-card">
+            
+
+
+<!-- <span class="point">•</span> -->
+<span class="categories">
+  <i class="fa fa-th-list"></i>
+  
+    
+        <a href="/category/#链上交易" title="Category: 链上交易" rel="category">链上交易</a>
+    
+  
+
+  <!-- <span class="point">•</span> -->
+</span>
+
+
+            </div>
+
+            <div class="label-card">
+            
+<!-- <span class="point">•</span> -->
+<span class="pageTag">
+  <i class="fa fa-tags"></i>
+  
+    
+        <!--a href="/tag/#%E6%95%B0%E6%8D%AE%E7%B4%A2%E5%BC%95" title="Tag: 数据索引" rel="tag">数据索引</a-->
+        <a href="/tag/#数据索引" title="Tag: 数据索引" rel="tag">数据索引</a>&nbsp;
+    
+        <!--a href="/tag/#K%E7%BA%BF" title="Tag: K线" rel="tag">K线</a-->
+        <a href="/tag/#K线" title="Tag: K线" rel="tag">K线</a>&nbsp;
+    
+        <!--a href="/tag/#AMM" title="Tag: AMM" rel="tag">AMM</a-->
+        <a href="/tag/#AMM" title="Tag: AMM" rel="tag">AMM</a>&nbsp;
+    
+        <!--a href="/tag/#%E4%BA%8B%E4%BB%B6%E9%A9%B1%E5%8A%A8" title="Tag: 事件驱动" rel="tag">事件驱动</a-->
+        <a href="/tag/#事件驱动" title="Tag: 事件驱动" rel="tag">事件驱动</a>
+    
+  
+
+</span>
+
+            </div>
+
+        </div>
+        <hr>
+        <article itemscope itemtype="http://schema.org/BlogPosting">
+        <ul id="markdown-toc">
+  <li><a href="#刺一k-线可能根本没有成交" id="markdown-toc-刺一k-线可能根本没有成交">刺一：K 线可能根本没有成交</a></li>
+  <li><a href="#刺二同一个币n-个池子n-条正确的-k-线" id="markdown-toc-刺二同一个币n-个池子n-条正确的-k-线">刺二：同一个币，N 个池子，N 条”正确”的 K 线</a></li>
+  <li><a href="#刺三k-线的尾巴会被链重写" id="markdown-toc-刺三k-线的尾巴会被链重写">刺三：K 线的尾巴会被链重写</a></li>
+  <li><a href="#管道的形状" id="markdown-toc-管道的形状">管道的形状</a></li>
+</ul>
+
+<p>做多资产行情系统时，最容易犯的假设是：K 线就是 K 线，数据源换一个又能怎样。链上行情和交易所行情确实长得一样——开盘、最高、最低、收盘、成交量五个数——但生产它们的东西完全不同：交易所的 K 线来自<strong>撮合引擎的成交价序列</strong>，链上 K 线来自<strong>事件日志与池子状态的聚合</strong>。我们在做链上数据索引时，在这个差异上被扎了三次，每次都是一根独立的刺。</p>
+
+<h2 id="刺一k-线可能根本没有成交">刺一：K 线可能根本没有成交</h2>
+
+<p>交易所里哪怕再冷门的币，做市商挂着买卖盘，撮合引擎对每个时间窗口都有报价可取。链上低流动性池子没有这个保底：一个 1 分钟的 K 线窗口里可能一笔 swap 都没有——没有成交，就没有”成交价序列”可言。</p>
+
+<p>这时候照搬交易所逻辑（取窗口内最后一笔成交价当收盘价）会造出一条长期横着的假线：连续几十根 K 线停在同一个价格。但”没有成交”不等于”价格没变”——链上价格由池子储备量的比值决定，没有 swap、只有加撤流动性的区块，这个价格照样在动。最后一笔成交价是一个不断过期的报价：它描述”过去某有人成交时是什么价”，不是”你现在出手是什么价”。链上价格与成交是两件事，这是和交易所模型最根本的分岔。</p>
+
+<p>我们的处理：K 线的价格来源用<strong>池子状态</strong>而不是成交价——每个区块打包时按池子的储备量算出即时价格（constant product 池就是两个储备量的比值），窗口内取这些瞬时价格的开/高/低/收；成交量单独统计，允许为零。冷币的线因此仍然在动，反映的是”如果有人现在交易，会是什么价”。</p>
+
+<h2 id="刺二同一个币n-个池子n-条正确的-k-线">刺二：同一个币，N 个池子，N 条”正确”的 K 线</h2>
+
+<p>交易所里一个交易对一个价格。链上一个代币可能同时在十几个 DEX 有好几个池子，每个池子价格都不一样——问”这个币现在多少钱”本身是个歧义问题。</p>
+
+<p>所以行情管道必须先回答：<strong>这根 K 线以哪个池子为准？</strong> 可选口径：主池（流动性最大的那个）、多池流动性加权、或者干脆只做交易对级别的线、把选池子的决定权留给上游路由。没有哪个口径是对的，但接口上必须写明用的是哪个——用户拿 A 池的 K 线去判断 B 池的实际滑点，亏钱的是他，被骂的是产品。</p>
+
+<p>顺带一提：池子本身的状态也要当一等数据订阅，而不只是 K 线的原料。储备量、LP 份额总量（LP，liquidity provider，给池子供流动性的人持有的凭证）、手续费开关，这些变了 K 线口径就得重算——把”行情”和”行情所依附的池子状态”混成一张表，后面拆分会很痛。</p>
+
+<h2 id="刺三k-线的尾巴会被链重写">刺三：K 线的尾巴会被链重写</h2>
+
+<p>交易所成交流水不可回滚；链上会 reorg（区块重组）——你以为已经落定的最近几个区块可能整段作废重排。如果 K 线聚合器严格”窗口关闭即定稿”，reorg 一来就会出现两种事故：定稿的 K 线突然改了，或者被丢弃区块里的交易残留在已定稿的窗口里对不上账。</p>
+
+<p>处理原则：<strong>把”可变窗口”当成接口的显式属性</strong>。每个 K 线流带两个水位——最新聚合到的区块高度、以及安全深度（超过这个高度的窗口才视为定稿）；尾巴上若干根 K 线永远标记为”仍可修订”，订正时整窗重算而不是打补丁。订阅端拿到的更新里包含水位信息，展示层自己决定画虚线还是直接丢弃尾巴。</p>
+
+<h2 id="管道的形状">管道的形状</h2>
+
+<p>把三根刺的处理合起来，管道是很标准的块驱动流式结构，每一步幂等：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>新区块订阅 → 池子事件过滤（add/remove liquidity、swap、参数变更）
+          → 池子状态更新（快照 + 增量）
+          → 时间窗口聚合（按池子分别出线，带水位）
+          → 推送订阅端（新增 / 修订两种消息）
+</code></pre></div></div>
+
+<p>两个工程要求从这张图里直接长出来：<strong>每一级都能从任意区块重放</strong>（新接入的池子要补历史数据，线上事故要回头重算，重放是唯一的修正手段）；<strong>聚合和推送解耦</strong>（修订消息的存在意味着下游必须容忍同一窗口被更新多次，这一点没设计好，前端的线会跳来跳去）。</p>
+
+<p>交易所行情系统做熟了的人，第一次做链上行情最该改的习惯就一个：别再假设”每个窗口都有成交、每个币只有一个价、落定的数据不会变”。这三条在链上全都不成立，而 K 线只是这条分岔路上最先撞到的一根刺——发单链路上的坑我之前写过（《链上交易发出去却”不见了”》），对账怎么从事件日志里算，后面专门有一篇。</p>
+
+        </article>
+        <hr>
+
+        <!-- 
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                        
+                        <h2 id="similar_posts">Similar Posts</h2>
+                        <ul>
+                        
+                        <li class="relatedPost">
+                            <a href="/2025/07/18/meme%E5%B8%81%E4%B8%8B%E5%8D%95%E5%89%8D%E7%9A%84%E4%BA%94%E9%81%93%E6%A3%80%E6%9F%A5/">Meme 币下单之前，风控要先替用户回答五个问题
+                            
+                            </a>
+                        </li>
+                        
+                        
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+        
+            </ul>
+         -->
+
+        <div class="post-recent">
+    <div class="pre">
+        
+        <p><strong>上一篇</strong> <a href="/2025/03/12/%E9%93%BE%E4%B8%8A%E4%BA%A4%E6%98%93%E4%B8%8D%E8%A7%81%E4%BA%86/">链上交易发出去却“不见了”——一条生产排查树</a></p>
+        
+    </div>
+    <div class="nex">
+
+        
+        <p><strong>下一篇</strong> <a href="/2025/07/18/meme%E5%B8%81%E4%B8%8B%E5%8D%95%E5%89%8D%E7%9A%84%E4%BA%94%E9%81%93%E6%A3%80%E6%9F%A5/">Meme 币下单之前，风控要先替用户回答五个问题</a></p>
+        
+    </div>
+</div>
+
+
+        <h2 id="comments">Comments</h2>
+        
+
+
+
+
+
+
+
+
+
+<div id="gitmentContainer"></div>
+<link rel="stylesheet" href="https://imsun.github.io/gitment/style/default.css">
+<script src="https://imsun.github.io/gitment/dist/gitment.browser.js"></script>
+<script>
+    var gitment = new Gitment({
+        id: '2025-05-16 17:00:00 +0800',
+        owner: 'shouhewu',
+        repo: 'gcc2ge_blog_comments',
+        oauth: {
+            client_id: '95558d24dce9ae0d619d',
+            client_secret: '3de0efd0cdbc2227c860d6b711a43410bb8d922d',
+        },
+    });
+    gitment.render('gitmentContainer')
+</script>
+
+
+
+
+
+    </div>
+    <button class="anchor"><i class="fa fa-anchor"></i></button>
+    <div class="right">
+        <div class="wrap">
+
+            <!-- Content -->
+            <div class="side content">
+                <div>
+                    Content
+                </div>
+                <ul id="content-side" class="content-ul">
+                    <!-- 
+                    <li><a href="#similar_posts">Similar Posts</a></li>
+                     -->
+                    <li><a href="#comments">评论</a></li>
+                </ul>
+            </div>
+            <!-- 其他div框放到这里 -->
+            <!-- <div class="side">bbbb</div> -->
+            <!-- <div class="side">
+                <div>
+                    <i class="fa fa-user"></i>
+                    公众号
+                </div>
+                <img width="100%" height="100%" src="/assets/qrcode.jpg">
+            </div> -->
+        </div>
+    </div>
+</div>
+<script>
+/**
+ * target _blank
+ */
+(function() {
+    var aTags = document.querySelectorAll('article a:not([id])')
+    for (var i = 0; i < aTags.length; i++) {
+        aTags[i].setAttribute('target', '_blank')
+    }
+}());
+</script>
+<script src="/js/pageContent.js " charset="utf-8"></script>
+
+
+    <footer class="site-footer">
+
+
+    <div class="wrapper">
+
+        <p class="description">
+             本站记录我区块链之旅的沿途风景！ 
+        </p>
+        <p class="contact">
+            Contact me at: 
+            <a href="https://github.com/gcc2ge" title="GitHub"><i class="fa fa-github" aria-hidden="true"></i></a>  
+            <a href="mailto:1414786333@qq.com" title="email"><i class="fa fa-envelope-o" aria-hidden="true"></i></a>  
+            <a href="http://weibo.com/1735192155" title="Weibo"><i class="fa fa-weibo" aria-hidden="true"></i></a>  
+            <a href="https://www.zhihu.com/people/wu-shou-he" title="Zhihu"><i class="iconfont icon-daoruzhihu"></i></a>  
+            <a href="https://twitter.com/gcc2ge" title="Twitter"><i class="fa fa-twitter" aria-hidden="true"></i></a>  
+            <a href="https://www.facebook.com/wushouhe" title="Facebook"><i class="fa fa-facebook-official" aria-hidden="true"></i></a>   
+            <a href="https://www.linkedin.com/in/gcc2ge" title="LinkedIn"><i class="fa fa-linkedin" aria-hidden="true"></i></a>  
+        </p>
+        <p>
+            本站总访问量<span id="busuanzi_value_site_pv"></span>次，本站访客数<span id="busuanzi_value_site_uv"></span>人次，本文总阅读量<span id="busuanzi_value_page_pv"></span>次
+        </p>
+        <p class="power">
+            <span>
+                Site powered by <a href="https://jekyllrb.com/">Jekyll</a> & <a href="https://pages.github.com/">Github Pages</a>.
+            </span>
+            <span>
+                Theme designed by <a href="https://github.com/gcc2ge">gcc2ge</a>.
+            </span>
+        </p>
+    </div>
+</footer>
+<script async src="https://dn-lbstatics.qbox.me/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+    <div class="back-to-top">
+    <a href="#top" data-scroll>
+        <i class="fa fa-arrow-up" aria-hidden="true"></i>
+    </a>
+</div>
+
+    <script src=" /js/main.js " charset="utf-8"></script>
+    <script src=" /js/smooth-scroll.min.js " charset="utf-8"></script>
+    <!-- <script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script> -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]}});
+    </script>
+    <script type="text/javascript" async src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS_CHTML">
+    </script>
+
+
+    <script type="text/javascript">
+      smoothScroll.init({
+        speed: 500, // Integer. How fast to complete the scroll in milliseconds
+        easing: 'easeInOutCubic', // Easing pattern to use
+        offset: 20, // Integer. How far to offset the scrolling anchor location in pixels
+      });
+    </script>
+    <!-- <script src=" /js/scroll.min.js " charset="utf-8"></script> -->
+  </body>
+
+</html>
