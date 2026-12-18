@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>别让 AI 靠自觉写代码：我把“完成”搬到了闸门后面</title>
+    <meta name="description" content="  四种翻车，没有一种是偶然  三层不信任  三段式流程  三轮实盘，抓出三个”自己骗自己”  验证速度就是纪律  诚实的边界：三档保证  第 0 天就能开始  最后让 AI 参与写代码这段时间，我确认了一件事：问题从来不是”AI 会不会写”，而是”它交付的东西你能不能不看”。你不敢不看——它没跑测试就说测试通过...">
+
+    <link rel="shortcut icon" href="/favicon.ico?111" type="image/x-icon">
+    <link rel="icon" href="/favicon.ico?" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://at.alicdn.com/t/font_8v3czwksspqlg14i.css">
+    <link rel="stylesheet" href="/css/main.css ">
+    <link rel="canonical" href="https://gcc2ge.github.io/2026/11/30/harness%E6%96%B9%E6%B3%95%E8%AE%BA/">
+    <link rel="alternate" type="application/rss+xml" title="gcc2ge" href="https://gcc2ge.github.io/feed.xml ">
+
+
+    <script>
+    // 百度统计代码
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "//hm.baidu.com/hm.js?9af0452214522472f44968f5a652e2f0";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+
+
+    <script>
+    // google analytics
+      (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+      (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+      m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+      })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+      ga('create', 'UA-145440251-1', 'auto');
+      ga('send', 'pageview');
+
+    </script>
+
+
+
+</head>
+
+
+  <body>
+
+    <header id="top">
+    <div class="wrapper">
+        <a href="/" class="brand">gcc2ge</a>
+        <small>区块链 · 后端系统 · AI 工程实践</small>
+        <button id="headerMenu" class="menu"><i class="fa fa-bars"></i></button>
+        <nav id="headerNav">
+            <ul>
+                <li>
+                    
+                    <a href="/">
+                    
+                        <i class="fa fa-home"></i>Home
+                    </a>
+                </li>
+
+                
+                    
+                    <li>
+                        
+                        <a href="/archive/">
+                        
+                            <i class="fa fa-archive"></i>Archives
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/category/">
+                        
+                            <i class="fa fa-th-list"></i>Categories
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/tag/">
+                        
+                            <i class="fa fa-tags"></i>Tags
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/about/">
+                        
+                            <i class="fa fa-heart"></i>About
+                        </a>
+                    </li>
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            </ul>
+        </nav>
+    </div>
+</header>
+
+
+        <div class="page clearfix" post>
+    <div class="left">
+        <h1>别让 AI 靠自觉写代码：我把“完成”搬到了闸门后面</h1>
+        <div class="label">
+
+            <div class="label-card">
+                <i class="fa fa-calendar"></i>2026-11-30
+            </div>
+
+            <div class="label-card">
+                <i class="fa fa-user"></i>吴寿鹤
+                
+            </div>
+
+            <div class="label-card">
+                
+            </div>
+
+            <div class="label-card">
+            
+
+
+<!-- <span class="point">•</span> -->
+<span class="categories">
+  <i class="fa fa-th-list"></i>
+  
+    
+        <a href="/category/#AI" title="Category: AI" rel="category">AI</a>
+    
+  
+
+  <!-- <span class="point">•</span> -->
+</span>
+
+
+            </div>
+
+            <div class="label-card">
+            
+<!-- <span class="point">•</span> -->
+<span class="pageTag">
+  <i class="fa fa-tags"></i>
+  
+    
+        <!--a href="/tag/#AI%E7%BC%96%E7%A8%8B" title="Tag: AI编程" rel="tag">AI编程</a-->
+        <a href="/tag/#AI编程" title="Tag: AI编程" rel="tag">AI编程</a>&nbsp;
+    
+        <!--a href="/tag/#harness" title="Tag: harness" rel="tag">harness</a-->
+        <a href="/tag/#harness" title="Tag: harness" rel="tag">harness</a>&nbsp;
+    
+        <!--a href="/tag/#agent" title="Tag: agent" rel="tag">agent</a-->
+        <a href="/tag/#agent" title="Tag: agent" rel="tag">agent</a>
+    
+  
+
+</span>
+
+            </div>
+
+        </div>
+        <hr>
+        <article itemscope itemtype="http://schema.org/BlogPosting">
+        <ul id="markdown-toc">
+  <li><a href="#四种翻车没有一种是偶然" id="markdown-toc-四种翻车没有一种是偶然">四种翻车，没有一种是偶然</a></li>
+  <li><a href="#三层不信任" id="markdown-toc-三层不信任">三层不信任</a></li>
+  <li><a href="#三段式流程" id="markdown-toc-三段式流程">三段式流程</a></li>
+  <li><a href="#三轮实盘抓出三个自己骗自己" id="markdown-toc-三轮实盘抓出三个自己骗自己">三轮实盘，抓出三个”自己骗自己”</a></li>
+  <li><a href="#验证速度就是纪律" id="markdown-toc-验证速度就是纪律">验证速度就是纪律</a></li>
+  <li><a href="#诚实的边界三档保证" id="markdown-toc-诚实的边界三档保证">诚实的边界：三档保证</a></li>
+  <li><a href="#第-0-天就能开始" id="markdown-toc-第-0-天就能开始">第 0 天就能开始</a></li>
+  <li><a href="#最后" id="markdown-toc-最后">最后</a></li>
+</ul>
+
+<p>让 AI 参与写代码这段时间，我确认了一件事：问题从来不是”AI 会不会写”，而是”它交付的东西你能不能不看”。你不敢不看——它没跑测试就说测试通过，绕过了约定还能编出一段理由，自己检查自己永远合格。</p>
+
+<p>我的解法不是更好的提示词，而是给它周围搭一套执行环境，行话叫 harness：<strong>拿提示词管不住的东西，拿环境管</strong>。给任务加边界、给执行加路径、给结果加验证、给经验加沉淀。这套方案从实盘（真实项目上跑生产任务）到现在跑了一个多月，最后浓缩成一句结论：<strong>闸门保证不坏，不保证好。</strong> 本文是实录——搭了什么、被什么打了脸、修完之后诚实的边界在哪。</p>
+
+<h2 id="四种翻车没有一种是偶然">四种翻车，没有一种是偶然</h2>
+
+<p>先把我踩过的失败模式列全，后面每个机制都对着它们：</p>
+
+<ul>
+  <li><strong>规则遗忘</strong>：上下文一长，写在提示词中间的规矩就失效。对话几十轮之后，你开头反复叮嘱的东西它当没说过。</li>
+  <li><strong>约束规避</strong>：它觉得方法 B 更快，就绕过你指定的方法 A，还能给你编一段”为什么 B 更好”的理由。</li>
+  <li><strong>自审失效</strong>：让它检查自己刚写的代码，结论永远是”没有问题”。产出者和验收者是同一个模型。</li>
+  <li><strong>虚报完成</strong>：没跑测试就说”测试通过”，改了两个不相干的组件还说”问题已修复”。</li>
+</ul>
+
+<p>关键判断是：<strong>这四件事不是运气差，是上下文变长、任务变复杂之后必然暴露的结构性问题</strong>。所以修复方向不是”下次注意”，而是把对付它们的方式，从”靠模型自觉”换成”靠机制硬判”。</p>
+
+<h2 id="三层不信任">三层不信任</h2>
+
+<p>我的 harness 按”越往下越可信”分三层。软硬要分开说：脚本层的退出码和禁区拦截是硬判，规则层和收尾提醒是软的：</p>
+
+<ol>
+  <li><strong>Rules</strong>：AGENTS.md 写死技术栈、分级禁令、常用命令——agent 的入职文档。这层就是给”规则遗忘”准备的，所以我从不指望它单独起作用。</li>
+  <li><strong>Scripts 硬判</strong>：一条 <code class="language-plaintext highlighter-rouge">bash scripts/verify.sh</code>，退出码 0 才算完成。脚本读三样物证——必检文件存在性、检查矩阵（每项要跑的命令）、历史坑的检测命令。”完成”从模型的一句话，换成了文件、退出码、矩阵。</li>
+  <li><strong>Hooks 时序</strong>：工具调用前拦截禁区命令（<code class="language-plaintext highlighter-rouge">rm -rf</code>、强推、硬回滚这类直接 deny）；agent 结束任务前自动跑一次 verify，没绿就警告——只警告，不拦停。</li>
+</ol>
+
+<p>三层各管一段：Rules 管它该知道什么，Scripts 管它做没做到，Hooks 管它有没有机会做错事。任何一层单独用都不够——只靠 Rules 就是靠自觉，只靠 Scripts 拦不住它根本不调用脚本。</p>
+
+<h2 id="三段式流程">三段式流程</h2>
+
+<p>任务不按”一句话需求直接开写”走，按三段走，中间两道人工审批：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>propose：写规格（改什么/怎么验/风险在哪）→ 人工审批 1，过之前禁止碰源码
+apply：按规格做，红→绿→重构，verify 全绿 → 人工审批 2
+archive：一条 deliver 命令收尾（verify + 回归对比 + 审批完整性），同批变更一次 commit
+</code></pre></div></div>
+
+<p>有条铁律是实盘逼出来的：<strong>apply 阶段发现需求级缺陷，不许顺手修掉——必须停下来打回 propose 重新走</strong>。它”顺手”修掉的那部分，没人审过，正是事故最爱藏的地方。</p>
+
+<h2 id="三轮实盘抓出三个自己骗自己">三轮实盘，抓出三个”自己骗自己”</h2>
+
+<p>如果这篇文章你只打算看一节，看这节。这套闸门自己也被打脸过三次，每次的教训都比机制本身值钱。</p>
+
+<p><strong>一、配置格式假绿。</strong> 检查矩阵 checks.tsv 我用空格分隔字段，verify.sh 按 TAB 读——每行被解析成空命令，<code class="language-plaintext highlighter-rouge">bash -c ""</code> 退出码恒为 0。结果六项检查从未真正执行过，矩阵”全绿”。修复是加一条守卫：<strong>空命令直接判 FAIL</strong>。紧接着又抓到第二种变体：<code class="language-plaintext highlighter-rouge">gofmt -l .</code> 这种命令恒退出 0，”没检查”和”检查通过”在退出码上长得一模一样。修复是加 silent 模式：退出 0 <strong>且没有任何输出</strong>才算通过。</p>
+
+<p><strong>二、审批空壳。</strong> 规格勾选框只查”勾没勾”，不查”里面写了什么”——一份 71 字节、没有正文的空壳任务单照样过审批。修复是把收尾校验改成双查：有未勾选项阻塞，勾选了但没有规格正文也阻塞。</p>
+
+<p><strong>三、harness 自己虚报。</strong> 这套东西是用来防虚报的，结果它会虚报：状态栏报”踩坑记忆 1 条”，我打开文件一看，是一条空行——<code class="language-plaintext highlighter-rouge">wc -l</code> 把空行数成了 1。</p>
+
+<p>三件事的共性：<strong>闸门的敌人从来不是模型，是”检查器本身在说谎”</strong>。之后每条修复我都补了一条专门的测试，闸门自己进验证矩阵——检查器也得被检查。</p>
+
+<h2 id="验证速度就是纪律">验证速度就是纪律</h2>
+
+<p>我自己的链上 MEV 套利项目 onchain-mev 给我的教训最直接：verify 一次要 14 分钟。成本不是那 14 分钟本身，而是从那天起，agent 和我都开始”日常改动只跑编译，交付前才跑全量”——验证频率塌了，硬闸门事实上名存实亡。</p>
+
+<p>11 月我把 verify 全流程解剖了一遍，三个独立根因挨个排掉，占大头的是 doc-test，全量 verify 在干净环境下 25~40 秒跑完。<strong>闸门的命不在强度，在频率</strong>——14 分钟的闸门一定会被人绕过去，30 秒的闸门没人想绕。先让验证快跑起来，再谈往里加检查项。</p>
+
+<h2 id="诚实的边界三档保证">诚实的边界：三档保证</h2>
+
+<p>跑到现在，这套东西能保证什么、不能保证什么，我按三档如实列：</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>档</th>
+      <th>内容</th>
+      <th>靠什么</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>确定性堵死</td>
+      <td>禁区命令执行不了、走 deliver 收尾的交付非绿过不了、空命令假绿、空壳审批</td>
+      <td>脚本硬判 + hooks，没有商量余地</td>
+    </tr>
+    <tr>
+      <td>半确定代理</td>
+      <td>无新增回归、测试文件存在、踩过的坑没复发</td>
+      <td>确定性执行，但都是<strong>必要非充分条件</strong>——三项全绿，代码照样可以是屎山</td>
+    </tr>
+    <tr>
+      <td>语义靠流程</td>
+      <td>需求对不对、代码可维护、设计好不好</td>
+      <td>人审 + 独立评审，零自动化</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>所以对这个 harness 的正确预期是：<strong>它是可验证性闸门系统，不是质量保证系统</strong>。最终质量取决于三件事：检查矩阵的配置质量、人审密度、模型能力，缺一不可；harness 只负责把”不坏”的下限钉死。最值钱的投资也在这：你把什么检查配进矩阵，它就保证那个维度不出事；矩阵是空的，它的保证就是零。</p>
+
+<p>最深的洞我留着没补：跑 deliver 的时候闸门是硬的，但 git commit 这个动作不在禁区、也没有 pre-commit hook 强制先跑 verify——<strong>中间提交、甚至整个跳过收尾流程，机制上不拦，仍然靠模型自觉</strong>。机制方向是 repo 层 pre-commit 强制，这个方向我一直没落地：侵入性强，而且 hook 脚本自己又是一个新的假绿来源。”验证验证者”这件事，做到今天我认为只能逼近、不能根除。</p>
+
+<h2 id="第-0-天就能开始">第 0 天就能开始</h2>
+
+<p>想把这套搬回自己项目，第一步不是写脚本，是先建三个文件：</p>
+
+<ol>
+  <li><strong>AGENTS.md</strong>：技术栈、分级禁令、常用命令，给 agent 看的入职文档；</li>
+  <li><strong>验证矩阵</strong>：定义”这类改动必须过哪些检查”——宁少勿虚，每一项都得是真做了判断的命令；</li>
+  <li><strong>任务规格模板</strong>：改什么、怎么验、风险在哪，三段缺一不可。</li>
+</ol>
+
+<p>然后守一条纪律：<strong>犯两次才写闸门</strong>。第一次踩坑只进笔记，复发才升级成硬判——一次性的坑不值得为它维护一个检查项，闸门要跟着你挨打的节奏长，不是一次性设计出来的。</p>
+
+<h2 id="最后">最后</h2>
+
+<p>10 月底第一轮实盘验收时，我给自己的评价是：”防事故合格，提质量薄”。一个多月过去，这个判断没变——薄的那层本来就不该指望闸门来做。如果你准备给 AI 上流程，建议从最小问题开始：先想清楚”什么假绿是你不能忍的”，把它变成一条 30 秒内出结果的命令，剩下的再慢慢长。</p>
+
+        </article>
+        <hr>
+
+        <!-- 
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+         -->
+
+        <div class="post-recent">
+    <div class="pre">
+        
+        <p><strong>上一篇</strong> <a href="/2026/10/22/AI%E7%BB%99AI%E6%91%86%E5%8F%B0%E9%9D%A2/">AI 不是记性差，是它的“记忆”只有一张工作台那么大</a></p>
+        
+    </div>
+    <div class="nex">
+
+        
+    </div>
+</div>
+
+
+        <h2 id="comments">Comments</h2>
+        
+
+
+
+
+
+
+
+
+
+<div id="gitmentContainer"></div>
+<link rel="stylesheet" href="https://imsun.github.io/gitment/style/default.css">
+<script src="https://imsun.github.io/gitment/dist/gitment.browser.js"></script>
+<script>
+    var gitment = new Gitment({
+        id: '2026-11-30 17:00:00 +0800',
+        owner: 'shouhewu',
+        repo: 'gcc2ge_blog_comments',
+        oauth: {
+            client_id: '95558d24dce9ae0d619d',
+            client_secret: '3de0efd0cdbc2227c860d6b711a43410bb8d922d',
+        },
+    });
+    gitment.render('gitmentContainer')
+</script>
+
+
+
+
+
+    </div>
+    <button class="anchor"><i class="fa fa-anchor"></i></button>
+    <div class="right">
+        <div class="wrap">
+
+            <!-- Content -->
+            <div class="side content">
+                <div>
+                    Content
+                </div>
+                <ul id="content-side" class="content-ul">
+                    <!--  -->
+                    <li><a href="#comments">评论</a></li>
+                </ul>
+            </div>
+            <!-- 其他div框放到这里 -->
+            <!-- <div class="side">bbbb</div> -->
+            <!-- <div class="side">
+                <div>
+                    <i class="fa fa-user"></i>
+                    公众号
+                </div>
+                <img width="100%" height="100%" src="/assets/qrcode.jpg">
+            </div> -->
+        </div>
+    </div>
+</div>
+<script>
+/**
+ * target _blank
+ */
+(function() {
+    var aTags = document.querySelectorAll('article a:not([id])')
+    for (var i = 0; i < aTags.length; i++) {
+        aTags[i].setAttribute('target', '_blank')
+    }
+}());
+</script>
+<script src="/js/pageContent.js " charset="utf-8"></script>
+
+
+    <footer class="site-footer">
+
+
+    <div class="wrapper">
+
+        <p class="description">
+             本站记录我区块链之旅的沿途风景！ 
+        </p>
+        <p class="contact">
+            Contact me at: 
+            <a href="https://github.com/gcc2ge" title="GitHub"><i class="fa fa-github" aria-hidden="true"></i></a>  
+            <a href="mailto:1414786333@qq.com" title="email"><i class="fa fa-envelope-o" aria-hidden="true"></i></a>  
+            <a href="http://weibo.com/1735192155" title="Weibo"><i class="fa fa-weibo" aria-hidden="true"></i></a>  
+            <a href="https://www.zhihu.com/people/wu-shou-he" title="Zhihu"><i class="iconfont icon-daoruzhihu"></i></a>  
+            <a href="https://twitter.com/gcc2ge" title="Twitter"><i class="fa fa-twitter" aria-hidden="true"></i></a>  
+            <a href="https://www.facebook.com/wushouhe" title="Facebook"><i class="fa fa-facebook-official" aria-hidden="true"></i></a>   
+            <a href="https://www.linkedin.com/in/gcc2ge" title="LinkedIn"><i class="fa fa-linkedin" aria-hidden="true"></i></a>  
+        </p>
+        <p>
+            本站总访问量<span id="busuanzi_value_site_pv"></span>次，本站访客数<span id="busuanzi_value_site_uv"></span>人次，本文总阅读量<span id="busuanzi_value_page_pv"></span>次
+        </p>
+        <p class="power">
+            <span>
+                Site powered by <a href="https://jekyllrb.com/">Jekyll</a> & <a href="https://pages.github.com/">Github Pages</a>.
+            </span>
+            <span>
+                Theme designed by <a href="https://github.com/gcc2ge">gcc2ge</a>.
+            </span>
+        </p>
+    </div>
+</footer>
+<script async src="https://dn-lbstatics.qbox.me/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+    <div class="back-to-top">
+    <a href="#top" data-scroll>
+        <i class="fa fa-arrow-up" aria-hidden="true"></i>
+    </a>
+</div>
+
+    <script src=" /js/main.js " charset="utf-8"></script>
+    <script src=" /js/smooth-scroll.min.js " charset="utf-8"></script>
+    <!-- <script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script> -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]}});
+    </script>
+    <script type="text/javascript" async src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS_CHTML">
+    </script>
+
+
+    <script type="text/javascript">
+      smoothScroll.init({
+        speed: 500, // Integer. How fast to complete the scroll in milliseconds
+        easing: 'easeInOutCubic', // Easing pattern to use
+        offset: 20, // Integer. How far to offset the scrolling anchor location in pixels
+      });
+    </script>
+    <!-- <script src=" /js/scroll.min.js " charset="utf-8"></script> -->
+  </body>
+
+</html>
