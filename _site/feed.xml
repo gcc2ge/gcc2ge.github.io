@@ -5,440 +5,9 @@
     <description></description>
     <link>https://gcc2ge.github.io/</link>
     <atom:link href="https://gcc2ge.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-    <pubDate>Fri, 18 Dec 2026 12:07:14 +0800</pubDate>
-    <lastBuildDate>Fri, 18 Dec 2026 12:07:14 +0800</lastBuildDate>
+    <pubDate>Fri, 18 Dec 2026 12:11:08 +0800</pubDate>
+    <lastBuildDate>Fri, 18 Dec 2026 12:11:08 +0800</lastBuildDate>
     <generator>Jekyll v4.2.2</generator>
-    
-      <item>
-        <title>邮箱登录的钱包，私钥切成三片：一片在你手机，两片在 Privy 服务器</title>
-        <description>
-你刚用邮箱登录了一个新 app，两秒钟钱包就创建好了。就在这两秒里，你的私钥被切成三片：一片留在你手机，两片进了 Privy 的服务器。这笔资产还安全吗？
-
-三个疑问，多数人问到这里就停了，因为没人把答案讲清楚。这篇以 Privy 为例拆到底，分六段，每段一个”疑问 + 解答”。看完你心里会有底。
-
-&lt;strong&gt;一、私钥是在服务器上生成的吗？&lt;/strong&gt;
-
-不是。在你浏览器的 iframe 里。
-
-首次登录时，Privy 的 SDK 在你的页面里注入一个隔离的 iframe，在 iframe 内创建 wallet entropy（钱包熵，私钥的种子），随即 Shamir 秘密分享切成三片。两个”不是”要记牢：不是服务器云端生成的；也不在你的页面里，而在 Privy 的 iframe 沙箱——你的页面脚本根本碰不到它。有点像在别人的办公室里开保险柜，房间你进不去，只有店员在操作。
-
-&lt;strong&gt;技术纵深&lt;/strong&gt;：wallet entropy 是私钥的种子；Shamir 分片是把 entropy 藏进一条多项式（2-of-3 用 f(z)=a₁z+σ），完整熵只在 iframe 内存里存在一瞬间，切完立即销毁。
-
-但完整熵闪现过。记住这点，后文要回来。
-
-&lt;strong&gt;二、三片切完，各自去哪？&lt;/strong&gt;
-
-一片留你设备，两片去了服务商。
-
-&lt;ul&gt;
-  &lt;li&gt;Device 片 → 加密存 iframe 的 localStorage，唯一留在你侧的一片&lt;/li&gt;
-  &lt;li&gt;Auth 片 → iframe 内加密后发 Privy backend&lt;/li&gt;
-  &lt;li&gt;Recovery 片 → 按配置三模式之一（下节展开）&lt;/li&gt;
-&lt;/ul&gt;
-
-打个比方：一张藏宝图切成三块，一块贴在你家墙上，两块存在银行的保险柜里。平时你拿家里那块配银行任意一块，就能拼出藏宝图。那两块属于你，但保管权在银行手里——区别只在于，这家”银行”同时是你登录账号的发卡行，它知道你的所有转账。
-
-&lt;strong&gt;三、远程怎么备份？&lt;/strong&gt;
-
-答案藏在一个细节里：钥匙的钥匙，从哪来。
-
-Auth 片加密存 Privy backend，按你的唯一身份 ID（DID）定位取回，每次签名取回解密、用完重新加密回传，中间的临时密钥 KEK 用完即毁、不落地。
-
-Recovery 片三模式，分野其实就是 KEK 从哪来：
-&lt;ul&gt;
-  &lt;li&gt;&lt;strong&gt;Default&lt;/strong&gt;：CSPRNG 随机生成 KEK，存 backend，KEK 临时留 iframe&lt;/li&gt;
-  &lt;li&gt;&lt;strong&gt;Password&lt;/strong&gt;：登录时设密码，从密码派生 KEK&lt;/li&gt;
-  &lt;li&gt;&lt;strong&gt;Cloud&lt;/strong&gt;：加密 share 存你云盘，登录云账号取回，iframe 本地解密&lt;/li&gt;
-&lt;/ul&gt;
-
-你可能会问：默认模式下 KEK 也在后端，那不等于把主钥匙也给了银行？——问得好。这正是第五节要讲的。
-
-&lt;strong&gt;四、中间怎么通信？——锁死在 iframe 里&lt;/strong&gt;
-
-所有私钥操作，你正在用的 app 一行代码都摸不到。
-
-Privy 不注入 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;window.ethereum&lt;/code&gt;（传统钱包的做法），而是隔离在 iframe 里，你的应用经 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;useWallets()&lt;/code&gt; hook 走消息通道拿结果。整条链路分三段：
-
-身份链路：Web2 登录 → 授权码发 backend → 向 Web2 平台换 access token → 验证身份取 DID → 用 DID+App ID+session+过期时间生成 Privy Access Token → 发应用作登录凭证（默认存 localStorage，可切 HttpOnly cookie 防 XSS）。
-
-签名链路：iframe 取回加密 Device+Auth 两片 → 临时 KEK 解密 → 重建 entropy → 派生私钥签名 → 私钥立即丢弃 → Auth 片重新加密回传。
-
-新设备链路：新设备没 Device 片 → 登录验证身份取 DID → backend 给 Auth+Recovery 两片 → 重建 entropy → 重新切成全新三片（fresh coefficients）→ 加密存储。前向保密意味着新旧分片完全无关，像搬了一次家，你丢的那台旧设备拿着旧地图，也找不到新家在哪。
-
-&lt;strong&gt;五、细思极恐：能重建你钱包的两片，都在 Privy 手里&lt;/strong&gt;
-
-把上面的信息拼起来，结论让很多人不舒服：&lt;strong&gt;默认配置下，能重建你钱包的两片都在 Privy 后端&lt;/strong&gt;。
-
-2-of-3 的意思是任意两片可重建。Auth 片在后端，默认 Recovery 片也在后端，你手里只有 Device 一片。Privy 后端自己就握着凑够重建阈值的两片。分片跨的是技术边界，不必然跨利益边界。
-
-所以这套架构的真实安全上限是两条：你的登录凭证强不强（邮箱/Apple ID 被黑，等于从正门进来），以及 Privy 后端可信不可信。谁握着那两片，谁就握着钥匙。密码学的分片，在这两条路径上都不产生额外阻力。
-
-&lt;strong&gt;六、和 passkey 什么关系？——一个管门，一个管钥匙碎片&lt;/strong&gt;
-
-passkey 管准入，SSS 分片管保管，两个正交，各管一层。
-
-把钱包安全拆三环节：准入（凭什么证明是你）、保管（密钥碎片放哪）、账户能力（能做什么）。passkey 管准入——你按指纹、刷脸，认证器在硬件里签一条断言，证明”这是本人发起的请求”。SSS 分片管保管——entropy 切三片分散。一个回答门开不开，一个回答钥匙碎片藏哪。像写字楼的感应门和楼里的保险柜：门禁卡管你进不进门，保险柜管钱锁在哪个柜，两把钥匙各管各的。
-
-&lt;strong&gt;技术纵深&lt;/strong&gt;：passkey 在 Privy 里是登录因子和设备锚点，不是链上签名者。passkey 的密钥是 ECDSA P-256 曲线，和 EVM 原生的 secp256k1 不兼容，直连链上签名要经 WebAuthn.sol 桥接；链上签名走的是重建的 entropy 派生私钥。厂商把 passkey 和 MPC 说成”二选一”是营销话术，实际可组合——passkey 甚至能当第二因素强化准入。
-
-三件事，拿去就能用：一，问服务商手里有几片，别数总共有几片——默认配置下 Privy 手里就有两片；二，问登录服务能否独自重建密钥，对应”重建窗口”和”永不重建”两个档次；三，把 passkey 当门、分片当保险柜，两个都审，别混着看。
-
-&lt;strong&gt;诚实标注&lt;/strong&gt;：以上基于 Privy 官方文档和第三方开发者 Yvaine 的实践笔记整理，未经独立密码学审计。另有一点值得留意：Privy 端上 2-of-3 模型与服务端 TEE 2-of-2 模型并存，官方资料未说明两者适用场景，集成前值得确认你拿到的是哪套。
-</description>
-        <pubDate>Fri, 23 Oct 2026 01:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2026/10/23/Privy%E6%97%A0%E7%A7%81%E9%92%A5%E9%92%B1%E5%8C%85%E5%85%A8%E9%93%BE%E8%B7%AF/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2026/10/23/Privy%E6%97%A0%E7%A7%81%E9%92%A5%E9%92%B1%E5%8C%85%E5%85%A8%E9%93%BE%E8%B7%AF/</guid>
-        
-        <category>钱包</category>
-        
-        <category>嵌入式钱包</category>
-        
-        
-        <category>钱包</category>
-        
-      </item>
-    
-      <item>
-        <title>你 app 里那个“邮箱登录就有钱包”的按钮，背后是 Privy 的两个子系统</title>
-        <description>
-你的 app 上线了”邮箱登录就有钱包”：用户两秒注册，钱包自动创建，转账走原生界面。这个按钮背后是 Privy 在跑两套系统——认证管登录，钱包管私钥，各干各的。这篇把工作原理讲全：登录、创建、签名、换设备，四件事怎么串起来。
-
-&lt;strong&gt;一、Privy 做两件事：认证 + 钱包，两套子系统&lt;/strong&gt;
-
-很多集成者以为 Privy 只是个”登录 SDK”。不是。它同时干两件完全不同的事。
-
-第一件是认证：邮箱、Google、Twitter 这些 Web2 登录方式，Privy 帮你接，登录完发你一个 token，证明”你是谁”。
-
-第二件是钱包：它在你用户的浏览器里创建链上钱包，私钥分片保管，签名在隔离环境里完成。
-
-两套系统用同一个身份 ID 串起来，但逻辑上完全独立。你可以只接认证不接钱包（很多传统 app 就是这么干的），也可以只接钱包（那就得自己搞登录）。记住这个分野，后面每一件事都是”这个动作发生在哪个子系统”。
-
-&lt;strong&gt;二、登录那件事：从 Web2 登录到 Privy Access Token&lt;/strong&gt;
-
-用户在 app 里点”用 Google 登录”，Privy 后台走一条固定链路。
-
-你登录一次，Privy 会向 Google 要你的身份，验证通过后给你一个唯一的 ID（叫 DID），再用这个 ID 配上 app、会话、过期时间，签发一张访问令牌发回你的 app。后面每一次钱包操作，都靠这张令牌证明你是谁。令牌默认存浏览器本地，也能配成 HttpOnly cookie——那种 JS 读不到的存储，防脚本偷。
-
-这条路里最值得拎出来讲的是那个 DID。你登录之后的所有东西都挂在它底下：用户资料、Auth 分片、Recovery 分片。身份一致、跨设备找回、分片定位，全凭这一个 ID 串起来。我一开始看 Privy 文档，最绕的就是这个点——以为它只是普通登录，其实它是整套系统的索引。
-
-&lt;strong&gt;三、钱包创建那件事：iframe 里切私钥&lt;/strong&gt;
-
-这是最容易被误读的一步。钱包不是”Privy 在服务器上给你造了个钱包再发下来”——是在用户浏览器的隔离 iframe 里现场造的。
-
-首次登录时，Privy 的 SDK 在页面里注入一个隔离 iframe，就在这个 iframe 里现场创建钱包的种子（wallet entropy），随即切成三片，各奔东西：
-
-&lt;ul&gt;
-  &lt;li&gt;Device 片 → 加密存在 iframe 的 localStorage，唯一留在用户侧的一片&lt;/li&gt;
-  &lt;li&gt;Auth 片 → 加密后发给 Privy 后端，按你的 DID 定位取回&lt;/li&gt;
-  &lt;li&gt;Recovery 片 → 三模式。默认是 Privy 自己生成一个临时密钥把分片加密、密钥放后端；你也能改成一个密码，靠密码解开；还有第三种，把加密分片丢进你自己的云盘，用时取回来&lt;/li&gt;
-&lt;/ul&gt;
-
-记住一个限定：完整种子只在 iframe 内存里存在一瞬间，切完立即销毁。你钱包的私钥，从不以完整形态落地。
-
-钱包真正的秘密不是私钥本身，而是这颗种子——私钥是它长出来的。2-of-3 的意思是任意两片就能把种子拼回去。记住这个 2-of-3，后面每段聊安全都绕不开它。
-
-&lt;strong&gt;四、签名那件事：端上执行模型&lt;/strong&gt;
-
-用户点”确认转账”那一刻，私钥操作在你浏览器的 iframe 里完成，你正在用的 app 一行代码都摸不到。
-
-签名这一下，你可以跟着走一遍：iframe 先从本地和后端各取回加密的 Device、Auth 两片，用一个临时密钥解开，这个密钥用完就毁；然后拼回种子、长出私钥，签完名私钥当场丢弃；最后 Auth 分片重新加密，送回后端。整套动作在 iframe 里一口气完成。
-
-这套做法有个名字，叫”端上执行模型”。意思是私钥始终没离开过 iframe 这个沙箱，你的 app 只是通过一个接口拿到交易结果——能看到结果，看不到私钥。传统钱包把私钥暴露给页面，它不这么干。
-
-&lt;strong&gt;五、换设备那件事：前向保密&lt;/strong&gt;
-
-用户换手机了，新设备没有 Device 片，钱包怎么还在？
-
-换设备走的是另一条路。新手机没有 Device 片，你重新登录一次，Privy 验完身份，从后端取出 Auth 和 Recovery 两片；iframe 解开、拼回种子，然后关键一步来了——它不把旧片装回去，而是直接切成三片全新的，加密落地。
-
-这一步的意义在”全新”两个字。每次重建都用全新的随机参数，新三片和旧三片没有任何关联。像搬了一次家：你丢的那台旧手机，就算被捡到，手里的旧地图也找不到新家。旧分片被偷了也没用，对不上新分片。
-
-&lt;strong&gt;六、安全边界：iframe 隔离 + 服务商手里有几片&lt;/strong&gt;
-
-把整条生命周期串起来，安全边界其实就两条。
-
-第一条是隔离：私钥操作锁死在 iframe，不往页面里注入任何接口，你的 app、第三方脚本都碰不到私钥明文。这一条是产品层面的承重墙。
-
-第二条得泼盆冷水：分片跨的是技术边界，不必然跨利益边界。默认配置下，Auth 和 Recovery 两片都睡在 Privy 后端，你手里只有 Device 一片。2-of-3 的含义你上面已经知道了——任意两片就能拼回种子。所以 Privy 后端自己，就已经握着够数的两片。谁握着那两片，谁就握着钥匙。
-
-落到最实处，这套架构能防到多高，只看两件事：你的登录凭证硬不硬——邮箱或 Apple ID 一被黑，等于有人拿着一张正门通行证走进来；以及 Privy 后端值不值得信。前面讲的分片、iframe、隔离，在这两条面前都只是配角。
-
-有一点值得留意：Privy 其实还有一套并存的服务端模型——端上 2-of-3（本文所述）之外，还有 fomo 服务端版（AWS Nitro Enclave 内生成）的 TEE 2-of-2。官方资料没讲清两套各自适用于什么场景，集成前值得向 Privy 确认你拿到的是哪套。
-
-集成者三件事，拿去就能用：一，确认你要的是认证还是钱包，还是两套都要，别把两套系统的权限混在一个配置里；二，问清默认分片布局，服务商手里有几片；三，把”端上执行模型”写进你的安全说明，这是你用户资产真正的承重墙。
-
-&lt;strong&gt;诚实标注&lt;/strong&gt;：以上基于 Privy 官方文档和第三方开发者 Yvaine 的实践笔记整理，未经独立密码学审计；集成细节以 Privy 文档为准。
-</description>
-        <pubDate>Fri, 23 Oct 2026 00:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2026/10/23/Privy%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2026/10/23/Privy%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86/</guid>
-        
-        <category>钱包</category>
-        
-        <category>MPC</category>
-        
-        <category>Shamir</category>
-        
-        
-        <category>钱包</category>
-        
-      </item>
-    
-      <item>
-        <title>你的无私钥钱包，可能靠邮箱登录就能被转走——“无私钥”到底没了什么？</title>
-        <description>
-先给结论：无私钥钱包不是没有密钥，是密钥换了个形态。它比中心化交易所强，但离”自托管”还隔着一个身位。看懂它只需要一个框架——生成、存储、准入三个环节，各自靠什么，安全就长什么样。
-
-这篇写给两类人：小白带走判断方法，技术读者带走机制细节。每节主线用大白话，标注「技术纵深」的段落给看公式和协议的读者。文末一张三条签名路线的对照表，是全文技术核心。
-
-最近越来越多的应用开始”内嵌钱包”：邮箱或苹果账号登录一下，钱包就有了，不用记助记词，不用管私钥。MetaMask 在做，一堆 Web3 应用在做，连游戏和消费应用都在接。方便是真的，但有个要紧的问题很少有人讲清：没有私钥，凭什么证明钱包里的资产是你的？
-
-&lt;strong&gt;一、先泼盆冷水：”无私钥”不是没有密钥&lt;/strong&gt;
-
-无私钥钱包里的密钥还在，只是你不再拥有它、也不再需要记住它。
-
-传统钱包的逻辑：一把私钥等于你对资产的唯一证明，丢了就没了，被偷就没了，抄错就没了。无私钥钱包把这件事整个换掉。要么把密钥拆成几片，交给不同的人分别保管；要么让密钥住进你手机里的加密芯片，永远不出来。
-
-两种做法都不需要你攥着一串助记词。所以”无私钥”营销语的准确意思是：&lt;strong&gt;密钥的管理成本从你身上转移走了，不是密钥本身消失了&lt;/strong&gt;。转移给谁、怎么转移，才是安全问题的全部。
-
-&lt;strong&gt;二、两条完全不同的技术路线&lt;/strong&gt;
-
-“无私钥”旗下是两条互不相干的路线，多数科普把它们混在一起讲。
-
-第一条叫 passkey。你手机里有一块专门的加密硬件（苹果叫 Secure Enclave，安卓叫 TPM），密钥在硬件里生成，也永远不出来。按指纹、刷脸，是让硬件替你签名。服务器只存公钥，你交出去的是”锁”不是”钥匙”。这解释了 passkey 为什么抗钓鱼：为 google.com 生成的凭证，在 goog1e.com 上会被硬件层直接拒绝。
-
-第二条叫 MPC（安全多方计算）。这把钥匙连完整形态都不存在：它被藏进一条数学曲线拆成几片，手机一片、服务商网络一片、备份一片，凑够门限（比如 2-of-3）才能签名。
-
-&lt;strong&gt;技术纵深 · passkey 的机制&lt;/strong&gt;：passkey 底层是 WebAuthn 协议，密钥对用 ECDSA P-256 曲线在认证器内生成，私钥永不导出设备。两大仪式：注册（浏览器生成密钥对，公钥+credentialID 发服务器）和认证（服务器发随机挑战，私钥签名，服务器验签+验计数器）。三件防作弊装备：challenge 一次性且 TTL≤5 分钟、凭证绑定 RP origin（钓鱼站硬件层拒绝）、signCount 单调计数器防重放。服务器侧只有公钥、credentialID、计数器这类公开信息，拖库也偷不到签名私钥。
-
-&lt;strong&gt;技术纵深 · MPC 的机制&lt;/strong&gt;：MPC 的地基是 Shamir 秘密分享，一条数学事实：t 个点唯一确定一条 t-1 次曲线。私钥 s 藏在曲线常数项 f(0)=s 里，分片就是曲线上的点 s_i=f(i)，任意 t+1 片可经插值重建，少于 t+1 片什么也得不到。签名环节叫阈值签名（TSS），公式是 s = k⁻¹(e+rx)，难点在于 x 和随机数 k 都已分片，没人持完整 k 却要一起算 k⁻¹ 除法，靠 MtA 一类底层协议处理。区块链只认最终签名，看不出是几个人协作的。
-
-这两条路线，真的在管同一件事吗？不是。
-
-&lt;strong&gt;三、拆成三环节：生成、存储、准入&lt;/strong&gt;
-
-把钱包安全拆成三个环节，一切混淆都迎刃而解：&lt;strong&gt;生成&lt;/strong&gt;（密钥怎么诞生）、&lt;strong&gt;存储&lt;/strong&gt;（密钥住在哪）、&lt;strong&gt;准入&lt;/strong&gt;（凭什么证明是你想花钱）。
-
-&lt;ul&gt;
-  &lt;li&gt;passkey 管准入：硬件+生物识别确认”这是本人发起的请求”&lt;/li&gt;
-  &lt;li&gt;MPC 管保管：分片消除”完整私钥出现在任何单一地方”&lt;/li&gt;
-  &lt;li&gt;第三块（账户抽象 ERC-4337）管账户能力：批量转账、自动化&lt;/li&gt;
-&lt;/ul&gt;
-
-厂商把它俩并列为”二选一的密钥方案”，只是因为营销最方便。选型该问的是”三个环节各自靠什么”，而不是”你家用 passkey 还是 MPC”。这个混淆，几乎就是 vendor 文案的全部技术含量。
-
-&lt;strong&gt;技术纵深 · 三环节各自的机制&lt;/strong&gt;：生成环节三条路，SSS 拆分（前端生成完整私钥再分片，密钥曾完整存在过一瞬间）、DKG 协作（多方生成门限密钥，完整私钥自始至终不存在）、链上 CREATE2 counterfactual 确定性地址（钱包地址在登录前就已数学存在，未部署即可收资产）。存储环节是三层分布：用户侧设备片（passkey 硬件 / keychain / iframe localStorage）、厂商侧网络片（OAuth attestation 进 Auth nodes 再到加密存储）、恢复侧恢复片（安全问题答案或 Privy 三模式）。准入环节是四道闸：签名前本地用户确认（passkey 强制生物识别）、签名中挑战实时性（challenge 一次性 + 消息带时间戳防重放 + TSS 走 session token 握手）、服务端会话验证（Privy Access Token 含 DID+App ID+session+过期时间，可 HttpOnly cookie）、节点网络防冒充（Torus commit-reveal）。
-
-&lt;strong&gt;四、技术对照：三条签名路线，完整私钥到底现不现身&lt;/strong&gt;
-
-前面全是铺垫，这里才是硬核核心。无私钥钱包按”完整私钥现不现身”可以精确分成三档，这张表是全文最重要的一张：
-
-&lt;table&gt;
-  &lt;thead&gt;
-    &lt;tr&gt;
-      &lt;th&gt;路线&lt;/th&gt;
-      &lt;th&gt;完整私钥&lt;/th&gt;
-      &lt;th&gt;签名流程&lt;/th&gt;
-      &lt;th&gt;代表&lt;/th&gt;
-      &lt;th&gt;代价&lt;/th&gt;
-    &lt;/tr&gt;
-  &lt;/thead&gt;
-  &lt;tbody&gt;
-    &lt;tr&gt;
-      &lt;td&gt;SSS 重建式&lt;/td&gt;
-      &lt;td&gt;重建窗口现身&lt;/td&gt;
-      &lt;td&gt;iframe 取回两片→解密→Shamir 重建→签名→即弃→重新分片&lt;/td&gt;
-      &lt;td&gt;Privy / MetaMask SSS 版&lt;/td&gt;
-      &lt;td&gt;重建窗口=攻击面&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;TSS 门限式&lt;/td&gt;
-      &lt;td&gt;永不现身&lt;/td&gt;
-      &lt;td&gt;门限签名公式内部协作，私钥从不重建&lt;/td&gt;
-      &lt;td&gt;MetaMask MPC Core Kit&lt;/td&gt;
-      &lt;td&gt;门限密钥丧失高效加解密，须 metadataKey 补足&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;TEE 2-of-2&lt;/td&gt;
-      &lt;td&gt;在 Enclave 内生成&lt;/td&gt;
-      &lt;td&gt;分片后 auth share 凭 OAuth 下发，凑齐即签&lt;/td&gt;
-      &lt;td&gt;fomo / Privy 服务端版&lt;/td&gt;
-      &lt;td&gt;准入=OAuth 正门&lt;/td&gt;
-    &lt;/tr&gt;
-  &lt;/tbody&gt;
-&lt;/table&gt;
-
-逐条展开。
-
-SSS 重建式，完整流程是：iframe 里取回加密的 Device+Auth 两片，用临时密钥解密（用完即毁），Shamir 插值重建出钱包熵，派生私钥签名，签名完私钥即弃，Auth 分片重新加密回传，再用 fresh coefficients 重新分片（前向保密）。注意中间那一步：&lt;strong&gt;完整私钥在 iframe 内存里真实出现过&lt;/strong&gt;，这就是”重建窗口”，也是这类产品最大的结构性弱点。Privy 是 2-of-3：Device 片存 iframe localStorage、Auth 片存 Privy backend、Recovery 片三模式可选。
-
-TSS 门限式，以 MetaMask MPC Core Kit 为样本：密钥由 DKG 生成（Kate12/AVSS 变体），签名走 DKLS19 阈值方案，6 轮离线预计算在交易到来前完成，用户确认那一刻只剩单轮在线非交互，门限签名 &amp;lt;0.2 秒。设备分片 ShareB 永不离开本地，与节点分片 ShareA 协作计算，&lt;strong&gt;完整私钥从不出现&lt;/strong&gt;。代价也很实在：DKG 生成的门限密钥丧失高效加解密能力，所以 MetaMask 又配了一把基于 SSS、常重建的 metadataKey 来补足。注意这里的关键，”永不重建”和”常重建”在同一套产品里并存。
-
-TEE 2-of-2，以 fomo 为样本：私钥在 AWS Nitro Enclave（可信执行环境）里生成并分片，auth share 凭你的 Apple ID/邮箱 OAuth 下发，和 enclave 里那片凑齐就能签名。密码学这层没问题，问题是准入层：攻击者不用攻密码学，攻破你的 OAuth 账户就能从正门拿齐两片。&lt;strong&gt;分片跨的是技术边界，不必然跨利益边界&lt;/strong&gt;。
-
-&lt;strong&gt;五、免助记词 ≠ 自托管：那个”身位”在哪&lt;/strong&gt;
-
-无私钥钱包号称”非托管”，这词在营销上成立，但和安全的”自托管”不是一回事。
-
-好的一面是真的：这种钱包消灭了交易所那种”平台挪用资产”的风险，你的资金不躺在别人资产负债表上，结构性进步。
-
-坏的一面藏在细节里。很多无私钥钱包的准入凭证就是你的邮箱或 Apple ID，攻击者走 OAuth 正门即可凑齐签名材料，密码学分片在这条路径上不产生任何额外阻力。某家 2-of-2 方案两片都在同一家公司，分权数约等于 1。
-
-所以准确说法是：&lt;strong&gt;它比 CEX 强，但离自托管隔着一整个身位&lt;/strong&gt;。你把”交易所跑路”的风险，换成了”OAuth 账户被黑 + 服务商系统健全度”的风险，这是风险转移，不是风险消除。
-
-&lt;strong&gt;六、判断无私钥钱包，三把尺子&lt;/strong&gt;
-
-第一把：&lt;strong&gt;服务商手里有几片？&lt;/strong&gt; 比”总共有几片”更关键的是”服务商手上有几片”。fomo 2-of-2 分权数约等于 1；MetaMask 2/3 用户自持两片、网络持一片，分权数约等于 2。一句话：数学门限不等于信任分散。
-
-第二把：&lt;strong&gt;登录服务能独自重建你的密钥吗？&lt;/strong&gt; 对应上表第一档（重建窗口）和第二档（永不重建）。问客服，答不出这个档次差别的，基本是第一档。重建窗口就是内存/日志里完整私钥出现的机会，是硬性攻击面。
-
-第三把：&lt;strong&gt;设备丢了、账号被封，怎么恢复？&lt;/strong&gt; 恢复才是承重墙。再加一条技术判据给资深读者：passkey 用的 ECDSA P-256 曲线和 EVM 原生的 secp256k1 不兼容，passkey 若想直连链上签名，必须经 WebAuthn.sol 这类 P-256 验证器合约或后端签名代理桥接。看到产品说”passkey 直接签链上交易”，先问它桥接方案是什么。
-
-&lt;strong&gt;七、恢复才是承重墙&lt;/strong&gt;
-
-把恢复单独拎出来，因为无私钥钱包的死穴不在分片够不够散，而在你有没有退路。
-
-设备丢了，你连助记词都没得抄。产品怎么兜底，才真正决定”这份资产属不属于你”。主流恢复三种：多凭证（再注册一个 passkey）、一次性恢复码、邮箱魔法链接。注意：&lt;strong&gt;恢复通道每强一分，攻击面就多一条&lt;/strong&gt;。邮箱魔法链接兜底等于安全边界焊死在你邮箱的安全上，恢复码交亲友等于押在对方人品上。两种兜底，两种威胁模型。
-
-选产品把”恢复”当一等公民审。一个无私钥钱包若恢复只靠邮箱一次点击，它的真实安全等级就是你邮箱的安全等级。
-
-三件事，拿去就能用：一，看无私钥钱包先拆三环节，生成、存储、准入逐个问靠什么；二，别信”非托管”三个字，问服务商手里有几片、能否独自重建密钥；三，把恢复当承重墙审，恢复多容易，攻击面就多宽。
-</description>
-        <pubDate>Thu, 22 Oct 2026 23:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2026/10/22/%E6%97%A0%E7%A7%81%E9%92%A5%E9%92%B1%E5%8C%85%E7%A7%91%E6%99%AE/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2026/10/22/%E6%97%A0%E7%A7%81%E9%92%A5%E9%92%B1%E5%8C%85%E7%A7%91%E6%99%AE/</guid>
-        
-        <category>钱包</category>
-        
-        <category>passkey</category>
-        
-        <category>WebAuthn</category>
-        
-        
-        <category>钱包</category>
-        
-      </item>
-    
-      <item>
-        <title>你的私钥已经不存在了——MPC 钱包是怎么做到“没私钥也能转账”的</title>
-        <description>
-最近交易所、MetaMask、还有一堆嵌入式钱包厂商都在推 MPC 钱包。网上的科普也不少，但十篇有九篇停在”私钥被切成了 n 片”就收尾，最关键的两个问题没人讲透：没有完整私钥，凭什么能签名？分片了，真的就更安全吗？
-
-这篇文章把这两件事讲透。全文八段，每段解决一个问题，看完你会带走三个能直接用的安全判断工具。
-
-&lt;strong&gt;一、先从一件反直觉的事说起&lt;/strong&gt;
-
-钱包行业正在批量”消灭私钥”。不是藏起来了，是很多新产品里，你的私钥从一开始就没有被完整地造出来过。
-
-传统自托管钱包的逻辑是：私钥是一把钥匙，钥匙在谁手里谁就能花钱。丢钥匙等于资产没了，被偷等于资产没了，背不下来抄下来等于难受。你日常听到的”保管好助记词”，就是在保管这把钥匙。
-
-MPC 钱包（安全多方计算钱包）换了个思路：把私钥当成一张藏宝图，切成 n 块分给 n 个人。规则是任意 t 个人凑齐就能用，少于 t 个人，哪怕差一块，谁都拼不出任何信息。最常听到的配置是 2-of-3：三块分片，任意两块能签名，丢一块没关系，还剩两块。
-
-这就是”不怕单点故障”的来源：单把钥匙有且只有一个失败点，藏宝图被拆开之后，单个失败点消失了。
-
-&lt;strong&gt;二、切块不是切数字，是藏进曲线&lt;/strong&gt;
-
-很多人以为”切分私钥”是把一串数字掰成几段，各存一段。不是，那是低配版，安全性靠”敌人猜不出拼接方式”。
-
-MPC 用的是数学构造：把私钥藏进一条多项式曲线，给每个人发曲线上的一个点。
-
-数学事实是：t 个点能唯一确定一条 t-1 次曲线。2 个点定一条直线，只给你 1 个点，你画不出；3 个点定一条抛物线，给你 2 个点，你只能猜。推广下去，少于 t 个点，信息量等于零。
-
-所以分片就是曲线上的一个点。一个人只知道”我在这个点上，高度是 y”，对整条曲线毫无头绪。私钥 s 藏在曲线的常数项里（x=0 处的高度），没有任何单一参与者见过完整曲线。
-
-这个构造有名字：Shamir 秘密分享，1979 年就提出的老家伙，至今是 MPC 和各类免助记词钱包的共同地基。
-
-&lt;strong&gt;三、最反常识的部分：没有完整私钥，怎么签名？&lt;/strong&gt;
-
-这是全篇最该停下来想的地方。区块链签名不是”用私钥加密一段话”那么简单，它要算一个公式。
-
-主流的 ECDSA（比特币、以太坊都在用）：s = k⁻¹(e + rx)。传统钱包里 x 是完整私钥，k 是每次签名临时抽的随机数，一个人算完签名完事。
-
-MPC 的玩法：x 碎成片，k 也碎成片。大家各自用自己的分片算出一块”签名碎块”，再拼成完整的 (r, s)。流程拆开就四步：
-
-&lt;ol&gt;
-  &lt;li&gt;各扔一个随机骰子，把点数混起来，算出一个公共点 R&lt;/li&gt;
-  &lt;li&gt;从 R 取出公共坐标 r——全链路共同地基&lt;/li&gt;
-  &lt;li&gt;每人拿自己的私钥分片 x_i，配公共 r，算自己那一小块 s&lt;/li&gt;
-  &lt;li&gt;把 s 小块聚合，得到完整签名 s&lt;/li&gt;
-&lt;/ol&gt;
-
-中间最难的是那个除法 k⁻¹：没人持有完整的 k，也要一起做倒数。这靠 MtA 这类底层协议处理，是 MPC 里最硬核的部分。
-
-但最关键的一点在最后：拼出来的是签名，不是私钥。而且这个 (r, s) 和一个人签出来的在链上长得一模一样——区块链分辨不出是几个人写的，所以任何链都无需改协议，MPC 钱包即插即用。
-
-&lt;strong&gt;四、先纠个错：MPC 不是”链上多签”&lt;/strong&gt;
-
-这是被混淆得最狠的一对。
-
-传统多签要在链上部署合约，把”需要几把钥匙”写成链上规则，每次转账多花一笔合约交互的 Gas。它玩的是”链上的规则”。
-
-MPC 玩的是”签名内部的数学”。签名公式内部完成协作，链上只见一个普通签名，不需要合约，不额外花 Gas。同样是”几个人凑齐才能花”，一种写在链上，一种写在密码学里。
-
-所以”MPC 能当多签用”是对的，”MPC 就是多签”是错的——安全模型和成本结构完全不是一回事。
-
-&lt;strong&gt;五、分片越多越安全？这个说法是错的&lt;/strong&gt;
-
-现在进入很多人会踩的坑。
-
-多数科普给你画一张”分片越多越安全”的图：2 片不安全，3 片更稳，5 片无敌。这个直觉是错的。判断安不安全，不看切成几片，看这几片跨几个独立利益主体。
-
-我原来也这么想，后来读到”分片≠分权”这句才醒过来。举个真实例子：某 2-of-2 嵌入式钱包，分片数 2，但两片都在同一家公司手里，分权数约等于 1。攻击者根本不用攻密码学，直接走 OAuth 正门——攻破你的邮箱或 Apple ID，凑齐两片，钱包易主。整个分片设计在这条攻击路径上不产生任何额外阻力。
-
-对比一下：MetaMask 的 2/3 模型，用户自持设备+备份两片、厂商网络持一片，分权数约等于 2，物理分布上比 2-of-2 好。但三片里的子分片节点都在同一个公司网络里，仍不是跨利益主体的密码学去信任。
-
-一句话记住：数学门限不等于信任分散。分片解决的是”单点失效”，解决不了”多个片其实还是同一个点”。
-
-&lt;strong&gt;六、私钥丢了怎么办：全员重新切图&lt;/strong&gt;
-
-先纠正一个更反直觉的误解：MPC 里”恢复”不是把私钥拼回来。
-
-Shamir 插值理论上确实能把私钥重建出来，但实际操作绝不会做——做一次，完整私钥就在内存里现形一次，等于自废武功，还白给攻击者一个窗口。
-
-真实的恢复操作叫 reshare：所有在线的人重新切一张新图。在线者各自把自己那片当常数项，重新做一轮受限 DKG，丢片的人纯接收，直接领到新图上的一块。钱包地址不变，但每一片都是全新随机值。
-
-你丢的那块旧碎片，即使被坏人捡到，也对不上新图，一文不值。泄露了一片不用哭，这是 MPC 的”后悔药”。
-
-&lt;strong&gt;七、代价也得说清&lt;/strong&gt;
-
-MPC 不是免费的午餐，有两条硬代价。
-
-一是慢。DKG 初始切图要多轮交互（4-5 轮），reshare 更贵。签名侧优化后可以做到在线单轮非交互、亚秒级（MetaMask 的 TSS 实测 &amp;lt;0.2 秒），但整体比”一个人拿完整私钥签名”还是重一个量级。
-
-二是要凑人。reshare 和所有分片操作都有共同前提：在线的人凑得够 t 个。2-of-3 里你和另一个持有者同时丢片，只剩一片，密码学自救不了，只能靠场外兜底——社交恢复，把恢复能力分给你信任的几个人。
-
-选社交恢复产品时再问一句：守护人手里拿的是分片副本，还是一份授权？前者等于把钱包押在朋友的人品上，后者把安全边界放到服务商身上，是两种完全不同的威胁模型。
-
-&lt;strong&gt;八、最后一个问题：谁见过完整私钥？&lt;/strong&gt;
-
-回到你选产品那天。客服说”我们用的是 MPC，私钥永不落地”。别急着信，自己问一句：谁见过完整私钥？
-
-这句话能问出绝大多数真相。私钥要么由一个人（Dealer）生成再切碎分发——那这个人见过完整私钥，它本身就是单点；要么由所有人各自贡献一片、拼成一把谁都没见过的钥匙（分布式 DKG）——那才兑现”私钥处处皆无”的承诺。
-
-MetaMask 自己都把产品线分成两档：SSS 档登录时会短暂重建私钥，TSS 档签名全程不重建。重建那一瞬间，完整私钥在内存里出现过，这就是攻击窗口。所以”MPC 钱包”不是开关，是一个从”浅 MPC”到”全 MPC”的档次谱系。
-
-&lt;strong&gt;结尾：三个能带走的判断工具&lt;/strong&gt;
-
-最后，浓缩成三句话：
-
-一，看到”MPC 安全”就追问：谁见过完整私钥？是 SSS 重建还是 TSS 不重建？
-二，别数分片数，问分片跨几个独立利益主体。
-三，把”签名慢、恢复要凑够人”当成固有代价，任何说免费消除它的厂商，都值得再问一遍问题一。
-</description>
-        <pubDate>Thu, 22 Oct 2026 22:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2026/10/22/MPC%E9%92%B1%E5%8C%85%E7%A7%91%E6%99%AE/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2026/10/22/MPC%E9%92%B1%E5%8C%85%E7%A7%91%E6%99%AE/</guid>
-        
-        <category>MPC</category>
-        
-        <category>钱包</category>
-        
-        <category>密码学</category>
-        
-        
-        <category>钱包</category>
-        
-      </item>
     
       <item>
         <title>AI 不是记性差，是它的“记忆”只有一张工作台那么大</title>
@@ -1096,6 +665,920 @@ API
         
         
         <category>跨链</category>
+        
+      </item>
+    
+      <item>
+        <title>精通 Uniswap</title>
+        <description>
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Uniswap&lt;/code&gt;是&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;DeFi&lt;/code&gt;中最著名的协议之一，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Uniswap&lt;/code&gt;本质是一个自动化做市商（&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;AMM&lt;/code&gt;），它舍弃了传统订单薄的撮合方式，采用流动池加恒定乘积公式算法($x \times y=k$)为不同加密资产提供即时报价和兑换服务。
+</description>
+        <pubDate>Fri, 11 Sep 2020 08:00:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2020/09/11/master-uniswap/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2020/09/11/master-uniswap/</guid>
+        
+        <category>DeFi</category>
+        
+        <category>以太坊</category>
+        
+        <category>区块链</category>
+        
+        
+        <category>DeFi</category>
+        
+      </item>
+    
+      <item>
+        <title>在substrate上添加contract runtime</title>
+        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
+  &lt;li&gt;&lt;a href=&quot;#contracts-pallet介绍&quot; id=&quot;markdown-toc-contracts-pallet介绍&quot;&gt;contracts pallet介绍&lt;/a&gt;    &lt;ul&gt;
+      &lt;li&gt;&lt;a href=&quot;#合约部署&quot; id=&quot;markdown-toc-合约部署&quot;&gt;合约部署&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href=&quot;#合约实例化&quot; id=&quot;markdown-toc-合约实例化&quot;&gt;合约实例化&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href=&quot;#合约执行&quot; id=&quot;markdown-toc-合约执行&quot;&gt;合约执行&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#添加contracts-pallet&quot; id=&quot;markdown-toc-添加contracts-pallet&quot;&gt;添加contracts pallet&lt;/a&gt;    &lt;ul&gt;
+      &lt;li&gt;&lt;a href=&quot;#导入contract依赖&quot; id=&quot;markdown-toc-导入contract依赖&quot;&gt;导入contract依赖&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href=&quot;#node配置&quot; id=&quot;markdown-toc-node配置&quot;&gt;node配置&lt;/a&gt;        &lt;ul&gt;
+          &lt;li&gt;&lt;a href=&quot;#暴露rpc端口&quot; id=&quot;markdown-toc-暴露rpc端口&quot;&gt;暴露RPC端口&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/li&gt;
+      &lt;li&gt;&lt;a href=&quot;#创世区块配置&quot; id=&quot;markdown-toc-创世区块配置&quot;&gt;创世区块配置&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href=&quot;#编译运行node-template&quot; id=&quot;markdown-toc-编译运行node-template&quot;&gt;编译，运行node-template&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+
+在上一章中介绍了如何使用&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;运行&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;私链，接下来将介绍如何在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;私链上部署并调用智能合约。在默认的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;中只包含以下几个runtime模块： -
+sudo：用于由单账户执行一些需要root执行或者委托其他账户执行的函数。 -
+balances：处理账号与余额相关 -
+grandpa：用于扩展grandpa共识并且管理共识验证人 -
+aura：扩展了aura共识算法 - timestamp：获取与设置链上时间 -
+transaction-payment：用于计算交易费用的基础逻辑。
+
+&lt;img src=&quot;/assets/2020-07-26/15963636000760.png&quot; alt=&quot;&quot; /&gt;
+
+为了在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;中部署，执行合约，需要添加一个新的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime&lt;/code&gt;，在上图的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;FRAME pallets&lt;/code&gt;中有一个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract pallet&lt;/code&gt;可以用于部署和执行&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;webAssembly&lt;/code&gt;智能合约。
+
+&lt;h2 id=&quot;contracts-pallet介绍&quot;&gt;contracts pallet介绍&lt;/h2&gt;
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract pallet&lt;/code&gt;扩展了账户功能，在账户的基础上增加了智能合约功能。所以&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract pallet&lt;/code&gt;既具有普通账户的功能：“可以与其他账户进行转账操作”，也具备智能合约功能：“可以由外部交易调用合约方法，也可以调用其他合约”。
+
+&lt;h3 id=&quot;合约部署&quot;&gt;合约部署&lt;/h3&gt;
+
+编译后的智能合约代码通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;put_code&lt;/code&gt;上传到链上并返回&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;code_hash&lt;/code&gt;，通过返回的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;code_hash&lt;/code&gt;可以多次实例化相同的合约。这里与以太坊做一个对比就可以看出&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;现将代码存储到链上，然后在进行实例化的好处。在以太坊上有很多逻辑相同的合约，比如&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ERC20&lt;/code&gt;，每个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ERC20&lt;/code&gt;的逻辑都是相同的，只是在代币名称，代币发行总量等参数的值上有些差别，但在以太坊上部署&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ERC20&lt;/code&gt;合约的时候，每次都需要将相同的合约代码上传到链，这会浪费链上宝贵的存储资源。
+
+[TABLE]
+
+&lt;h3 id=&quot;合约实例化&quot;&gt;合约实例化&lt;/h3&gt;
+
+合约实例化通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;instantiate&lt;/code&gt;方法，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;instantiate&lt;/code&gt;首先会创建一个合约账户，然后通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;code_hash&lt;/code&gt;获取合约代码，并调用合约代码中的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;deploy&lt;/code&gt;函数对合约进行初始化。在初始化合约的时候需要向合约账户转一点币，由于系统会根据合约账户消耗的存储空间收取一定比例的租金，当前合约账户余额低于一个规定的额度的时候，合约账户状态会从活着（”Alive”）就会变成墓碑（”tombstone”），并且合约的状态会被清空。让合约从墓碑状态恢复的办法是：“向合约提供被清理的数据，同时向合约账户中提供足够的资金用于支付租赁费用”。
+
+&lt;h3 id=&quot;合约执行&quot;&gt;合约执行&lt;/h3&gt;
+
+合约调用通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;call&lt;/code&gt;方法，当智能合约被调用的时候会通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;code_hash&lt;/code&gt;获取合约中的相关函数代码并执行，合约执行后会改变合约账户的存储状态。由于合约执行时需要消耗一定的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;gas&lt;/code&gt;，所以当用户每次调用合约时需要指明&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;gas limit&lt;/code&gt;，未使用的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;gas&lt;/code&gt;会返回给用户，当在合约执行的过程中发现&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;gas&lt;/code&gt;不够，那么合约仅仅会回滚当前的状态，不会向上回滚整个调用栈，例如：合约&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;A&lt;/code&gt;调用合约&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;时，在执行合约&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;的过程中发生&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;gas&lt;/code&gt;不足的错位，那么仅仅会回滚合约&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;的状态，合约&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;A&lt;/code&gt;的状态不会被回滚。
+
+&lt;h2 id=&quot;添加contracts-pallet&quot;&gt;添加contracts pallet&lt;/h2&gt;
+
+在上一章中介绍了如果编译&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;，接下来我们将向&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;中加入&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contracts pallet&lt;/code&gt;模块，之前没有下载&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;的可以执行以下命令，编译&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;所需要的依赖库可以参考上一章。
+
+[TABLE]
+
+添加&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract pallet&lt;/code&gt;一共需要修改两处地方：
+
+&lt;ul&gt;
+  &lt;li&gt;runtime：在现有runtime中加入&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract pallet&lt;/code&gt;模块&lt;/li&gt;
+  &lt;li&gt;node：
+    &lt;ul&gt;
+      &lt;li&gt;rpc：提供RPC接口给外部程序查询合约状态&lt;/li&gt;
+      &lt;li&gt;genesis：将合约模块的配置信息放到创世块中&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+
+下面是&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;目录的结构，对需要修改的文件做了标注
+
+[TABLE]
+
+&lt;h3 id=&quot;导入contract依赖&quot;&gt;导入contract依赖&lt;/h3&gt;
+
+向&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime&lt;/code&gt;中加入&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;依赖，将下面的代码拷贝到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime/Cargo.toml&lt;/code&gt;文件中。
+
+文件：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime/Cargo.toml&lt;/code&gt;
+
+[TABLE]
+
+在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime/Cargo.toml&lt;/code&gt;文件的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;[features]&lt;/code&gt;中加入下面代码
+
+文件：runtime/Cargo.toml
+
+[TABLE]
+
+### 导入contract到runtime
+现在我们已经成功导入了&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract pallet&lt;/code&gt;依赖包，接下来需要将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;导入到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime&lt;/code&gt;中，在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;lib.rs&lt;/code&gt;中通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;pub use&lt;/code&gt;语句导入&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contracts::Schedule&lt;/code&gt;
+
+runtime/src/lib.rs
+
+[TABLE]
+
+在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;lib.rs&lt;/code&gt;中实现&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;的相关&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Trait&lt;/code&gt;,&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Trait&lt;/code&gt;可以简单理解为面向对象中的接口
+
+文件：runtime/src/lib.rs
+
+[TABLE]
+
+[TABLE]
+
+最后将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;加入到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;construct_runtime!&lt;/code&gt;宏中
+
+文件：runtime/src/lib.rs
+
+[TABLE]
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;模块需要暴露&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime API&lt;/code&gt;接口给外部程序读取合约状态，首先在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime/Cargo.toml&lt;/code&gt;中导入&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;API&lt;/code&gt;依赖包
+
+文件：runtime/Cargo.toml
+
+[TABLE]
+
+文件：runtime/Cargo.toml
+
+[TABLE]
+
+合约&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime API&lt;/code&gt;的返回值类型是&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ContractExecResult&lt;/code&gt;
+
+文件：runtime/src/lib.rs
+
+[TABLE]
+
+在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;impl_runtime_apis!&lt;/code&gt;宏中实现&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime API&lt;/code&gt;相关接口
+
+[TABLE]
+
+&lt;h3 id=&quot;node配置&quot;&gt;node配置&lt;/h3&gt;
+
+将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contracts&lt;/code&gt;加入到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime&lt;/code&gt;后，接下来需要在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node&lt;/code&gt;中暴露&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;RPC&lt;/code&gt;端口，以及在创世块中加入&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;的配置
+
+&lt;h4 id=&quot;暴露rpc端口&quot;&gt;暴露RPC端口&lt;/h4&gt;
+
+在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node&lt;/code&gt;中添加&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;RPC&lt;/code&gt;服务，以便外部节点可以调用&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime API&lt;/code&gt;，首先在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node/Cargo.toml&lt;/code&gt;中添加相关依赖包。
+
+文件：node/Cargo.toml
+
+[TABLE]
+
+文件：node/src/service.rs
+
+[TABLE]
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;中提供&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;RPC&lt;/code&gt;端口让外部与&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node&lt;/code&gt;进行交互，但是在默认的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;RPC&lt;/code&gt;实现中，并没有实现对&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;的访问，为了让外部能通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;RPC&lt;/code&gt;端口与&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;交互，我们需要扩展&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;RPC&lt;/code&gt;实现，增加对&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contracts&lt;/code&gt;模块访问的实现。
+
+[TABLE]
+
+&lt;h3 id=&quot;创世区块配置&quot;&gt;创世区块配置&lt;/h3&gt;
+
+创世块配置在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node/src/chain_spec.rs&lt;/code&gt;文件中，我们需要修改这个文件，在文件头部中导入&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ContractsConfig&lt;/code&gt;
+
+文件：node/src/chain_spec.rs
+
+[TABLE]
+
+在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;testnet_genesis&lt;/code&gt;方法中添加&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;默认配置
+
+[TABLE]
+
+&lt;h3 id=&quot;编译运行node-template&quot;&gt;编译，运行node-template&lt;/h3&gt;
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;模块添加完成后，执行以下命令，编译&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;
+
+[TABLE]
+
+编译完成后，运行&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;
+
+[TABLE]
+
+现在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;模块已经添加到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;中了，在下一章中将介绍如何编写&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;智能合约，并部署在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;节点中。
+
+相关文章推荐
+
+&lt;ul&gt;
+  &lt;li&gt;
+    &lt;a href=&quot;/posts/e5605cc7.html&quot;&gt;什么是Substrate&lt;/a&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;a href=&quot;/posts/e9b4c4d6.html&quot;&gt;运行substrate私链&lt;/a&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+</description>
+        <pubDate>Sun, 26 Jul 2020 17:00:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2020/07/26/%E5%9C%A8substrate%E4%B8%8A%E6%B7%BB%E5%8A%A0contract-runtime/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2020/07/26/%E5%9C%A8substrate%E4%B8%8A%E6%B7%BB%E5%8A%A0contract-runtime/</guid>
+        
+        <category>Substrate</category>
+        
+        <category>contract</category>
+        
+        <category>runtime</category>
+        
+        <category>WASM</category>
+        
+        
+        <category>Substrate</category>
+        
+      </item>
+    
+      <item>
+        <title>运行substrate私链</title>
+        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
+  &lt;li&gt;&lt;a href=&quot;#rust安装&quot; id=&quot;markdown-toc-rust安装&quot;&gt;rust安装&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#安装依赖&quot; id=&quot;markdown-toc-安装依赖&quot;&gt;安装依赖&lt;/a&gt;    &lt;ul&gt;
+      &lt;li&gt;&lt;a href=&quot;#快速安装&quot; id=&quot;markdown-toc-快速安装&quot;&gt;快速安装&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href=&quot;#完全安装&quot; id=&quot;markdown-toc-完全安装&quot;&gt;完全安装&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#安装node-template&quot; id=&quot;markdown-toc-安装node-template&quot;&gt;安装node-template&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#单节点启动&quot; id=&quot;markdown-toc-单节点启动&quot;&gt;单节点启动&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#多节点启动&quot; id=&quot;markdown-toc-多节点启动&quot;&gt;多节点启动&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#私钥生成&quot; id=&quot;markdown-toc-私钥生成&quot;&gt;私钥生成&lt;/a&gt;    &lt;ul&gt;
+      &lt;li&gt;&lt;a href=&quot;#方法一subkey&quot; id=&quot;markdown-toc-方法一subkey&quot;&gt;方法一：subkey&lt;/a&gt;        &lt;ul&gt;
+          &lt;li&gt;&lt;a href=&quot;#sr25519&quot; id=&quot;markdown-toc-sr25519&quot;&gt;sr25519&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/li&gt;
+      &lt;li&gt;&lt;a href=&quot;#方法二polkadot-js-页面&quot; id=&quot;markdown-toc-方法二polkadot-js-页面&quot;&gt;方法二：Polkadot-JS 页面&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href=&quot;#方法三预生成地址&quot; id=&quot;markdown-toc-方法三预生成地址&quot;&gt;方法三：预生成地址&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#自定义创世块&quot; id=&quot;markdown-toc-自定义创世块&quot;&gt;自定义创世块&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#keystore&quot; id=&quot;markdown-toc-keystore&quot;&gt;Keystore&lt;/a&gt;    &lt;ul&gt;
+      &lt;li&gt;&lt;a href=&quot;#方法一polkadot-js-apps-ui&quot; id=&quot;markdown-toc-方法一polkadot-js-apps-ui&quot;&gt;方法一：Polkadot-JS Apps UI&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href=&quot;#方法二curl&quot; id=&quot;markdown-toc-方法二curl&quot;&gt;方法二：CURL&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+
+上一篇简要说明了什么是&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;，在这一篇中将从实践角度近距离接触一下&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;，在本篇中我们将手动编译运行一个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrat&lt;/code&gt;私有节点，并且验证以下几个功能：
+
+&lt;ul&gt;
+  &lt;li&gt;基于&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate node-template&lt;/code&gt;搭建一个私有节点&lt;/li&gt;
+  &lt;li&gt;启动多个节点组成网络&lt;/li&gt;
+  &lt;li&gt;自定义出块节点
+    &lt;ul&gt;
+      &lt;li&gt;生成 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ed25519&lt;/code&gt; 和&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;sr25519&lt;/code&gt; 密钥对&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+  &lt;li&gt;自定义创世区块，创建&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;chainspec.json&lt;/code&gt;文件&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;rust安装&quot;&gt;rust安装&lt;/h2&gt;
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;是用&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rust&lt;/code&gt;语言编程的，在搭建&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;私链的时候需要先编译&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;，所以需要安装&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rust&lt;/code&gt;相关编译环境。但是一般我们不单独下载&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rust&lt;/code&gt;的编译器，而是使用一个叫&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rustup&lt;/code&gt;的工具安装&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rust&lt;/code&gt;相关的一整套工具链，包括编译器、标准库、&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;cargo&lt;/code&gt;等。使用这个工具，我们还可以轻易地更新版本、切换渠道、多工具链管理等。
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rustup&lt;/code&gt;安装
+
+[TABLE]
+
+为了让下载更顺畅，可以配置国内源。在~/.profile中添加如下两行：
+
+[TABLE]
+
+&lt;h2 id=&quot;安装依赖&quot;&gt;安装依赖&lt;/h2&gt;
+
+编译安装&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;需要一些预装依赖。&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;提供了快速安装和完全安装两种形式，都是傻瓜式一键安装
+
+&lt;h3 id=&quot;快速安装&quot;&gt;快速安装&lt;/h3&gt;
+
+快速安装仅安装依赖项，而不编译&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;。
+
+[TABLE]
+
+从&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;https://getsubstrate.io&lt;/code&gt;脚本中可以看出，脚本安装了以下三个依赖库：
+
+&lt;ul&gt;
+  &lt;li&gt;OpenSSL 包含了一系列的软件包来实现安全通信，还是一个通用的加密库&lt;/li&gt;
+  &lt;li&gt;CMake 是一个跨平台的编译打包工具&lt;/li&gt;
+  &lt;li&gt;LLVM 是一个编译器框架，用来生成虚拟机字节码或者二进制机器码&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3 id=&quot;完全安装&quot;&gt;完全安装&lt;/h3&gt;
+
+完全安装花费的时间很长，需要大概几分钟到十几分钟，具体时间取决于运行脚本的硬件，因为它还会编译&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;框架所需的所有&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rust&lt;/code&gt;库
+
+[TABLE]
+
+完整安装除了包含上面的内容，还将安装以下两个工具：
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;subKey&lt;/code&gt;：用于创建&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;私钥的命令行工具&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate node&lt;/code&gt;：预配置的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;节点，可以直接接入&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;测试网络&lt;/li&gt;
+&lt;/ul&gt;
+
+安装完成后执行命令检查安装是否正确:
+
+[TABLE]
+
+默认情况下，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;和工具程序安装在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;~/.cargo/bin&lt;/code&gt;目录中，执行以下命令看一下安装的程序：
+
+[TABLE]
+
+你会注意到除了&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;和&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;subkey&lt;/code&gt;，还有&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate-node-new&lt;/code&gt;和&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate-module-new&lt;/code&gt;这两个程序，接下来我们将使用这些程序来创建新的私有节点。
+
+&lt;blockquote&gt;
+  由于完全安装的方式消耗时间很长，我们可以选择快速安装，需要的程序可以在使用到的时候在手动编译安装
+&lt;/blockquote&gt;
+
+&lt;h2 id=&quot;安装node-template&quot;&gt;安装node-template&lt;/h2&gt;
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;作为一个标准的区块链开发框架，不仅提供了必备的底层公共组件（如数据库、共识、&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;P2P&lt;/code&gt;、交易池）和通用的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime&lt;/code&gt;模块（如资产相关的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;balances&lt;/code&gt;，治理相关的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;democracy&lt;/code&gt;等），还提供了将各个功能组件连接起来的节点模板程序（&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;）。
+
+从&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;github&lt;/code&gt;上下载节点模板代码&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Substrate Node Template (version v2.0.0-rc4)&lt;/code&gt;
+
+[TABLE]
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;采用最新稳定版&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rust&lt;/code&gt;进行编译。为保证&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rust&lt;/code&gt;编译器是最新的，运行如下命令：
+
+[TABLE]
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;会使用到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;WebAssembly(Wasm)&lt;/code&gt;，需要配置&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rust&lt;/code&gt;编译器使用&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;nightly&lt;/code&gt;版本进行编译，命令如下：
+
+[TABLE]
+
+接下来就可以进行编译了：
+
+[TABLE]
+
+编译过程大概需要15到30分钟，具体视网络和机器性能而定。
+
+编译过程中需要从&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;cartes.io&lt;/code&gt;中下载一些依赖包，如果&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;crates&lt;/code&gt;里面包下载过慢，可更改为国内源，修改&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;~/.cargo/config&lt;/code&gt;文件，文件内容：
+
+[TABLE]
+
+其中&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;http&lt;/code&gt;下&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;check-revoke=false&lt;/code&gt;的设置是为了解决有些包无法下载的问题。
+
+&lt;h2 id=&quot;单节点启动&quot;&gt;单节点启动&lt;/h2&gt;
+
+编译完成后，接下来开始启动一个单节点，首先执行以下命令清除数据：
+
+[TABLE]
+
+然后通过以下命令运行节点，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--dev&lt;/code&gt;表示启动一个本地开发链：
+
+[TABLE]
+
+看到高度一直在增加，说明链已经在生产新的区块了，启动成功。从浏览器中打开&lt;a href=&quot;https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944&quot;&gt;https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944&lt;/a&gt;链接，其中&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rpc=ws://127.0.0.1:9944&lt;/code&gt;表示通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;websocket&lt;/code&gt;方式连接你本地节点
+
+&lt;img src=&quot;/assets/2020-07-25/28473.png&quot; alt=&quot;&quot; /&gt;
+
+打开Accounts选项卡，你会看到已经有几个内置账号，并且账号有&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Token&lt;/code&gt;：
+
+&lt;img src=&quot;/assets/2020-07-25/28456.png&quot; alt=&quot;&quot; /&gt;
+
+点击”添加账号”按钮创建一个自己的账号:
+
+&lt;img src=&quot;/assets/2020-07-25/28480.png&quot; alt=&quot;&quot; /&gt;
+
+创建完成后点击右边导航”交易”菜单向你的账号转账，转账从&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;转给&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;gcc2ge&lt;/code&gt;
+
+&lt;img src=&quot;/assets/2020-07-25/28484.png&quot; alt=&quot;&quot; /&gt;
+
+转账成功后会收到转账成功的通知
+
+&lt;img src=&quot;/assets/2020-07-25/28490.png&quot; alt=&quot;&quot; /&gt;
+
+至此你的第一个Substrate链就算创建完成了。
+
+&lt;h2 id=&quot;多节点启动&quot;&gt;多节点启动&lt;/h2&gt;
+
+接下来演示使用两个内置的账户&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;与&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Bob&lt;/code&gt;作为出块节点组成区块链网络。
+
+在启动&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;节点之前先清空数据：
+
+[TABLE]
+
+启动&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;节点：
+
+[TABLE]
+
+命令行参数的解释如下：
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--base-path /tmp/alice&lt;/code&gt;：节点数据存储的位置&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--chain=local&lt;/code&gt;：指定了节点所处的网络类型，这里&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;local&lt;/code&gt;表示本地测试网络，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;dev&lt;/code&gt;表示本地开发，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;staging&lt;/code&gt;表示公开测试网络&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--alice&lt;/code&gt;：模块节点程序启动时需要私钥，这里我们用了预置的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;用户私钥&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--port 30333&lt;/code&gt;：指定&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;p2p&lt;/code&gt;协议的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;TCP&lt;/code&gt;端口&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--ws-port 9944&lt;/code&gt;：指定&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;websocket&lt;/code&gt;接听端口&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--rpc-port 9933&lt;/code&gt;：指定&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rpc&lt;/code&gt;监听端口&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--telemetry-url &apos;ws://telemetry.polkadot.io:1024 0&apos;&lt;/code&gt;：将节点的监控数据发送到指定的监控服务器&lt;/li&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--validator&lt;/code&gt;：启用&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;validator&lt;/code&gt;模式，参与区块生产&lt;/li&gt;
+&lt;/ul&gt;
+
+启动完成后，输出如下：
+
+[TABLE]
+
+&lt;blockquote&gt;
+  &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;2020-07-20 11:39:46 🔨 Initializing Genesis block/state (state: 0x4a9b…7ece, header-hash: 0x2d08…1087)&lt;/code&gt;，表示当前节点正在使用的创世块信息，当启动另一个节点的时候可以验证两个节点使用的创世块是否一致。
+
+  &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;2020-07-20 11:39:46 🏷 Local node identity is: 12D3KooWSXvKQoxGzG7vwpuLNTP4uf7Z2aLroqEf2VJGZA5dXc8W (legacy representation: QmXkF8Q7g4gGSAgSRhqGrPKiNpcjeRAD8wcS7hUH5umjEe)&lt;/code&gt;表示当前节点&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;peer id&lt;/code&gt;信息，当另一个节点需要加入网络的时候需要得到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;peer id&lt;/code&gt;
+
+  &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;2020-07-20 11:49:38 💤 Idle (0 peers), best: #0 (0x2d08…1087), finalized #0 (0x2d08…1087), ⬇ 0 ⬆ 0&lt;/code&gt;，当前节点处于空闲状态，并没有产生区块，需要另一个节点加入到网络中时候才开始产生区块
+&lt;/blockquote&gt;
+
+打开一个新的命令行窗口，启动&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Bob&lt;/code&gt;节点，同样在启动之前先清空数据：
+
+[TABLE]
+
+启动&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Bob&lt;/code&gt;节点：
+
+[TABLE]
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Bob&lt;/code&gt;的启动参数中大多数与&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;是相同的，下面对一些不同点做解释： -
+由于&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;与&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Bob&lt;/code&gt;运行在同一台机器上，所以为Bob节点指定了不同的数据存储路径、p2p端口等。 -
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--bootnodes&lt;/code&gt;指明了依赖的启动节点信息，这里使用了&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;节点作为启动节点 -
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;&amp;lt;Alices IP Address&amp;gt;&lt;/code&gt;：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IP&lt;/code&gt;地址，127.0.0.1 -
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;&amp;lt;Alices Port&amp;gt;&lt;/code&gt;：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;的端口&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;30333&lt;/code&gt; -
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;&amp;lt;Alices Peer ID&amp;gt;&lt;/code&gt;：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;的节点&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ID&lt;/code&gt;为&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;12D3KooWSXvKQoxGzG7vwpuLNTP4uf7Z2aLroqEf2VJGZA5dXc8W&lt;/code&gt;
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Bob&lt;/code&gt;完整的启动命令如下：
+
+[TABLE]
+
+如果一切正常，你应该能够看到：
+
+[TABLE]
+
+&lt;blockquote&gt;
+  &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;2020-07-20 12:03:08 🔍 Discovered new external address for our node: /ip4/127.0.0.1/tcp/30334/p2p/12D3KooWFXtZhw1D1Abx7kEPwcMKopKg47VgbvLCv6PaRr8zd98d&lt;/code&gt;表示&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Bob&lt;/code&gt;已经连接上了&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;的节点
+
+  &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;2020-07-20 12:03:11 💤 Idle (1 peers), best: #0 (0x2d08…1087), finalized #0 (0x2d08…1087), ⬇ 1.3kiB/s ⬆ 1.3kiB/s&lt;/code&gt;表示&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Bob&lt;/code&gt;已经同步了&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;的创世块，可以与上面&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;的创世块信息做对比看是否两个创世块的信息是否一致。
+&lt;/blockquote&gt;
+
+同样可以在浏览器中打开&lt;a href=&quot;https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944&quot;&gt;https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944&lt;/a&gt;链接，查看区块状态。
+
+&lt;h2 id=&quot;私钥生成&quot;&gt;私钥生成&lt;/h2&gt;
+
+目前我们使用的是内置的账户作为区块生产者，现在我们将生成自己的账户，并且将账户作为区块生产者加入到区块链网络中。
+
+&lt;h3 id=&quot;方法一subkey&quot;&gt;方法一：subkey&lt;/h3&gt;
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;subkey&lt;/code&gt;是一个生成私钥的工具，首先需要编译生成&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;subkey&lt;/code&gt;，这个过程需要大概15分钟。
+
+[TABLE]
+
+接下来将生成两种类型地址，分别用于区块生产，区块最终确认。
+
+&lt;h4 id=&quot;sr25519&quot;&gt;sr25519&lt;/h4&gt;
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;sr25519&lt;/code&gt;用于&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Aura&lt;/code&gt;共识算法区块生成，执行下面命令将生产一个助记符，并且生成&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;sr25519&lt;/code&gt;相关的公钥以及地址
+
+[TABLE]
+
+#### Ed25519
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ed25519&lt;/code&gt;用于&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;GRANDPA&lt;/code&gt;算法做区块最终确认，使用上面的助记符生成&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ed25519&lt;/code&gt;相关的公钥以及地址。
+
+&lt;blockquote&gt;
+  sr25519与ed25519使用的都是同一条椭圆曲线curve25519。
+&lt;/blockquote&gt;
+
+[TABLE]
+
+&lt;h3 id=&quot;方法二polkadot-js-页面&quot;&gt;方法二：Polkadot-JS 页面&lt;/h3&gt;
+
+由于&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;subkey&lt;/code&gt;编译生成时间较长，为了快速生成相关私钥可以在浏览器中打开&lt;a href=&quot;https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944&quot;&gt;https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944&lt;/a&gt;链接。点击左侧账户，生成相关私钥。
+
+&lt;img src=&quot;/assets/2020-07-25/28521.png&quot; alt=&quot;&quot; /&gt;
+
+&lt;h3 id=&quot;方法三预生成地址&quot;&gt;方法三：预生成地址&lt;/h3&gt;
+
+如果以上两种方法生成地址失败，可以暂时使用下面预生成的地址，用于继续学习下面的内容
+
+&lt;strong&gt;地址一&lt;/strong&gt;
+
+&lt;table&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th&gt;Key&lt;/th&gt;
+      &lt;th&gt;Value&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;td&gt;Secret phrase&lt;/td&gt;
+      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;clip organ olive upper oak void inject side suit toilet stick narrow&lt;/code&gt;&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;Secret seed&lt;/td&gt;
+      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;0x4bd2b2c1dad3dbe3fa37dc6ad5a4e32ddd8ad84b938179ac905b0622880e86e7&lt;/code&gt;&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;&lt;strong&gt;SR25519&lt;/strong&gt;&lt;/td&gt;
+      &lt;td&gt; &lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;Public key&lt;/td&gt;
+      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;0x9effc1668ca381c242885516ec9fa2b19c67b6684c02a8a3237b6862e5c8cd7e&lt;/code&gt;&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;SS58 Address&lt;/td&gt;
+      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;5FfBQ3kwXrbdyoqLPvcXRp7ikWydXawpNs2Ceu3WwFdhZ8W4&lt;/code&gt;&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;&lt;strong&gt;ED25519&lt;/strong&gt;&lt;/td&gt;
+      &lt;td&gt; &lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;Public key&lt;/td&gt;
+      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;0xb48004c6e1625282313b07d1c9950935e86894a2e4f21fb1ffee9854d180c781&lt;/code&gt;&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;SS58 Address&lt;/td&gt;
+      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;5G9NWJ5P9uk7am24yCKeLZJqXWW6hjuMyRJDmw4ofqxG8Js2&lt;/code&gt;&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;
+
+&lt;strong&gt;地址二&lt;/strong&gt;
+
+&lt;table&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th&gt;Key&lt;/th&gt;
+      &lt;th&gt;Value&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;td&gt;Secret phrase&lt;/td&gt;
+      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;paper next author index wedding frost voice mention fetch waste march tilt&lt;/code&gt;&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;Secret seed&lt;/td&gt;
+      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;0x4846fedafeed0cf307da3e2b5dfa61415009b239119242006fc8c0972dde64b0&lt;/code&gt;&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;&lt;strong&gt;SR25519&lt;/strong&gt;&lt;/td&gt;
+      &lt;td&gt; &lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;Public key&lt;/td&gt;
+      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;0x74cca68a32156615a5923c67024db70da5e7ed36e70c8cd5bcf3556df152bb6d&lt;/code&gt;&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;SS58 Address&lt;/td&gt;
+      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;5EhrCtDaQRYjVbLi7BafbGpFqcMhjZJdu8eW8gy6VRXh6HDp&lt;/code&gt;&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;&lt;strong&gt;ED25519&lt;/strong&gt;&lt;/td&gt;
+      &lt;td&gt; &lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;Public key&lt;/td&gt;
+      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;0x0fe9065f6450c5501df3efa6b13958949cb4b81a2147d68c14ad25366be1ccb4&lt;/code&gt;&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;SS58 Address&lt;/td&gt;
+      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;5CRZoFgJs4zLzCCAGoCUUs2MRmuD5BKAh17pWtb62LMoCi9h&lt;/code&gt;&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;
+
+&lt;h2 id=&quot;自定义创世块&quot;&gt;自定义创世块&lt;/h2&gt;
+
+之前启动节点的时候用到了&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--chain local&lt;/code&gt;，这是一个预定义的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;chain spec&lt;/code&gt;，在这个创世块文件中将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;与&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Bob&lt;/code&gt;作为验证着，现在我们可以基于这个创世块模板做修改，创建我们自己的创世块文件，首先将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;local&lt;/code&gt;内置的创世块文件导出：
+
+[TABLE]
+
+执行&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;cat customSpec.json&lt;/code&gt;命令，打开&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;customSpec.json&lt;/code&gt;文件：
+
+[TABLE]
+
+接下来我们将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;customSpec.json&lt;/code&gt;文件中的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;aura&lt;/code&gt;与&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;grandpa&lt;/code&gt;字段里面的地址改成我们的，修改完成后将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;customSpec.json&lt;/code&gt;做格式转化：
+
+[TABLE]
+
+接下来向其他节点分发&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;customSpecRaw.json&lt;/code&gt;文件，其他节点启动的时候需要指定&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;customSpecRaw.json&lt;/code&gt;作为创世文件。
+
+[TABLE]
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--chain&lt;/code&gt;指定&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;customSpecRaw.json&lt;/code&gt;作为创世文件&lt;/li&gt;
+&lt;/ul&gt;
+
+启动成功后，输出如下：
+
+[TABLE]
+
+&lt;h2 id=&quot;keystore&quot;&gt;Keystore&lt;/h2&gt;
+
+由于&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;共识算法的特性，在生成区块的时候&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;aura&lt;/code&gt;需要节点的私钥来签名区块，在对区块做最终确认的时候&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;GRANDPA&lt;/code&gt;也需要节点的私钥对区块进行签名，所以我们需要将两个私钥分别上传到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;keystore&lt;/code&gt;目录中。
+
+&lt;h3 id=&quot;方法一polkadot-js-apps-ui&quot;&gt;方法一：Polkadot-JS Apps UI&lt;/h3&gt;
+
+同样在浏览器中打开&lt;a href=&quot;https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944&quot;&gt;https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944&lt;/a&gt;链接，点击左侧“工具箱”，在右侧页面中分别选择&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;auther&lt;/code&gt;与&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;insertkey&lt;/code&gt;，在表格中分别填写相关信息，首先填写&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;sr25519&lt;/code&gt;
+
+&lt;img src=&quot;/assets/2020-07-25/28528.png&quot; alt=&quot;&quot; /&gt;
+
+接下来用同样的方法填写&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ed25519&lt;/code&gt;
+
+&lt;img src=&quot;/assets/2020-07-25/28526.png&quot; alt=&quot;&quot; /&gt;
+
+填写完成后，在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Keystore&lt;/code&gt;目录中可以看到上传的私钥信息
+
+[TABLE]
+
+&lt;h3 id=&quot;方法二curl&quot;&gt;方法二：CURL&lt;/h3&gt;
+
+通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;curl&lt;/code&gt;方式提交私钥到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;keystore&lt;/code&gt;
+
+[TABLE]
+
+接下来通过同样的方式启动第二个节点：
+
+[TABLE]
+
+到这一步我们已经完成了自定义私有区块链网络。
+
+相关文章推荐
+
+&lt;ul&gt;
+  &lt;li&gt;
+    &lt;a href=&quot;/posts/e5605cc7.html&quot;&gt;什么是Substrate&lt;/a&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;a href=&quot;/posts/d126a292.html&quot;&gt;在substrate上添加contract runtime&lt;/a&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+</description>
+        <pubDate>Sat, 25 Jul 2020 17:00:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2020/07/25/%E8%BF%90%E8%A1%8Csubstrate%E7%A7%81%E9%93%BE/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2020/07/25/%E8%BF%90%E8%A1%8Csubstrate%E7%A7%81%E9%93%BE/</guid>
+        
+        <category>Substrate</category>
+        
+        <category>私链</category>
+        
+        <category>运行</category>
+        
+        
+        <category>Substrate</category>
+        
+      </item>
+    
+      <item>
+        <title>Roulette Dapps</title>
+        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
+  &lt;li&gt;&lt;a href=&quot;#合约&quot; id=&quot;markdown-toc-合约&quot;&gt;合约&lt;/a&gt;    &lt;ul&gt;
+      &lt;li&gt;&lt;a href=&quot;#roulette-合约&quot; id=&quot;markdown-toc-roulette-合约&quot;&gt;Roulette 合约&lt;/a&gt;        &lt;ul&gt;
+          &lt;li&gt;&lt;a href=&quot;#1000-次后&quot; id=&quot;markdown-toc-1000-次后&quot;&gt;1000 次后&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;a href=&quot;#10000-次后&quot; id=&quot;markdown-toc-10000-次后&quot;&gt;10000 次后&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/li&gt;
+      &lt;li&gt;&lt;a href=&quot;#roscoin-合约&quot; id=&quot;markdown-toc-roscoin-合约&quot;&gt;Roscoin 合约&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#实战&quot; id=&quot;markdown-toc-实战&quot;&gt;实战&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+今天介绍一个位于以太坊上的完全分散和自治的赌场Dapps &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Eth Roulette&lt;/code&gt;。
+
+在一般的赌场里，只有一个老板经营赌场并获取所有利润。&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Eth Roulette&lt;/code&gt;允许任何人参与投资运作赌场合约，同时玩家也可以使用这个赌场合同玩轮盘赌。
+
+&lt;h2 id=&quot;合约&quot;&gt;合约&lt;/h2&gt;
+
+&lt;img src=&quot;/assets/2020-07-24/24791.png&quot; alt=&quot;img&quot; /&gt;
+
+Roulette Dapps一个分为两个合约： - Roulette - Roscoin
+
+&lt;h3 id=&quot;roulette-合约&quot;&gt;Roulette 合约&lt;/h3&gt;
+
+如上图所示&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Roulette&lt;/code&gt;合约是轮盘赌合约，是用于给玩家提供的娱乐合约，先介绍一下轮盘赌的游戏规则：轮盘赌合约允许玩家在0到36之间的数字上押注一定数量的ETH，如果中奖了，那么奖金是投注金额的36倍。轮盘赌的随机数生成是通过与Oraclize完成的，Oraclize是在以太坊上提供预言机的服务。
+
+关于oraclize的详细介绍可以参考这个链接：https://provable.xyz/
+
+Roulette 中有一个players变量保存了player的押注信息
+
+[TABLE]
+
+同时Roulette中还有三个事件，用于对外通知Roulette合约中发生的状况
+
+[TABLE]
+
+在上图中还有一个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;maxBet&lt;/code&gt;返回当前可下注的最大金额，为了保障赌场的利润，需要限制玩家下注的的最大金额，为了确定最优的最大赌注大小是什么，以及平衡利润、存活率和可用性。为此，我模拟了轮盘赌游戏中的1000/10000次赌注，并重复此10000次。平均生存率和期末利润如下。
+
+&lt;h4 id=&quot;1000-次后&quot;&gt;1000 次后&lt;/h4&gt;
+
+&lt;table&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th&gt;Bet size percentage&lt;/th&gt;
+      &lt;th style=&quot;text-align: right&quot;&gt;Survival rate&lt;/th&gt;
+      &lt;th style=&quot;text-align: right&quot;&gt;Average ending profit&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;td&gt;0.1%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;100.00%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;2.73%&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;0.2%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;100.00%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;5.35%&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;0.3%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;100.00%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;7.12%&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;0.4%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;99.99%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;11.46%&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;0.5%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;98.81%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;14.44%&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;0.6%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;95.49%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;19.65%&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;0.7%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;87.82%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;21.10%&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;0.8%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;79.68%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;29.54%&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;0.9%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;68.16%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;33.32%&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;1.0%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;56.18%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;30.30%&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;
+
+&lt;h4 id=&quot;10000-次后&quot;&gt;10000 次后&lt;/h4&gt;
+
+&lt;table&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th&gt;Bet size percentage&lt;/th&gt;
+      &lt;th style=&quot;text-align: right&quot;&gt;Survival rate&lt;/th&gt;
+      &lt;th style=&quot;text-align: right&quot;&gt;Average ending profit&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;td&gt;0.1%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;100.00%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;32.27%&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;0.2%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;98.01%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;72.74%&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;0.3%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;80.06%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;120.22%&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;0.4%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;51.91%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;151.74%&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;0.5%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;29.04%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;306.58%&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;0.6%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;13.74%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;153.93%&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;0.7%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;5.93%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;121.54%&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;0.8%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;2.11%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;-28.23%&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;0.9%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;0.71%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;-48.60%&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;1.0%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;0.27%&lt;/td&gt;
+      &lt;td style=&quot;text-align: right&quot;&gt;-92.31%&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;
+
+Bet size percentage 表示赌注的比例，以赌场中的资金总额为参考
+
+Survival rate：
+表示实验过程中，赌场未破产次数除以总实验次数，表示赌场的生存率
+
+Average ending profit： 表示实验过程中，赌场盈利情况
+
+对于轮盘赌合同，我们把最大赌注设置为赌场总余额的0.5%，因为这可以在保持长期利润较高的情况下，同时也可以保证较高的生存率，也就是赌场破产率较低。当然也可以选择0.1%
+，这样可以保证赌场具有最高生存率，但长期利润不高。
+
+&lt;h3 id=&quot;roscoin-合约&quot;&gt;Roscoin 合约&lt;/h3&gt;
+
+Roscoin是一个ERC20
+Token，玩家可以自由买卖，Roscoin是作为投资连接轮盘赌智能合约的一种手段。Roscoin的价值是根据轮盘赌合约的余额和Roscoins的总供应量计算的。
+
+[TABLE]
+
+由于token的价格来自轮盘赌合约的余额，所以这是一种跟踪赌场业绩并对其进行投资的方法。
+
+&lt;h2 id=&quot;实战&quot;&gt;实战&lt;/h2&gt;
+
+使用Dapps之前需要先安装网页钱包MetaMask，安装完MetaMask钱包后，在网页中打开&lt;a href=&quot;https://ethroulette.kalis.me/&quot;&gt;Roulette
+Dapps&lt;/a&gt;，页面会弹出以下界面，Dapps会与安装好的Metamask钱包连接以便于通过MetaMask钱包与以太坊交互，比如：通过Metamask钱包签名交易，向以太坊网络发送交易，查询当前Dapps事件等。
+
+&lt;img src=&quot;/assets/2020-07-24/24855.png&quot; alt=&quot;&quot; /&gt;
+
+点击连接后就可以使用Dapps了，在主界面中包含两个模块：1. 轮盘赌界面，2.
+投资赌场界面。
+
+&lt;img src=&quot;/assets/2020-07-24/24888.png&quot; alt=&quot;&quot; /&gt;
+
+现在我们看一下轮盘赌游戏怎么玩，首先在页面中填写BetNumber（押注数字），BetAmount（押注金额），填写完毕后点击Bet按钮。
+
+&lt;img src=&quot;/assets/2020-07-24/24859.png&quot; alt=&quot;&quot; /&gt;
+
+点击Bet后Dapps会调用MetaMask钱包开始签名，Metamask会弹出页面展示Dapps请求签名的信息，用户确认没有问题后，点击确认，之后Metamask会向以太坊发送签名后的交易。
+
+&lt;img src=&quot;/assets/2020-07-24/24861.png&quot; alt=&quot;&quot; /&gt;
+
+交易发送后，会等待以太坊网络处理，可以在Metamask中看到交易处理状态。
+
+&lt;img src=&quot;/assets/2020-07-24/24863.png&quot; alt=&quot;&quot; /&gt;
+
+同时也可以在以太坊浏览器Etherscan中查看交易的状态
+
+&lt;img src=&quot;/assets/2020-07-24/24904.png&quot; alt=&quot;&quot; /&gt;
+
+正如前文所说，Dapps中的随机数是通过oraclize服务提供的，当Dapps中发出一个交易后，oraclize会调用合约中的callback函数，在callback函数中，oraclize会将随机数提供给Dapps
+
+&lt;img src=&quot;/assets/2020-07-24/24912.png&quot; alt=&quot;&quot; /&gt;
+
+当oraclize返回随机数后，就可以判断这局游戏的结果了，可以通过交易中的事件可以看到，我们押注的数字是18，oraclize返回的数字是0。从事件可以看到这局游戏我们输了。
+&lt;img src=&quot;/assets/2020-07-24/24925.png&quot; alt=&quot;&quot; /&gt;
+
+相关文章推荐
+
+&lt;ul&gt;
+  &lt;li&gt;
+    &lt;a href=&quot;/posts/7664e5f1.html&quot;&gt;暂停交易？ERC20合约整数溢出安全漏洞案例技术分析（一）&lt;/a&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;a href=&quot;/posts/c052872a.html&quot;&gt;理解以太坊中智能合约中的存储&lt;/a&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;a href=&quot;/posts/3e17fcd9.html&quot;&gt;科普：什么是以太坊&lt;/a&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;a href=&quot;/posts/318c223a.html&quot;&gt;zkRollup介绍 原理篇&lt;/a&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;a href=&quot;/posts/58cf1c1b.html&quot;&gt;零知识证明介绍&lt;/a&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+</description>
+        <pubDate>Fri, 24 Jul 2020 17:00:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2020/07/24/Roulette-Dapps/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2020/07/24/Roulette-Dapps/</guid>
+        
+        <category>Dapp</category>
+        
+        <category>以太坊</category>
+        
+        <category>游戏</category>
+        
+        
+        <category>Dapp</category>
         
       </item>
     
