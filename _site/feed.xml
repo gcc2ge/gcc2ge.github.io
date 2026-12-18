@@ -5,8 +5,8 @@
     <description></description>
     <link>https://gcc2ge.github.io/</link>
     <atom:link href="https://gcc2ge.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-    <pubDate>Fri, 18 Dec 2026 12:17:55 +0800</pubDate>
-    <lastBuildDate>Fri, 18 Dec 2026 12:17:55 +0800</lastBuildDate>
+    <pubDate>Fri, 18 Dec 2026 12:20:27 +0800</pubDate>
+    <lastBuildDate>Fri, 18 Dec 2026 12:20:27 +0800</lastBuildDate>
     <generator>Jekyll v4.2.2</generator>
     
       <item>
@@ -587,83 +587,6 @@ Transfer Delta 的真正价值不在解析本身，而在它给对账闭环提�
       </item>
     
       <item>
-        <title>下单幂等，你可能根本不需要 Redis</title>
-        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
-  &lt;li&gt;&lt;a href=&quot;#幂等三层一层比一层便宜&quot; id=&quot;markdown-toc-幂等三层一层比一层便宜&quot;&gt;幂等：三层，一层比一层便宜&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;#状态机50-行不要框架&quot; id=&quot;markdown-toc-状态机50-行不要框架&quot;&gt;状态机：50 行，不要框架&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;#真正的坑在两个细节里&quot; id=&quot;markdown-toc-真正的坑在两个细节里&quot;&gt;真正的坑在两个细节里&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;#谁来驱动事件为主定时兜底但入口只有一个&quot; id=&quot;markdown-toc-谁来驱动事件为主定时兜底但入口只有一个&quot;&gt;谁来驱动：事件为主，定时兜底，但入口只有一个&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;#验证拿-mock-把四类竞态打一遍&quot; id=&quot;markdown-toc-验证拿-mock-把四类竞态打一遍&quot;&gt;验证：拿 Mock 把四类竞态打一遍&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;
-
-交易系统面试和设计文档里，幂等几乎总跟 Redis、分布式锁、幂等表绑在一起。但把一套真实的下单系统写完之后我的结论是：&lt;strong&gt;对”同一个订单不能下两次”这个问题，最可靠的防线只有两个字段——调用方生成的 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;client_order_id&lt;/code&gt;，加数据库唯一索引。&lt;/strong&gt; 其余都是装饰。
-
-&lt;h2 id=&quot;幂等三层一层比一层便宜&quot;&gt;幂等：三层，一层比一层便宜&lt;/h2&gt;
-
-第一层，&lt;strong&gt;去重&lt;/strong&gt;。下单请求带一个由调用方生成的 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;client_order_id&lt;/code&gt;，落库时吃唯一索引冲突——冲突即重复请求，直接返回已有订单。这一层拦掉 99% 的重复，成本是零：不需要 Redis 存”已处理过的请求”，数据库本身就是最硬的存储层。
-
-第二层，&lt;strong&gt;状态机 guard&lt;/strong&gt;。就算请求绕过了去重（比如两个 worker 同时处理同一个订单的事件），状态转移表会拒绝非法转移：已撤单的订单再收到”转已撤销”，查表结果是”非法”，跳过。
-
-第三层才是对账兜底：定时查证交易所侧权威状态，发现不一致就以交易所为准修正。
-
-为什么不用 Redis 做幂等？因为 Redis 里的”处理标记”和数据库里的订单状态是两份账，两份账就有不一致窗口——标记写了、事务回滚了，或者反过来。而唯一索引和订单行在同一个事务里，&lt;strong&gt;一致性由数据库保证，不需要你保证&lt;/strong&gt;。
-
-&lt;h2 id=&quot;状态机50-行不要框架&quot;&gt;状态机：50 行，不要框架&lt;/h2&gt;
-
-Java 系的设计喜欢 Builder + Condition + Action 那套状态机框架。交易订单的状态转移其实只有十几个点、几十条边，一张 dict 转移表就够了：
-
-&lt;div class=&quot;language-python highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;&lt;span class=&quot;n&quot;&gt;TRANSITIONS&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;p&quot;&gt;{&lt;/span&gt;
-    &lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;NEW&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;SUBMIT&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;):&lt;/span&gt;       &lt;span class=&quot;n&quot;&gt;PENDING&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt;
-    &lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;PENDING&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;ACK&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;):&lt;/span&gt;      &lt;span class=&quot;n&quot;&gt;OPEN&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt;
-    &lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;OPEN&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;FILL&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;):&lt;/span&gt;        &lt;span class=&quot;n&quot;&gt;PARTIALLY_FILLED&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt;   &lt;span class=&quot;c1&quot;&gt;# 或 FILLED，见下
-&lt;/span&gt;    &lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;PARTIALLY_FILLED&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;FILL&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;):&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;PARTIALLY_FILLED&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt;
-    &lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;OPEN&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;CANCEL&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;):&lt;/span&gt;      &lt;span class=&quot;n&quot;&gt;CANCELED&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt;
-    &lt;span class=&quot;p&quot;&gt;...&lt;/span&gt;
-&lt;span class=&quot;p&quot;&gt;}&lt;/span&gt;
-&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
-
-推进用 CAS（乐观锁）：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;UPDATE orders SET status=新态 WHERE order_id=? AND status=旧态&lt;/code&gt;。影响行数为 0，说明别的 worker 已经推进过了——这不是错误，是幂等的表现，直接跳过。副作用（推仓位、发通知）只在 CAS 成功之后做。
-
-&lt;h2 id=&quot;真正的坑在两个细节里&quot;&gt;真正的坑在两个细节里&lt;/h2&gt;
-
-纸面设计谁都会画，这两个坑是实现和线上事故逼出来的：
-
-&lt;strong&gt;坑一：不能用”目标态 == 当前态”做跳过判断。&lt;/strong&gt; 部分成交态收到新的成交事件，目标态还是”部分成交”——如果按”状态没变就跳过”的逻辑，这笔新成交就被吞了，仓位记少。正确做法：状态没变不代表事件无效，&lt;strong&gt;成交量必须累加记账&lt;/strong&gt;，跳过的判断只能基于”事件本身是否重复”（fills 表唯一键去重），不能基于状态。
-
-&lt;strong&gt;坑二：本笔成交量和订单累计成交量是两个量，同名混用必出事故。&lt;/strong&gt; 判断”是否全部成交”要用累计量（&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;cum_qty &amp;gt;= order_qty&lt;/code&gt;），更新仓位要用本笔量。这两个量在代码里如果都叫 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;qty&lt;/code&gt;，写错一处就是资损。给它们不同的名字，让错误在代码评审阶段就暴露。
-
-&lt;h2 id=&quot;谁来驱动事件为主定时兜底但入口只有一个&quot;&gt;谁来驱动：事件为主，定时兜底，但入口只有一个&lt;/h2&gt;
-
-状态推进有两个动力：交易所推送/回执是事件驱动，实时性好；定时查证是对账兜底，防推送丢失。
-
-这里有一个容易做错的决定：&lt;strong&gt;定时任务不要直接改状态。&lt;/strong&gt; 如果推送走一条代码路径改状态、定时查证走另一条路径改状态，全系统就有两处写点，边界条件要各维护一份，迟早漂移。
-
-正确姿势：定时任务把查证结果&lt;strong&gt;转换成事件&lt;/strong&gt;，走和推送完全相同的处理入口。全系统只有一个函数写订单状态——排查问题时只需要看一个地方，测试时只需要测一个地方。
-
-&lt;h2 id=&quot;验证拿-mock-把四类竞态打一遍&quot;&gt;验证：拿 Mock 把四类竞态打一遍&lt;/h2&gt;
-
-写完拿一个模拟交易所（可控地乱序、重放、延迟回执），把四类经典竞态各跑一遍：重复下单、成交重放、撤单与成交竞争、幽灵单（本地超时但交易所实际成交）。这四类过了，幂等才算真的成立——它们覆盖了”网络不可靠”在交易场景的全部表现形式。
-
-我的实现里，Mock 测试抓出了两个纸面推演看不出的 bug（就是上面两个坑）。这也是我现在的习惯：&lt;strong&gt;状态机设计完，先写竞态测试，再写业务逻辑。&lt;/strong&gt; 状态机是不是对的，不由设计文档说了算，由竞态测试说了算。
-</description>
-        <pubDate>Tue, 10 Jun 2025 17:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2025/06/10/%E4%B8%8B%E5%8D%95%E5%B9%82%E7%AD%89%E4%B8%8E%E7%8A%B6%E6%80%81%E6%9C%BA/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2025/06/10/%E4%B8%8B%E5%8D%95%E5%B9%82%E7%AD%89%E4%B8%8E%E7%8A%B6%E6%80%81%E6%9C%BA/</guid>
-        
-        <category>幂等</category>
-        
-        <category>状态机</category>
-        
-        <category>交易系统</category>
-        
-        <category>Python</category>
-        
-        
-        <category>链上交易</category>
-        
-      </item>
-    
-      <item>
         <title>链上交易发出去却“不见了”——一条生产排查树</title>
         <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
   &lt;li&gt;&lt;a href=&quot;#第一层先分清死在哪一段&quot; id=&quot;markdown-toc-第一层先分清死在哪一段&quot;&gt;第一层：先分清死在哪一段&lt;/a&gt;&lt;/li&gt;
@@ -1023,6 +946,26 @@ API
         
         
         <category>跨链</category>
+        
+      </item>
+    
+      <item>
+        <title>精通 Uniswap</title>
+        <description>
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Uniswap&lt;/code&gt;是&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;DeFi&lt;/code&gt;中最著名的协议之一，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Uniswap&lt;/code&gt;本质是一个自动化做市商（&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;AMM&lt;/code&gt;），它舍弃了传统订单薄的撮合方式，采用流动池加恒定乘积公式算法($x \times y=k$)为不同加密资产提供即时报价和兑换服务。
+</description>
+        <pubDate>Fri, 11 Sep 2020 08:00:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2020/09/11/master-uniswap/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2020/09/11/master-uniswap/</guid>
+        
+        <category>DeFi</category>
+        
+        <category>以太坊</category>
+        
+        <category>区块链</category>
+        
+        
+        <category>DeFi</category>
         
       </item>
     
