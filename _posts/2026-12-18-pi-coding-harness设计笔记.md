@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "我把防 AI 编码翻车的四层防线打包成了一条命令"
-date:   2026-12-18 09:00:00
+date:   2026-12-18 06:30:00
 categories: AI
 tags: AI编程 harness agent 开源
 author: 吴寿鹤
