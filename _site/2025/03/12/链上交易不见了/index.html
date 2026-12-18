@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>链上交易发出去却“不见了”——一条生产排查树</title>
+    <meta name="description" content="  第一层：先分清死在哪一段  第二层：nonce gap——最常见的真凶  第三层：替换——签名发出后唯一的救济  第四层：链级最低费与”被挤占”  最后：让链上现算，不信记忆做链上交易系统的人大概都遇到过这一幕：用户点了购买，后端日志显示”已提交”，RPC 返回了交易哈希，几秒过去——链上查无此交易。钱没动，...">
+
+    <link rel="shortcut icon" href="/favicon.ico?111" type="image/x-icon">
+    <link rel="icon" href="/favicon.ico?" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://at.alicdn.com/t/font_8v3czwksspqlg14i.css">
+    <link rel="stylesheet" href="/css/main.css ">
+    <link rel="canonical" href="https://gcc2ge.github.io/2025/03/12/%E9%93%BE%E4%B8%8A%E4%BA%A4%E6%98%93%E4%B8%8D%E8%A7%81%E4%BA%86/">
+    <link rel="alternate" type="application/rss+xml" title="gcc2ge" href="https://gcc2ge.github.io/feed.xml ">
+
+
+    <script>
+    // 百度统计代码
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "//hm.baidu.com/hm.js?9af0452214522472f44968f5a652e2f0";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+
+
+    <script>
+    // google analytics
+      (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+      (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+      m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+      })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+      ga('create', 'UA-145440251-1', 'auto');
+      ga('send', 'pageview');
+
+    </script>
+
+
+
+</head>
+
+
+  <body>
+
+    <header id="top">
+    <div class="wrapper">
+        <a href="/" class="brand">gcc2ge</a>
+        <small>区块链 · 后端系统 · AI 工程实践</small>
+        <button id="headerMenu" class="menu"><i class="fa fa-bars"></i></button>
+        <nav id="headerNav">
+            <ul>
+                <li>
+                    
+                    <a href="/">
+                    
+                        <i class="fa fa-home"></i>Home
+                    </a>
+                </li>
+
+                
+                    
+                    <li>
+                        
+                        <a href="/archive/">
+                        
+                            <i class="fa fa-archive"></i>Archives
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/category/">
+                        
+                            <i class="fa fa-th-list"></i>Categories
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/tag/">
+                        
+                            <i class="fa fa-tags"></i>Tags
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/about/">
+                        
+                            <i class="fa fa-heart"></i>About
+                        </a>
+                    </li>
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            </ul>
+        </nav>
+    </div>
+</header>
+
+
+        <div class="page clearfix" post>
+    <div class="left">
+        <h1>链上交易发出去却“不见了”——一条生产排查树</h1>
+        <div class="label">
+
+            <div class="label-card">
+                <i class="fa fa-calendar"></i>2025-03-12
+            </div>
+
+            <div class="label-card">
+                <i class="fa fa-user"></i>吴寿鹤
+                
+            </div>
+
+            <div class="label-card">
+                
+            </div>
+
+            <div class="label-card">
+            
+
+
+<!-- <span class="point">•</span> -->
+<span class="categories">
+  <i class="fa fa-th-list"></i>
+  
+    
+        <a href="/category/#链上交易" title="Category: 链上交易" rel="category">链上交易</a>
+    
+  
+
+  <!-- <span class="point">•</span> -->
+</span>
+
+
+            </div>
+
+            <div class="label-card">
+            
+<!-- <span class="point">•</span> -->
+<span class="pageTag">
+  <i class="fa fa-tags"></i>
+  
+    
+        <!--a href="/tag/#%E5%8F%91%E5%8D%95" title="Tag: 发单" rel="tag">发单</a-->
+        <a href="/tag/#发单" title="Tag: 发单" rel="tag">发单</a>&nbsp;
+    
+        <!--a href="/tag/#nonce" title="Tag: nonce" rel="tag">nonce</a-->
+        <a href="/tag/#nonce" title="Tag: nonce" rel="tag">nonce</a>&nbsp;
+    
+        <!--a href="/tag/#RPC" title="Tag: RPC" rel="tag">RPC</a-->
+        <a href="/tag/#RPC" title="Tag: RPC" rel="tag">RPC</a>&nbsp;
+    
+        <!--a href="/tag/#%E6%8E%92%E9%94%99" title="Tag: 排错" rel="tag">排错</a-->
+        <a href="/tag/#排错" title="Tag: 排错" rel="tag">排错</a>
+    
+  
+
+</span>
+
+            </div>
+
+        </div>
+        <hr>
+        <article itemscope itemtype="http://schema.org/BlogPosting">
+        <ul id="markdown-toc">
+  <li><a href="#第一层先分清死在哪一段" id="markdown-toc-第一层先分清死在哪一段">第一层：先分清死在哪一段</a></li>
+  <li><a href="#第二层nonce-gap最常见的真凶" id="markdown-toc-第二层nonce-gap最常见的真凶">第二层：nonce gap——最常见的真凶</a></li>
+  <li><a href="#第三层替换签名发出后唯一的救济" id="markdown-toc-第三层替换签名发出后唯一的救济">第三层：替换——签名发出后唯一的救济</a></li>
+  <li><a href="#第四层链级最低费与被挤占" id="markdown-toc-第四层链级最低费与被挤占">第四层：链级最低费与”被挤占”</a></li>
+  <li><a href="#最后让链上现算不信记忆" id="markdown-toc-最后让链上现算不信记忆">最后：让链上现算，不信记忆</a></li>
+</ul>
+
+<p>做链上交易系统的人大概都遇到过这一幕：用户点了购买，后端日志显示”已提交”，RPC 返回了交易哈希，几秒过去——链上查无此交易。钱没动，货没到，订单卡在中间态。</p>
+
+<p>先给结论：<strong>广播成功 ≠ 进池 ≠ 确认，这是三个独立的状态。</strong> 大部分”交易不见了”的事故，都是把这三层当成了一层。排查要按失败概率从高到低走一棵树，而不是从 RPC 供应商开始一家家问。</p>
+
+<h2 id="第一层先分清死在哪一段">第一层：先分清死在哪一段</h2>
+
+<p>一笔交易从发出到确认，走四段路：</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>构造 → 签名 → 广播(RPC) → 节点进池 → 打包确认
+</code></pre></div></div>
+
+<p>每段都可能”看起来成功、实际没戏”。最坑的是广播段：多数 RPC 节点收到交易后<strong>不报错就丢弃</strong>——nonce 不连续、gas 低于链级下限、交易过大，都可能是静默失败。你拿到的哈希只是本地算出来的，不代表任何节点接受了它。</p>
+
+<p>所以第一步不是查链上，是查<strong>节点内存池</strong>：这笔哈希在不在 sender 节点和公共节点的 txpool 里。在，说明进了池只是没打包；不在，说明根本没被接受，往后查。</p>
+
+<h2 id="第二层nonce-gap最常见的真凶">第二层：nonce gap——最常见的真凶</h2>
+
+<p>EVM 的 nonce 是严格连续的：地址当前 nonce 是 5，你发一笔 nonce 7 的交易，节点会收下它，但<strong>永远不执行</strong>——它在等一笔不存在的 nonce 6。如果那笔 6 卡住了（比如 gas 给低了），7、8、9 全部跟着堵死。</p>
+
+<p>生产系统里这个问题的解法不是”发交易前查一下 nonce”——查询和发送之间有竞态，并发场景下两个请求会拿到同一个 nonce。解法是<strong>发号器</strong>：一个 coordinator 统一给每个 sender 地址分发 nonce，同一地址的号严格按顺序发。</p>
+
+<p>更进一步，多 sender 轮换：一笔卡单只堵它自己那条 nonce 序列，不堵全局。这是发单系统最重要的一个架构决定——<strong>把”单地址串行”换成”地址池并行”</strong>，一笔交易的命运不再绑架后面所有交易。</p>
+
+<p>排查树上，提交后 N 秒未见确认，第一个查的就是：这个 sender 有没有 pending 的 gap。有，就两条路——给卡住的那笔提价替换，或者把新交易挪到一个干净的 sender 上重发。</p>
+
+<h2 id="第三层替换签名发出后唯一的救济">第三层：替换——签名发出后唯一的救济</h2>
+
+<p>交易一旦签了名广播出去，你能做的只有一件事：<strong>用同一个 nonce 发一笔更高费的交易把它顶掉</strong>。这就是 fee bump 替换。</p>
+
+<p>规则上有个实测出来的细节：gas price 至少要抬到原交易的 1.1 倍。低于这个数，相当一部分节点会拒绝替换交易——你的”救济”本身又静默死在池外；抬得过高则是纯浪费。1.10 是个安全下限。</p>
+
+<p>替换还有一个隐蔽的坑：替换交易本身也可能卡住，形成”替换的替换”。所以生产系统里替换逻辑必须带次数上限和最终兜底（超时转人工/转对账），不能做成无限递归。</p>
+
+<h2 id="第四层链级最低费与被挤占">第四层：链级最低费与”被挤占”</h2>
+
+<p>如果 nonce 连续、替换也没用，查这两个：</p>
+
+<p><strong>链级最低费。</strong> 有些链（尤其 BSC 这类）会静默丢弃低于某个 gas price 阈值的交易，而且这个阈值随网络拥堵浮动，文档不会告诉你。特征是：交易在部分节点能查到、在另一些节点查不到。</p>
+
+<p><strong>主网交易被低价交易挤占。</strong> 拥堵时段矿工优先打包高费交易，你的交易不是丢了，是排在队尾。判断方法是看 pending 交易的年龄分布——如果同池里大量比你晚的交易已确认，就是费给低了。</p>
+
+<h2 id="最后让链上现算不信记忆">最后：让链上现算，不信记忆</h2>
+
+<p>走过所有这些弯路之后，我沉淀下来的其实是一条纪律：<strong>诊断链上问题时，一切结论以链上现算为准，不信缓存、不信日志、不信”我记得发过了”。</strong></p>
+
+<p>本地状态机说”已提交”，只证明你调用过广播接口；节点说”unknown transaction”，也不证明没发过——可能只是没发到它。把这两层证据分开存、分开查，排查树才能走快。</p>
+
+<p>这套排查树不是设计出来的，是被真实故障一棵一棵修出来的。发单系统里最值钱的代码，往往不是主流程，而是这些”交易不见了”的处理分支。</p>
+
+        </article>
+        <hr>
+
+        <!-- 
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+         -->
+
+        <div class="post-recent">
+    <div class="pre">
+        
+        <p><strong>上一篇</strong> <a href="/2022/06/01/IBC%E5%8D%8F%E8%AE%AE%E4%BB%8B%E7%BB%8D/">IBC协议介绍</a></p>
+        
+    </div>
+    <div class="nex">
+
+        
+        <p><strong>下一篇</strong> <a href="/2025/06/10/%E4%B8%8B%E5%8D%95%E5%B9%82%E7%AD%89%E4%B8%8E%E7%8A%B6%E6%80%81%E6%9C%BA/">下单幂等，你可能根本不需要 Redis</a></p>
+        
+    </div>
+</div>
+
+
+        <h2 id="comments">Comments</h2>
+        
+
+
+
+
+
+
+
+
+
+<div id="gitmentContainer"></div>
+<link rel="stylesheet" href="https://imsun.github.io/gitment/style/default.css">
+<script src="https://imsun.github.io/gitment/dist/gitment.browser.js"></script>
+<script>
+    var gitment = new Gitment({
+        id: '2025-03-12 17:00:00 +0800',
+        owner: 'shouhewu',
+        repo: 'gcc2ge_blog_comments',
+        oauth: {
+            client_id: '95558d24dce9ae0d619d',
+            client_secret: '3de0efd0cdbc2227c860d6b711a43410bb8d922d',
+        },
+    });
+    gitment.render('gitmentContainer')
+</script>
+
+
+
+
+
+    </div>
+    <button class="anchor"><i class="fa fa-anchor"></i></button>
+    <div class="right">
+        <div class="wrap">
+
+            <!-- Content -->
+            <div class="side content">
+                <div>
+                    Content
+                </div>
+                <ul id="content-side" class="content-ul">
+                    <!--  -->
+                    <li><a href="#comments">评论</a></li>
+                </ul>
+            </div>
+            <!-- 其他div框放到这里 -->
+            <!-- <div class="side">bbbb</div> -->
+            <!-- <div class="side">
+                <div>
+                    <i class="fa fa-user"></i>
+                    公众号
+                </div>
+                <img width="100%" height="100%" src="/assets/qrcode.jpg">
+            </div> -->
+        </div>
+    </div>
+</div>
+<script>
+/**
+ * target _blank
+ */
+(function() {
+    var aTags = document.querySelectorAll('article a:not([id])')
+    for (var i = 0; i < aTags.length; i++) {
+        aTags[i].setAttribute('target', '_blank')
+    }
+}());
+</script>
+<script src="/js/pageContent.js " charset="utf-8"></script>
+
+
+    <footer class="site-footer">
+
+
+    <div class="wrapper">
+
+        <p class="description">
+             本站记录我区块链之旅的沿途风景！ 
+        </p>
+        <p class="contact">
+            Contact me at: 
+            <a href="https://github.com/gcc2ge" title="GitHub"><i class="fa fa-github" aria-hidden="true"></i></a>  
+            <a href="mailto:1414786333@qq.com" title="email"><i class="fa fa-envelope-o" aria-hidden="true"></i></a>  
+            <a href="http://weibo.com/1735192155" title="Weibo"><i class="fa fa-weibo" aria-hidden="true"></i></a>  
+            <a href="https://www.zhihu.com/people/wu-shou-he" title="Zhihu"><i class="iconfont icon-daoruzhihu"></i></a>  
+            <a href="https://twitter.com/gcc2ge" title="Twitter"><i class="fa fa-twitter" aria-hidden="true"></i></a>  
+            <a href="https://www.facebook.com/wushouhe" title="Facebook"><i class="fa fa-facebook-official" aria-hidden="true"></i></a>   
+            <a href="https://www.linkedin.com/in/gcc2ge" title="LinkedIn"><i class="fa fa-linkedin" aria-hidden="true"></i></a>  
+        </p>
+        <p>
+            本站总访问量<span id="busuanzi_value_site_pv"></span>次，本站访客数<span id="busuanzi_value_site_uv"></span>人次，本文总阅读量<span id="busuanzi_value_page_pv"></span>次
+        </p>
+        <p class="power">
+            <span>
+                Site powered by <a href="https://jekyllrb.com/">Jekyll</a> & <a href="https://pages.github.com/">Github Pages</a>.
+            </span>
+            <span>
+                Theme designed by <a href="https://github.com/gcc2ge">gcc2ge</a>.
+            </span>
+        </p>
+    </div>
+</footer>
+<script async src="https://dn-lbstatics.qbox.me/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+    <div class="back-to-top">
+    <a href="#top" data-scroll>
+        <i class="fa fa-arrow-up" aria-hidden="true"></i>
+    </a>
+</div>
+
+    <script src=" /js/main.js " charset="utf-8"></script>
+    <script src=" /js/smooth-scroll.min.js " charset="utf-8"></script>
+    <!-- <script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script> -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]}});
+    </script>
+    <script type="text/javascript" async src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS_CHTML">
+    </script>
+
+
+    <script type="text/javascript">
+      smoothScroll.init({
+        speed: 500, // Integer. How fast to complete the scroll in milliseconds
+        easing: 'easeInOutCubic', // Easing pattern to use
+        offset: 20, // Integer. How far to offset the scrolling anchor location in pixels
+      });
+    </script>
+    <!-- <script src=" /js/scroll.min.js " charset="utf-8"></script> -->
+  </body>
+
+</html>

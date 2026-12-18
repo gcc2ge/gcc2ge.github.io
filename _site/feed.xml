@@ -5,8 +5,8 @@
     <description></description>
     <link>https://gcc2ge.github.io/</link>
     <atom:link href="https://gcc2ge.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-    <pubDate>Fri, 18 Dec 2026 12:11:08 +0800</pubDate>
-    <lastBuildDate>Fri, 18 Dec 2026 12:11:08 +0800</lastBuildDate>
+    <pubDate>Fri, 18 Dec 2026 12:17:55 +0800</pubDate>
+    <lastBuildDate>Fri, 18 Dec 2026 12:17:55 +0800</lastBuildDate>
     <generator>Jekyll v4.2.2</generator>
     
       <item>
@@ -382,6 +382,364 @@ AI 越来越强，真正稀缺的东西在变少。生产在变便宜，判断�
       </item>
     
       <item>
+        <title>EVM 和 Solana 没有一维是相同的，业务层怎么只写一套代码</title>
+        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
+  &lt;li&gt;&lt;a href=&quot;#抽象层只需要四个动词&quot; id=&quot;markdown-toc-抽象层只需要四个动词&quot;&gt;抽象层只需要四个动词&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#设计点一send-的返回值刻意不等于已提交&quot; id=&quot;markdown-toc-设计点一send-的返回值刻意不等于已提交&quot;&gt;设计点一：send 的返回值刻意不等于”已提交”&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#设计点二parse_receipt-统一成用户资产净变化&quot; id=&quot;markdown-toc-设计点二parse_receipt-统一成用户资产净变化&quot;&gt;设计点二：parse_receipt 统一成”用户资产净变化”&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#权衡抽象的边界在哪里&quot; id=&quot;markdown-toc-权衡抽象的边界在哪里&quot;&gt;权衡：抽象的边界在哪里&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#一句诚实的边界&quot; id=&quot;markdown-toc-一句诚实的边界&quot;&gt;一句诚实的边界&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+做多链交易系统，迟早撞上这个问题：业务层想说的是”发一笔交易、查它的状态、算它让用户的资产变了多少”。但 EVM、Solana、Tron 三条链，从签名到回执&lt;strong&gt;没有任何一个维度是相同的&lt;/strong&gt;：
+
+&lt;table&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th&gt;维度&lt;/th&gt;
+      &lt;th&gt;EVM&lt;/th&gt;
+      &lt;th&gt;Solana&lt;/th&gt;
+      &lt;th&gt;Tron&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;td&gt;签名&lt;/td&gt;
+      &lt;td&gt;secp256k1 + EIP-155 chainId&lt;/td&gt;
+      &lt;td&gt;ed25519&lt;/td&gt;
+      &lt;td&gt;secp256k1&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;nonce&lt;/td&gt;
+      &lt;td&gt;严格连续整数，卡一单堵一串&lt;/td&gt;
+      &lt;td&gt;没有 nonce，靠 blockhash 时效窗口&lt;/td&gt;
+      &lt;td&gt;没有 nonce，txID 天然幂等&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;费用&lt;/td&gt;
+      &lt;td&gt;EIP-1559（base + priority）&lt;/td&gt;
+      &lt;td&gt;按 CU 计费 + 优先费&lt;/td&gt;
+      &lt;td&gt;Energy / Bandwidth 冻结消耗&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;最终性&lt;/td&gt;
+      &lt;td&gt;概率性，深度越大越稳&lt;/td&gt;
+      &lt;td&gt;confirmed / finalized 双档&lt;/td&gt;
+      &lt;td&gt;约 19 块&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;回执&lt;/td&gt;
+      &lt;td&gt;receipt + logs&lt;/td&gt;
+      &lt;td&gt;执行结果 + 日志 + 前后余额差&lt;/td&gt;
+      &lt;td&gt;TransactionInfo&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;
+
+不做抽象的后果很实际：每接一条链，订单状态机、对账逻辑、重试策略全部重写一遍——而这些逻辑里最值钱的部分（幂等、竞态处理、状态收敛）本来跟链毫无关系。
+
+&lt;h2 id=&quot;抽象层只需要四个动词&quot;&gt;抽象层只需要四个动词&lt;/h2&gt;
+
+业务层唯一应该面对的接口，就四个方法：
+
+&lt;div class=&quot;language-python highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;&lt;span class=&quot;k&quot;&gt;class&lt;/span&gt; &lt;span class=&quot;nc&quot;&gt;ChainAdapter&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;Protocol&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;):&lt;/span&gt;
+    &lt;span class=&quot;k&quot;&gt;async&lt;/span&gt; &lt;span class=&quot;k&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;nf&quot;&gt;estimate_fee&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;bp&quot;&gt;self&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;tx&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;UnsignedTx&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;-&amp;gt;&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;FeeEstimate&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;p&quot;&gt;...&lt;/span&gt;
+    &lt;span class=&quot;k&quot;&gt;async&lt;/span&gt; &lt;span class=&quot;k&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;nf&quot;&gt;send_transaction&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;bp&quot;&gt;self&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;signed_tx&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;SignedTx&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;-&amp;gt;&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;TxRef&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;p&quot;&gt;...&lt;/span&gt;
+    &lt;span class=&quot;k&quot;&gt;async&lt;/span&gt; &lt;span class=&quot;k&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;nf&quot;&gt;get_status&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;bp&quot;&gt;self&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;ref&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;TxRef&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;-&amp;gt;&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;TxStatus&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;p&quot;&gt;...&lt;/span&gt;
+    &lt;span class=&quot;k&quot;&gt;async&lt;/span&gt; &lt;span class=&quot;k&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;nf&quot;&gt;parse_receipt&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;bp&quot;&gt;self&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;ref&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;TxRef&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;user&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;nb&quot;&gt;str&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;-&amp;gt;&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;ReceiptDelta&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;p&quot;&gt;...&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+估算费用、发送、查状态、解析回执。链的所有差异沉到 per-chain adapter 内部：EVM adapter 管 nonce 池和 gas 策略，Solana adapter 管 blockhash 过期和 CU 估算，Tron adapter 管 Energy 冻结。签名也在 adapter 内完成，私钥逻辑和业务层物理隔离。
+
+四个动词里，有两个的设计值得展开。
+
+&lt;h2 id=&quot;设计点一send-的返回值刻意不等于已提交&quot;&gt;设计点一：send 的返回值刻意不等于”已提交”&lt;/h2&gt;
+
+&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;send_transaction&lt;/code&gt; 返回一个 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;TxRef&lt;/code&gt;（链 + 本地订单号 + 链上哈希），但它的语义被刻意收窄成”广播请求已发出”——&lt;strong&gt;不保证进池&lt;/strong&gt;。
+
+这不是偷懒，是把真相摆到接口上。广播成功、节点进池、打包确认是三个独立事件（做过发单系统的人都见过 RPC 静默吞包），如果接口假装它们是一回事，业务层就会写出”发送成功即认为订单存活”的错误状态机。把”到底到哪一步了”全部收敛到 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;get_status&lt;/code&gt;，让状态查询成为唯一的真相来源，订单状态机才能在三条链上共用同一张转移表。
+
+&lt;h2 id=&quot;设计点二parse_receipt-统一成用户资产净变化&quot;&gt;设计点二：parse_receipt 统一成”用户资产净变化”&lt;/h2&gt;
+
+回执解析是多链差异最大的地方——三条链给的数据结构完全不同。但业务要的其实只有一个东西：&lt;strong&gt;这笔交易让用户的每种资产各变化了多少&lt;/strong&gt;。
+
+所以统一返回 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ReceiptDelta&lt;/code&gt;（token → 净变化量），链内自己想办法：EVM 用 Transfer 事件累加用户地址的 delta；Solana 用交易前后余额差；Tron 取 TransactionInfo 的转账列表。业务层拿到的永远是同一种形状，对账、滑点计算、仓位更新全部链无关。
+
+&lt;h2 id=&quot;权衡抽象的边界在哪里&quot;&gt;权衡：抽象的边界在哪里&lt;/h2&gt;
+
+抽象层不是免费的。核心权衡是：&lt;strong&gt;业务语义统一 vs 把每条链的特性吃满。&lt;/strong&gt;
+
+过度抽象的代价很具体：Solana 的双 commitment（confirmed 用于高频交互、finalized 用于资金结算）如果统一压成一个”已确认”布尔值，你就丢掉了这条链最有用的信息；EVM 的 replace-by-fee 救济在”没有 nonce”的链上根本不存在，硬塞进统一重试策略就是错的。
+
+我的划线方法：&lt;strong&gt;状态机、幂等、对账这些”业务不变量”必须统一；费用策略、最终性语义、失败救济这些”链原生行为”必须留在 adapter 里透传。&lt;/strong&gt; 统一接口给业务层一个最小公共语义，同时保留一个 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;chain_status&lt;/code&gt; 原始载荷字段——需要吃链特性的高级调用方拿得到全部细节，不至于被抽象层锁死在 80 分。
+
+&lt;h2 id=&quot;一句诚实的边界&quot;&gt;一句诚实的边界&lt;/h2&gt;
+
+这套抽象里，EVM 侧的发单、nonce 管理、状态收敛是生产验证过的；Solana / Tron adapter 的语义映射目前是设计口径，链上差异表逐条核对过，但没跑过生产规模。写出来供同样要做多链发单的人少走弯路——真到落地时，每条链都会教你一个它独有的坑。
+</description>
+        <pubDate>Mon, 20 Oct 2025 17:00:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2025/10/20/%E5%A4%9A%E9%93%BE%E4%BA%A4%E6%98%93%E6%8A%BD%E8%B1%A1%E5%B1%82/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2025/10/20/%E5%A4%9A%E9%93%BE%E4%BA%A4%E6%98%93%E6%8A%BD%E8%B1%A1%E5%B1%82/</guid>
+        
+        <category>多链</category>
+        
+        <category>架构</category>
+        
+        <category>抽象层</category>
+        
+        <category>Solana</category>
+        
+        <category>EVM</category>
+        
+        
+        <category>链上交易</category>
+        
+      </item>
+    
+      <item>
+        <title>聚合器把一单拆成八条路，你怎么算清用户到底拿到多少</title>
+        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
+  &lt;li&gt;&lt;a href=&quot;#方法在单笔交易的-receipt-里累加&quot; id=&quot;markdown-toc-方法在单笔交易的-receipt-里累加&quot;&gt;方法：在单笔交易的 receipt 里累加&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#为什么中间代币不会冒出来&quot; id=&quot;markdown-toc-为什么中间代币不会冒出来&quot;&gt;为什么中间代币不会冒出来&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#三个必须处理的盲区&quot; id=&quot;markdown-toc-三个必须处理的盲区&quot;&gt;三个必须处理的盲区&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#拿到真实输出之后&quot; id=&quot;markdown-toc-拿到真实输出之后&quot;&gt;拿到真实输出之后&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+用 DEX 聚合器换币的都知道它会把一笔大额订单拆成多条路径：一部分走 Uniswap，一部分走 Curve，可能再掺一跳跨池中转。拆完之后报价页显示”预计得到 0.05 WBTC”——但用户&lt;strong&gt;实际&lt;/strong&gt;拿到了多少？
+
+这个问题对普通用户无所谓，差零点几个百分点骂一句就完了。但对做交易后端的人来说是个必须精确回答的问题：&lt;strong&gt;对账要它、滑点保护要它、”报价与实际成交偏差”这个核心风控指标也要它。&lt;/strong&gt; 而链上数据看起来一团乱麻——一笔交易里几十条 Transfer 事件，中间路径、手续费、返佣混在一起。
+
+先给结论：&lt;strong&gt;别试图理解交易做了什么，直接算用户地址的资产净变化。&lt;/strong&gt; 这个方法叫 Transfer Delta，实现不到 50 行。
+
+&lt;h2 id=&quot;方法在单笔交易的-receipt-里累加&quot;&gt;方法：在单笔交易的 receipt 里累加&lt;/h2&gt;
+
+一笔交易是一个原子上下文——要么全执行要么全回滚。聚合器无论拆多少条路，都发生在这笔交易的内部。于是解析逻辑简单得近乎暴力：
+
+&lt;div class=&quot;language-python highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;&lt;span class=&quot;k&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;nf&quot;&gt;parse_swap_delta&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;tx_receipt&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;user_address&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;):&lt;/span&gt;
+    &lt;span class=&quot;n&quot;&gt;deltas&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;p&quot;&gt;{}&lt;/span&gt;
+    &lt;span class=&quot;k&quot;&gt;for&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;log&lt;/span&gt; &lt;span class=&quot;ow&quot;&gt;in&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;tx_receipt&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;logs&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt;
+        &lt;span class=&quot;k&quot;&gt;if&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;log&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;topics&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;[&lt;/span&gt;&lt;span class=&quot;mi&quot;&gt;0&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;]&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;==&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;TRANSFER_EVENT_SIG&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt;
+            &lt;span class=&quot;n&quot;&gt;_from&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;_to&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;address&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;log&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;topics&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;[&lt;/span&gt;&lt;span class=&quot;mi&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;]),&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;address&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;log&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;topics&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;[&lt;/span&gt;&lt;span class=&quot;mi&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;])&lt;/span&gt;
+            &lt;span class=&quot;n&quot;&gt;value&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;token&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;uint256&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;log&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;data&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;),&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;log&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;address&lt;/span&gt;
+            &lt;span class=&quot;k&quot;&gt;if&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;_from&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;==&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;user_address&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt;
+                &lt;span class=&quot;n&quot;&gt;deltas&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;[&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;token&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;]&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;deltas&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;get&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;token&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;mi&quot;&gt;0&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;value&lt;/span&gt;
+            &lt;span class=&quot;k&quot;&gt;if&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;_to&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;==&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;user_address&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt;
+                &lt;span class=&quot;n&quot;&gt;deltas&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;[&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;token&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;]&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;deltas&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;get&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;token&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;mi&quot;&gt;0&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;+&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;value&lt;/span&gt;
+    &lt;span class=&quot;k&quot;&gt;return&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;deltas&lt;/span&gt;   &lt;span class=&quot;c1&quot;&gt;# token 地址 -&amp;gt; 净变化
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+只统计&lt;strong&gt;用户地址参与&lt;/strong&gt;的 Transfer 事件，转入为正、转出为负。跑完这笔交易，结果里只剩两类条目：用户付出的 token（负值）和用户收到的 token（正值）。
+
+&lt;h2 id=&quot;为什么中间代币不会冒出来&quot;&gt;为什么中间代币不会冒出来&lt;/h2&gt;
+
+这是这个方法最漂亮的地方。看一笔 USDC → WBTC 经过 ETH 中转的拆单：
+
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;Transfer(user → aggregator, USDC, 1000)     ← 用户参与，记 -1000
+Transfer(aggregator → DEX_1, USDC, 400)     ← 用户不参与，跳过
+Transfer(DEX_1 → aggregator, ETH, 2)        ← 跳过
+Transfer(aggregator → DEX_2, ETH, 2)        ← 跳过
+Transfer(DEX_2 → aggregator, WBTC, 0.05)    ← 跳过
+Transfer(aggregator → user, WBTC, 0.05)     ← 用户参与，记 +0.05
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+结果：USDC -1000，WBTC +0.05，&lt;strong&gt;ETH 根本不出现在结果里&lt;/strong&gt;。
+
+原因一句话：中间代币只在聚合器合约内部流转，聚合器对它的净余额变化为零——进多少出多少。用户地址从未持有过它，所以”用户参与的 Transfer”这个过滤条件天然把整个中间层筛掉了。拆单拆八条路也一样：拆 N 次就累加 N 次，净值还是最终值。
+
+&lt;h2 id=&quot;三个必须处理的盲区&quot;&gt;三个必须处理的盲区&lt;/h2&gt;
+
+方法简单，但直接上线会翻车，有三个盲区：
+
+&lt;strong&gt;原生 ETH 没有 Transfer 事件。&lt;/strong&gt; ETH 的转移要么在交易的 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;value&lt;/code&gt; 字段里，要么以 WETH 的 Deposit/Withdrawal 事件出现。所以解析要补两路：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;tx.value&lt;/code&gt; 计入 ETH delta，WETH 的 Deposit/Withdrawal 事件映射成 ETH 的进出。
+
+&lt;strong&gt;转账不等于交换。&lt;/strong&gt; 用户地址参与的 Transfer 里可能混着纯粹的转账（返佣、退款、攻击者的干扰事件）。Delta 方法算出的”付出/收到”要判断哪些构成一次交换，需要结合交易的目标合约——只发给普通地址的转出不能算进成本。
+
+&lt;strong&gt;多笔交易一个意图。&lt;/strong&gt; 聚合器也可能把一单拆成多笔链上交易提交。单笔交易的原子性只保证单条路径内正确，跨交易要在外层按订单号把多笔的 delta 再合并一次。
+
+&lt;h2 id=&quot;拿到真实输出之后&quot;&gt;拿到真实输出之后&lt;/h2&gt;
+
+Transfer Delta 的真正价值不在解析本身，而在它给对账闭环提供了&lt;strong&gt;链上权威事实&lt;/strong&gt;：
+
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;报价说：给你 0.0500 WBTC
+链上说：用户实际 +0.0487 WBTC
+偏差 2.6% &amp;gt; 滑点保护 1% → 报警/拒算这笔报价
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+从此”实际成交率”这个指标有了可计算的口径，聚合器路由质量、每个 DEX 源的真实滑点、甚至”报价好看执行拉胯”的协议，全部可以从这个数里长出来。
+
+链上系统做数据解析有个通用原则，这次又验证了一遍：&lt;strong&gt;不要解析意图，要解析事实。&lt;/strong&gt; 交易想干什么不重要，用户地址的余额实际怎么变，才是唯一可信的账本。
+</description>
+        <pubDate>Thu, 14 Aug 2025 17:00:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2025/08/14/TransferDelta%E6%8B%86%E5%8D%95%E8%A7%A3%E6%9E%90/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2025/08/14/TransferDelta%E6%8B%86%E5%8D%95%E8%A7%A3%E6%9E%90/</guid>
+        
+        <category>DEX</category>
+        
+        <category>聚合器</category>
+        
+        <category>对账</category>
+        
+        <category>Transfer事件</category>
+        
+        
+        <category>链上交易</category>
+        
+      </item>
+    
+      <item>
+        <title>下单幂等，你可能根本不需要 Redis</title>
+        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
+  &lt;li&gt;&lt;a href=&quot;#幂等三层一层比一层便宜&quot; id=&quot;markdown-toc-幂等三层一层比一层便宜&quot;&gt;幂等：三层，一层比一层便宜&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#状态机50-行不要框架&quot; id=&quot;markdown-toc-状态机50-行不要框架&quot;&gt;状态机：50 行，不要框架&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#真正的坑在两个细节里&quot; id=&quot;markdown-toc-真正的坑在两个细节里&quot;&gt;真正的坑在两个细节里&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#谁来驱动事件为主定时兜底但入口只有一个&quot; id=&quot;markdown-toc-谁来驱动事件为主定时兜底但入口只有一个&quot;&gt;谁来驱动：事件为主，定时兜底，但入口只有一个&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#验证拿-mock-把四类竞态打一遍&quot; id=&quot;markdown-toc-验证拿-mock-把四类竞态打一遍&quot;&gt;验证：拿 Mock 把四类竞态打一遍&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+交易系统面试和设计文档里，幂等几乎总跟 Redis、分布式锁、幂等表绑在一起。但把一套真实的下单系统写完之后我的结论是：&lt;strong&gt;对”同一个订单不能下两次”这个问题，最可靠的防线只有两个字段——调用方生成的 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;client_order_id&lt;/code&gt;，加数据库唯一索引。&lt;/strong&gt; 其余都是装饰。
+
+&lt;h2 id=&quot;幂等三层一层比一层便宜&quot;&gt;幂等：三层，一层比一层便宜&lt;/h2&gt;
+
+第一层，&lt;strong&gt;去重&lt;/strong&gt;。下单请求带一个由调用方生成的 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;client_order_id&lt;/code&gt;，落库时吃唯一索引冲突——冲突即重复请求，直接返回已有订单。这一层拦掉 99% 的重复，成本是零：不需要 Redis 存”已处理过的请求”，数据库本身就是最硬的存储层。
+
+第二层，&lt;strong&gt;状态机 guard&lt;/strong&gt;。就算请求绕过了去重（比如两个 worker 同时处理同一个订单的事件），状态转移表会拒绝非法转移：已撤单的订单再收到”转已撤销”，查表结果是”非法”，跳过。
+
+第三层才是对账兜底：定时查证交易所侧权威状态，发现不一致就以交易所为准修正。
+
+为什么不用 Redis 做幂等？因为 Redis 里的”处理标记”和数据库里的订单状态是两份账，两份账就有不一致窗口——标记写了、事务回滚了，或者反过来。而唯一索引和订单行在同一个事务里，&lt;strong&gt;一致性由数据库保证，不需要你保证&lt;/strong&gt;。
+
+&lt;h2 id=&quot;状态机50-行不要框架&quot;&gt;状态机：50 行，不要框架&lt;/h2&gt;
+
+Java 系的设计喜欢 Builder + Condition + Action 那套状态机框架。交易订单的状态转移其实只有十几个点、几十条边，一张 dict 转移表就够了：
+
+&lt;div class=&quot;language-python highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;&lt;span class=&quot;n&quot;&gt;TRANSITIONS&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;p&quot;&gt;{&lt;/span&gt;
+    &lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;NEW&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;SUBMIT&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;):&lt;/span&gt;       &lt;span class=&quot;n&quot;&gt;PENDING&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt;
+    &lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;PENDING&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;ACK&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;):&lt;/span&gt;      &lt;span class=&quot;n&quot;&gt;OPEN&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt;
+    &lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;OPEN&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;FILL&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;):&lt;/span&gt;        &lt;span class=&quot;n&quot;&gt;PARTIALLY_FILLED&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt;   &lt;span class=&quot;c1&quot;&gt;# 或 FILLED，见下
+&lt;/span&gt;    &lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;PARTIALLY_FILLED&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;FILL&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;):&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;PARTIALLY_FILLED&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt;
+    &lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;OPEN&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;CANCEL&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;):&lt;/span&gt;      &lt;span class=&quot;n&quot;&gt;CANCELED&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt;
+    &lt;span class=&quot;p&quot;&gt;...&lt;/span&gt;
+&lt;span class=&quot;p&quot;&gt;}&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+推进用 CAS（乐观锁）：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;UPDATE orders SET status=新态 WHERE order_id=? AND status=旧态&lt;/code&gt;。影响行数为 0，说明别的 worker 已经推进过了——这不是错误，是幂等的表现，直接跳过。副作用（推仓位、发通知）只在 CAS 成功之后做。
+
+&lt;h2 id=&quot;真正的坑在两个细节里&quot;&gt;真正的坑在两个细节里&lt;/h2&gt;
+
+纸面设计谁都会画，这两个坑是实现和线上事故逼出来的：
+
+&lt;strong&gt;坑一：不能用”目标态 == 当前态”做跳过判断。&lt;/strong&gt; 部分成交态收到新的成交事件，目标态还是”部分成交”——如果按”状态没变就跳过”的逻辑，这笔新成交就被吞了，仓位记少。正确做法：状态没变不代表事件无效，&lt;strong&gt;成交量必须累加记账&lt;/strong&gt;，跳过的判断只能基于”事件本身是否重复”（fills 表唯一键去重），不能基于状态。
+
+&lt;strong&gt;坑二：本笔成交量和订单累计成交量是两个量，同名混用必出事故。&lt;/strong&gt; 判断”是否全部成交”要用累计量（&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;cum_qty &amp;gt;= order_qty&lt;/code&gt;），更新仓位要用本笔量。这两个量在代码里如果都叫 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;qty&lt;/code&gt;，写错一处就是资损。给它们不同的名字，让错误在代码评审阶段就暴露。
+
+&lt;h2 id=&quot;谁来驱动事件为主定时兜底但入口只有一个&quot;&gt;谁来驱动：事件为主，定时兜底，但入口只有一个&lt;/h2&gt;
+
+状态推进有两个动力：交易所推送/回执是事件驱动，实时性好；定时查证是对账兜底，防推送丢失。
+
+这里有一个容易做错的决定：&lt;strong&gt;定时任务不要直接改状态。&lt;/strong&gt; 如果推送走一条代码路径改状态、定时查证走另一条路径改状态，全系统就有两处写点，边界条件要各维护一份，迟早漂移。
+
+正确姿势：定时任务把查证结果&lt;strong&gt;转换成事件&lt;/strong&gt;，走和推送完全相同的处理入口。全系统只有一个函数写订单状态——排查问题时只需要看一个地方，测试时只需要测一个地方。
+
+&lt;h2 id=&quot;验证拿-mock-把四类竞态打一遍&quot;&gt;验证：拿 Mock 把四类竞态打一遍&lt;/h2&gt;
+
+写完拿一个模拟交易所（可控地乱序、重放、延迟回执），把四类经典竞态各跑一遍：重复下单、成交重放、撤单与成交竞争、幽灵单（本地超时但交易所实际成交）。这四类过了，幂等才算真的成立——它们覆盖了”网络不可靠”在交易场景的全部表现形式。
+
+我的实现里，Mock 测试抓出了两个纸面推演看不出的 bug（就是上面两个坑）。这也是我现在的习惯：&lt;strong&gt;状态机设计完，先写竞态测试，再写业务逻辑。&lt;/strong&gt; 状态机是不是对的，不由设计文档说了算，由竞态测试说了算。
+</description>
+        <pubDate>Tue, 10 Jun 2025 17:00:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2025/06/10/%E4%B8%8B%E5%8D%95%E5%B9%82%E7%AD%89%E4%B8%8E%E7%8A%B6%E6%80%81%E6%9C%BA/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2025/06/10/%E4%B8%8B%E5%8D%95%E5%B9%82%E7%AD%89%E4%B8%8E%E7%8A%B6%E6%80%81%E6%9C%BA/</guid>
+        
+        <category>幂等</category>
+        
+        <category>状态机</category>
+        
+        <category>交易系统</category>
+        
+        <category>Python</category>
+        
+        
+        <category>链上交易</category>
+        
+      </item>
+    
+      <item>
+        <title>链上交易发出去却“不见了”——一条生产排查树</title>
+        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
+  &lt;li&gt;&lt;a href=&quot;#第一层先分清死在哪一段&quot; id=&quot;markdown-toc-第一层先分清死在哪一段&quot;&gt;第一层：先分清死在哪一段&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#第二层nonce-gap最常见的真凶&quot; id=&quot;markdown-toc-第二层nonce-gap最常见的真凶&quot;&gt;第二层：nonce gap——最常见的真凶&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#第三层替换签名发出后唯一的救济&quot; id=&quot;markdown-toc-第三层替换签名发出后唯一的救济&quot;&gt;第三层：替换——签名发出后唯一的救济&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#第四层链级最低费与被挤占&quot; id=&quot;markdown-toc-第四层链级最低费与被挤占&quot;&gt;第四层：链级最低费与”被挤占”&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;#最后让链上现算不信记忆&quot; id=&quot;markdown-toc-最后让链上现算不信记忆&quot;&gt;最后：让链上现算，不信记忆&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+做链上交易系统的人大概都遇到过这一幕：用户点了购买，后端日志显示”已提交”，RPC 返回了交易哈希，几秒过去——链上查无此交易。钱没动，货没到，订单卡在中间态。
+
+先给结论：&lt;strong&gt;广播成功 ≠ 进池 ≠ 确认，这是三个独立的状态。&lt;/strong&gt; 大部分”交易不见了”的事故，都是把这三层当成了一层。排查要按失败概率从高到低走一棵树，而不是从 RPC 供应商开始一家家问。
+
+&lt;h2 id=&quot;第一层先分清死在哪一段&quot;&gt;第一层：先分清死在哪一段&lt;/h2&gt;
+
+一笔交易从发出到确认，走四段路：
+
+&lt;div class=&quot;language-plaintext highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;构造 → 签名 → 广播(RPC) → 节点进池 → 打包确认
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+
+每段都可能”看起来成功、实际没戏”。最坑的是广播段：多数 RPC 节点收到交易后&lt;strong&gt;不报错就丢弃&lt;/strong&gt;——nonce 不连续、gas 低于链级下限、交易过大，都可能是静默失败。你拿到的哈希只是本地算出来的，不代表任何节点接受了它。
+
+所以第一步不是查链上，是查&lt;strong&gt;节点内存池&lt;/strong&gt;：这笔哈希在不在 sender 节点和公共节点的 txpool 里。在，说明进了池只是没打包；不在，说明根本没被接受，往后查。
+
+&lt;h2 id=&quot;第二层nonce-gap最常见的真凶&quot;&gt;第二层：nonce gap——最常见的真凶&lt;/h2&gt;
+
+EVM 的 nonce 是严格连续的：地址当前 nonce 是 5，你发一笔 nonce 7 的交易，节点会收下它，但&lt;strong&gt;永远不执行&lt;/strong&gt;——它在等一笔不存在的 nonce 6。如果那笔 6 卡住了（比如 gas 给低了），7、8、9 全部跟着堵死。
+
+生产系统里这个问题的解法不是”发交易前查一下 nonce”——查询和发送之间有竞态，并发场景下两个请求会拿到同一个 nonce。解法是&lt;strong&gt;发号器&lt;/strong&gt;：一个 coordinator 统一给每个 sender 地址分发 nonce，同一地址的号严格按顺序发。
+
+更进一步，多 sender 轮换：一笔卡单只堵它自己那条 nonce 序列，不堵全局。这是发单系统最重要的一个架构决定——&lt;strong&gt;把”单地址串行”换成”地址池并行”&lt;/strong&gt;，一笔交易的命运不再绑架后面所有交易。
+
+排查树上，提交后 N 秒未见确认，第一个查的就是：这个 sender 有没有 pending 的 gap。有，就两条路——给卡住的那笔提价替换，或者把新交易挪到一个干净的 sender 上重发。
+
+&lt;h2 id=&quot;第三层替换签名发出后唯一的救济&quot;&gt;第三层：替换——签名发出后唯一的救济&lt;/h2&gt;
+
+交易一旦签了名广播出去，你能做的只有一件事：&lt;strong&gt;用同一个 nonce 发一笔更高费的交易把它顶掉&lt;/strong&gt;。这就是 fee bump 替换。
+
+规则上有个实测出来的细节：gas price 至少要抬到原交易的 1.1 倍。低于这个数，相当一部分节点会拒绝替换交易——你的”救济”本身又静默死在池外；抬得过高则是纯浪费。1.10 是个安全下限。
+
+替换还有一个隐蔽的坑：替换交易本身也可能卡住，形成”替换的替换”。所以生产系统里替换逻辑必须带次数上限和最终兜底（超时转人工/转对账），不能做成无限递归。
+
+&lt;h2 id=&quot;第四层链级最低费与被挤占&quot;&gt;第四层：链级最低费与”被挤占”&lt;/h2&gt;
+
+如果 nonce 连续、替换也没用，查这两个：
+
+&lt;strong&gt;链级最低费。&lt;/strong&gt; 有些链（尤其 BSC 这类）会静默丢弃低于某个 gas price 阈值的交易，而且这个阈值随网络拥堵浮动，文档不会告诉你。特征是：交易在部分节点能查到、在另一些节点查不到。
+
+&lt;strong&gt;主网交易被低价交易挤占。&lt;/strong&gt; 拥堵时段矿工优先打包高费交易，你的交易不是丢了，是排在队尾。判断方法是看 pending 交易的年龄分布——如果同池里大量比你晚的交易已确认，就是费给低了。
+
+&lt;h2 id=&quot;最后让链上现算不信记忆&quot;&gt;最后：让链上现算，不信记忆&lt;/h2&gt;
+
+走过所有这些弯路之后，我沉淀下来的其实是一条纪律：&lt;strong&gt;诊断链上问题时，一切结论以链上现算为准，不信缓存、不信日志、不信”我记得发过了”。&lt;/strong&gt;
+
+本地状态机说”已提交”，只证明你调用过广播接口；节点说”unknown transaction”，也不证明没发过——可能只是没发到它。把这两层证据分开存、分开查，排查树才能走快。
+
+这套排查树不是设计出来的，是被真实故障一棵一棵修出来的。发单系统里最值钱的代码，往往不是主流程，而是这些”交易不见了”的处理分支。
+</description>
+        <pubDate>Wed, 12 Mar 2025 17:00:00 +0800</pubDate>
+        <link>https://gcc2ge.github.io/2025/03/12/%E9%93%BE%E4%B8%8A%E4%BA%A4%E6%98%93%E4%B8%8D%E8%A7%81%E4%BA%86/</link>
+        <guid isPermaLink="true">https://gcc2ge.github.io/2025/03/12/%E9%93%BE%E4%B8%8A%E4%BA%A4%E6%98%93%E4%B8%8D%E8%A7%81%E4%BA%86/</guid>
+        
+        <category>发单</category>
+        
+        <category>nonce</category>
+        
+        <category>RPC</category>
+        
+        <category>排错</category>
+        
+        
+        <category>链上交易</category>
+        
+      </item>
+    
+      <item>
         <title>IBC协议介绍</title>
         <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
   &lt;li&gt;&lt;a href=&quot;#什么是ibc&quot; id=&quot;markdown-toc-什么是ibc&quot;&gt;什么是IBC&lt;/a&gt;&lt;/li&gt;
@@ -665,920 +1023,6 @@ API
         
         
         <category>跨链</category>
-        
-      </item>
-    
-      <item>
-        <title>精通 Uniswap</title>
-        <description>
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Uniswap&lt;/code&gt;是&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;DeFi&lt;/code&gt;中最著名的协议之一，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Uniswap&lt;/code&gt;本质是一个自动化做市商（&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;AMM&lt;/code&gt;），它舍弃了传统订单薄的撮合方式，采用流动池加恒定乘积公式算法($x \times y=k$)为不同加密资产提供即时报价和兑换服务。
-</description>
-        <pubDate>Fri, 11 Sep 2020 08:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2020/09/11/master-uniswap/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2020/09/11/master-uniswap/</guid>
-        
-        <category>DeFi</category>
-        
-        <category>以太坊</category>
-        
-        <category>区块链</category>
-        
-        
-        <category>DeFi</category>
-        
-      </item>
-    
-      <item>
-        <title>在substrate上添加contract runtime</title>
-        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
-  &lt;li&gt;&lt;a href=&quot;#contracts-pallet介绍&quot; id=&quot;markdown-toc-contracts-pallet介绍&quot;&gt;contracts pallet介绍&lt;/a&gt;    &lt;ul&gt;
-      &lt;li&gt;&lt;a href=&quot;#合约部署&quot; id=&quot;markdown-toc-合约部署&quot;&gt;合约部署&lt;/a&gt;&lt;/li&gt;
-      &lt;li&gt;&lt;a href=&quot;#合约实例化&quot; id=&quot;markdown-toc-合约实例化&quot;&gt;合约实例化&lt;/a&gt;&lt;/li&gt;
-      &lt;li&gt;&lt;a href=&quot;#合约执行&quot; id=&quot;markdown-toc-合约执行&quot;&gt;合约执行&lt;/a&gt;&lt;/li&gt;
-    &lt;/ul&gt;
-  &lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;#添加contracts-pallet&quot; id=&quot;markdown-toc-添加contracts-pallet&quot;&gt;添加contracts pallet&lt;/a&gt;    &lt;ul&gt;
-      &lt;li&gt;&lt;a href=&quot;#导入contract依赖&quot; id=&quot;markdown-toc-导入contract依赖&quot;&gt;导入contract依赖&lt;/a&gt;&lt;/li&gt;
-      &lt;li&gt;&lt;a href=&quot;#node配置&quot; id=&quot;markdown-toc-node配置&quot;&gt;node配置&lt;/a&gt;        &lt;ul&gt;
-          &lt;li&gt;&lt;a href=&quot;#暴露rpc端口&quot; id=&quot;markdown-toc-暴露rpc端口&quot;&gt;暴露RPC端口&lt;/a&gt;&lt;/li&gt;
-        &lt;/ul&gt;
-      &lt;/li&gt;
-      &lt;li&gt;&lt;a href=&quot;#创世区块配置&quot; id=&quot;markdown-toc-创世区块配置&quot;&gt;创世区块配置&lt;/a&gt;&lt;/li&gt;
-      &lt;li&gt;&lt;a href=&quot;#编译运行node-template&quot; id=&quot;markdown-toc-编译运行node-template&quot;&gt;编译，运行node-template&lt;/a&gt;&lt;/li&gt;
-    &lt;/ul&gt;
-  &lt;/li&gt;
-&lt;/ul&gt;
-
-在上一章中介绍了如何使用&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;运行&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;私链，接下来将介绍如何在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;私链上部署并调用智能合约。在默认的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;中只包含以下几个runtime模块： -
-sudo：用于由单账户执行一些需要root执行或者委托其他账户执行的函数。 -
-balances：处理账号与余额相关 -
-grandpa：用于扩展grandpa共识并且管理共识验证人 -
-aura：扩展了aura共识算法 - timestamp：获取与设置链上时间 -
-transaction-payment：用于计算交易费用的基础逻辑。
-
-&lt;img src=&quot;/assets/2020-07-26/15963636000760.png&quot; alt=&quot;&quot; /&gt;
-
-为了在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;中部署，执行合约，需要添加一个新的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime&lt;/code&gt;，在上图的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;FRAME pallets&lt;/code&gt;中有一个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract pallet&lt;/code&gt;可以用于部署和执行&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;webAssembly&lt;/code&gt;智能合约。
-
-&lt;h2 id=&quot;contracts-pallet介绍&quot;&gt;contracts pallet介绍&lt;/h2&gt;
-
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract pallet&lt;/code&gt;扩展了账户功能，在账户的基础上增加了智能合约功能。所以&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract pallet&lt;/code&gt;既具有普通账户的功能：“可以与其他账户进行转账操作”，也具备智能合约功能：“可以由外部交易调用合约方法，也可以调用其他合约”。
-
-&lt;h3 id=&quot;合约部署&quot;&gt;合约部署&lt;/h3&gt;
-
-编译后的智能合约代码通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;put_code&lt;/code&gt;上传到链上并返回&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;code_hash&lt;/code&gt;，通过返回的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;code_hash&lt;/code&gt;可以多次实例化相同的合约。这里与以太坊做一个对比就可以看出&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;现将代码存储到链上，然后在进行实例化的好处。在以太坊上有很多逻辑相同的合约，比如&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ERC20&lt;/code&gt;，每个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ERC20&lt;/code&gt;的逻辑都是相同的，只是在代币名称，代币发行总量等参数的值上有些差别，但在以太坊上部署&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ERC20&lt;/code&gt;合约的时候，每次都需要将相同的合约代码上传到链，这会浪费链上宝贵的存储资源。
-
-[TABLE]
-
-&lt;h3 id=&quot;合约实例化&quot;&gt;合约实例化&lt;/h3&gt;
-
-合约实例化通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;instantiate&lt;/code&gt;方法，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;instantiate&lt;/code&gt;首先会创建一个合约账户，然后通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;code_hash&lt;/code&gt;获取合约代码，并调用合约代码中的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;deploy&lt;/code&gt;函数对合约进行初始化。在初始化合约的时候需要向合约账户转一点币，由于系统会根据合约账户消耗的存储空间收取一定比例的租金，当前合约账户余额低于一个规定的额度的时候，合约账户状态会从活着（”Alive”）就会变成墓碑（”tombstone”），并且合约的状态会被清空。让合约从墓碑状态恢复的办法是：“向合约提供被清理的数据，同时向合约账户中提供足够的资金用于支付租赁费用”。
-
-&lt;h3 id=&quot;合约执行&quot;&gt;合约执行&lt;/h3&gt;
-
-合约调用通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;call&lt;/code&gt;方法，当智能合约被调用的时候会通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;code_hash&lt;/code&gt;获取合约中的相关函数代码并执行，合约执行后会改变合约账户的存储状态。由于合约执行时需要消耗一定的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;gas&lt;/code&gt;，所以当用户每次调用合约时需要指明&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;gas limit&lt;/code&gt;，未使用的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;gas&lt;/code&gt;会返回给用户，当在合约执行的过程中发现&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;gas&lt;/code&gt;不够，那么合约仅仅会回滚当前的状态，不会向上回滚整个调用栈，例如：合约&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;A&lt;/code&gt;调用合约&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;时，在执行合约&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;的过程中发生&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;gas&lt;/code&gt;不足的错位，那么仅仅会回滚合约&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;B&lt;/code&gt;的状态，合约&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;A&lt;/code&gt;的状态不会被回滚。
-
-&lt;h2 id=&quot;添加contracts-pallet&quot;&gt;添加contracts pallet&lt;/h2&gt;
-
-在上一章中介绍了如果编译&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;，接下来我们将向&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;中加入&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contracts pallet&lt;/code&gt;模块，之前没有下载&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;的可以执行以下命令，编译&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;所需要的依赖库可以参考上一章。
-
-[TABLE]
-
-添加&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract pallet&lt;/code&gt;一共需要修改两处地方：
-
-&lt;ul&gt;
-  &lt;li&gt;runtime：在现有runtime中加入&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract pallet&lt;/code&gt;模块&lt;/li&gt;
-  &lt;li&gt;node：
-    &lt;ul&gt;
-      &lt;li&gt;rpc：提供RPC接口给外部程序查询合约状态&lt;/li&gt;
-      &lt;li&gt;genesis：将合约模块的配置信息放到创世块中&lt;/li&gt;
-    &lt;/ul&gt;
-  &lt;/li&gt;
-&lt;/ul&gt;
-
-下面是&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;目录的结构，对需要修改的文件做了标注
-
-[TABLE]
-
-&lt;h3 id=&quot;导入contract依赖&quot;&gt;导入contract依赖&lt;/h3&gt;
-
-向&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime&lt;/code&gt;中加入&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;依赖，将下面的代码拷贝到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime/Cargo.toml&lt;/code&gt;文件中。
-
-文件：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime/Cargo.toml&lt;/code&gt;
-
-[TABLE]
-
-在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime/Cargo.toml&lt;/code&gt;文件的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;[features]&lt;/code&gt;中加入下面代码
-
-文件：runtime/Cargo.toml
-
-[TABLE]
-
-### 导入contract到runtime
-现在我们已经成功导入了&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract pallet&lt;/code&gt;依赖包，接下来需要将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;导入到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime&lt;/code&gt;中，在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;lib.rs&lt;/code&gt;中通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;pub use&lt;/code&gt;语句导入&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contracts::Schedule&lt;/code&gt;
-
-runtime/src/lib.rs
-
-[TABLE]
-
-在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;lib.rs&lt;/code&gt;中实现&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;的相关&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Trait&lt;/code&gt;,&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Trait&lt;/code&gt;可以简单理解为面向对象中的接口
-
-文件：runtime/src/lib.rs
-
-[TABLE]
-
-[TABLE]
-
-最后将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;加入到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;construct_runtime!&lt;/code&gt;宏中
-
-文件：runtime/src/lib.rs
-
-[TABLE]
-
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;模块需要暴露&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime API&lt;/code&gt;接口给外部程序读取合约状态，首先在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime/Cargo.toml&lt;/code&gt;中导入&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;API&lt;/code&gt;依赖包
-
-文件：runtime/Cargo.toml
-
-[TABLE]
-
-文件：runtime/Cargo.toml
-
-[TABLE]
-
-合约&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime API&lt;/code&gt;的返回值类型是&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ContractExecResult&lt;/code&gt;
-
-文件：runtime/src/lib.rs
-
-[TABLE]
-
-在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;impl_runtime_apis!&lt;/code&gt;宏中实现&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime API&lt;/code&gt;相关接口
-
-[TABLE]
-
-&lt;h3 id=&quot;node配置&quot;&gt;node配置&lt;/h3&gt;
-
-将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contracts&lt;/code&gt;加入到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime&lt;/code&gt;后，接下来需要在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node&lt;/code&gt;中暴露&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;RPC&lt;/code&gt;端口，以及在创世块中加入&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;的配置
-
-&lt;h4 id=&quot;暴露rpc端口&quot;&gt;暴露RPC端口&lt;/h4&gt;
-
-在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node&lt;/code&gt;中添加&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;RPC&lt;/code&gt;服务，以便外部节点可以调用&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime API&lt;/code&gt;，首先在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node/Cargo.toml&lt;/code&gt;中添加相关依赖包。
-
-文件：node/Cargo.toml
-
-[TABLE]
-
-文件：node/src/service.rs
-
-[TABLE]
-
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;中提供&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;RPC&lt;/code&gt;端口让外部与&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node&lt;/code&gt;进行交互，但是在默认的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;RPC&lt;/code&gt;实现中，并没有实现对&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;的访问，为了让外部能通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;RPC&lt;/code&gt;端口与&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;交互，我们需要扩展&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;RPC&lt;/code&gt;实现，增加对&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contracts&lt;/code&gt;模块访问的实现。
-
-[TABLE]
-
-&lt;h3 id=&quot;创世区块配置&quot;&gt;创世区块配置&lt;/h3&gt;
-
-创世块配置在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node/src/chain_spec.rs&lt;/code&gt;文件中，我们需要修改这个文件，在文件头部中导入&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ContractsConfig&lt;/code&gt;
-
-文件：node/src/chain_spec.rs
-
-[TABLE]
-
-在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;testnet_genesis&lt;/code&gt;方法中添加&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;默认配置
-
-[TABLE]
-
-&lt;h3 id=&quot;编译运行node-template&quot;&gt;编译，运行node-template&lt;/h3&gt;
-
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;模块添加完成后，执行以下命令，编译&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;
-
-[TABLE]
-
-编译完成后，运行&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;
-
-[TABLE]
-
-现在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;contract&lt;/code&gt;模块已经添加到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;中了，在下一章中将介绍如何编写&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;智能合约，并部署在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;节点中。
-
-相关文章推荐
-
-&lt;ul&gt;
-  &lt;li&gt;
-    &lt;a href=&quot;/posts/e5605cc7.html&quot;&gt;什么是Substrate&lt;/a&gt;
-  &lt;/li&gt;
-  &lt;li&gt;
-    &lt;a href=&quot;/posts/e9b4c4d6.html&quot;&gt;运行substrate私链&lt;/a&gt;
-  &lt;/li&gt;
-&lt;/ul&gt;
-</description>
-        <pubDate>Sun, 26 Jul 2020 17:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2020/07/26/%E5%9C%A8substrate%E4%B8%8A%E6%B7%BB%E5%8A%A0contract-runtime/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2020/07/26/%E5%9C%A8substrate%E4%B8%8A%E6%B7%BB%E5%8A%A0contract-runtime/</guid>
-        
-        <category>Substrate</category>
-        
-        <category>contract</category>
-        
-        <category>runtime</category>
-        
-        <category>WASM</category>
-        
-        
-        <category>Substrate</category>
-        
-      </item>
-    
-      <item>
-        <title>运行substrate私链</title>
-        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
-  &lt;li&gt;&lt;a href=&quot;#rust安装&quot; id=&quot;markdown-toc-rust安装&quot;&gt;rust安装&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;#安装依赖&quot; id=&quot;markdown-toc-安装依赖&quot;&gt;安装依赖&lt;/a&gt;    &lt;ul&gt;
-      &lt;li&gt;&lt;a href=&quot;#快速安装&quot; id=&quot;markdown-toc-快速安装&quot;&gt;快速安装&lt;/a&gt;&lt;/li&gt;
-      &lt;li&gt;&lt;a href=&quot;#完全安装&quot; id=&quot;markdown-toc-完全安装&quot;&gt;完全安装&lt;/a&gt;&lt;/li&gt;
-    &lt;/ul&gt;
-  &lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;#安装node-template&quot; id=&quot;markdown-toc-安装node-template&quot;&gt;安装node-template&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;#单节点启动&quot; id=&quot;markdown-toc-单节点启动&quot;&gt;单节点启动&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;#多节点启动&quot; id=&quot;markdown-toc-多节点启动&quot;&gt;多节点启动&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;#私钥生成&quot; id=&quot;markdown-toc-私钥生成&quot;&gt;私钥生成&lt;/a&gt;    &lt;ul&gt;
-      &lt;li&gt;&lt;a href=&quot;#方法一subkey&quot; id=&quot;markdown-toc-方法一subkey&quot;&gt;方法一：subkey&lt;/a&gt;        &lt;ul&gt;
-          &lt;li&gt;&lt;a href=&quot;#sr25519&quot; id=&quot;markdown-toc-sr25519&quot;&gt;sr25519&lt;/a&gt;&lt;/li&gt;
-        &lt;/ul&gt;
-      &lt;/li&gt;
-      &lt;li&gt;&lt;a href=&quot;#方法二polkadot-js-页面&quot; id=&quot;markdown-toc-方法二polkadot-js-页面&quot;&gt;方法二：Polkadot-JS 页面&lt;/a&gt;&lt;/li&gt;
-      &lt;li&gt;&lt;a href=&quot;#方法三预生成地址&quot; id=&quot;markdown-toc-方法三预生成地址&quot;&gt;方法三：预生成地址&lt;/a&gt;&lt;/li&gt;
-    &lt;/ul&gt;
-  &lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;#自定义创世块&quot; id=&quot;markdown-toc-自定义创世块&quot;&gt;自定义创世块&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;#keystore&quot; id=&quot;markdown-toc-keystore&quot;&gt;Keystore&lt;/a&gt;    &lt;ul&gt;
-      &lt;li&gt;&lt;a href=&quot;#方法一polkadot-js-apps-ui&quot; id=&quot;markdown-toc-方法一polkadot-js-apps-ui&quot;&gt;方法一：Polkadot-JS Apps UI&lt;/a&gt;&lt;/li&gt;
-      &lt;li&gt;&lt;a href=&quot;#方法二curl&quot; id=&quot;markdown-toc-方法二curl&quot;&gt;方法二：CURL&lt;/a&gt;&lt;/li&gt;
-    &lt;/ul&gt;
-  &lt;/li&gt;
-&lt;/ul&gt;
-
-上一篇简要说明了什么是&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;，在这一篇中将从实践角度近距离接触一下&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;，在本篇中我们将手动编译运行一个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrat&lt;/code&gt;私有节点，并且验证以下几个功能：
-
-&lt;ul&gt;
-  &lt;li&gt;基于&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate node-template&lt;/code&gt;搭建一个私有节点&lt;/li&gt;
-  &lt;li&gt;启动多个节点组成网络&lt;/li&gt;
-  &lt;li&gt;自定义出块节点
-    &lt;ul&gt;
-      &lt;li&gt;生成 &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ed25519&lt;/code&gt; 和&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;sr25519&lt;/code&gt; 密钥对&lt;/li&gt;
-    &lt;/ul&gt;
-  &lt;/li&gt;
-  &lt;li&gt;自定义创世区块，创建&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;chainspec.json&lt;/code&gt;文件&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;h2 id=&quot;rust安装&quot;&gt;rust安装&lt;/h2&gt;
-
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;是用&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rust&lt;/code&gt;语言编程的，在搭建&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;私链的时候需要先编译&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;，所以需要安装&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rust&lt;/code&gt;相关编译环境。但是一般我们不单独下载&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rust&lt;/code&gt;的编译器，而是使用一个叫&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rustup&lt;/code&gt;的工具安装&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rust&lt;/code&gt;相关的一整套工具链，包括编译器、标准库、&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;cargo&lt;/code&gt;等。使用这个工具，我们还可以轻易地更新版本、切换渠道、多工具链管理等。
-
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rustup&lt;/code&gt;安装
-
-[TABLE]
-
-为了让下载更顺畅，可以配置国内源。在~/.profile中添加如下两行：
-
-[TABLE]
-
-&lt;h2 id=&quot;安装依赖&quot;&gt;安装依赖&lt;/h2&gt;
-
-编译安装&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;需要一些预装依赖。&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;提供了快速安装和完全安装两种形式，都是傻瓜式一键安装
-
-&lt;h3 id=&quot;快速安装&quot;&gt;快速安装&lt;/h3&gt;
-
-快速安装仅安装依赖项，而不编译&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;。
-
-[TABLE]
-
-从&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;https://getsubstrate.io&lt;/code&gt;脚本中可以看出，脚本安装了以下三个依赖库：
-
-&lt;ul&gt;
-  &lt;li&gt;OpenSSL 包含了一系列的软件包来实现安全通信，还是一个通用的加密库&lt;/li&gt;
-  &lt;li&gt;CMake 是一个跨平台的编译打包工具&lt;/li&gt;
-  &lt;li&gt;LLVM 是一个编译器框架，用来生成虚拟机字节码或者二进制机器码&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;h3 id=&quot;完全安装&quot;&gt;完全安装&lt;/h3&gt;
-
-完全安装花费的时间很长，需要大概几分钟到十几分钟，具体时间取决于运行脚本的硬件，因为它还会编译&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;框架所需的所有&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rust&lt;/code&gt;库
-
-[TABLE]
-
-完整安装除了包含上面的内容，还将安装以下两个工具：
-
-&lt;ul&gt;
-  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;subKey&lt;/code&gt;：用于创建&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;私钥的命令行工具&lt;/li&gt;
-  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate node&lt;/code&gt;：预配置的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;节点，可以直接接入&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;测试网络&lt;/li&gt;
-&lt;/ul&gt;
-
-安装完成后执行命令检查安装是否正确:
-
-[TABLE]
-
-默认情况下，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;和工具程序安装在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;~/.cargo/bin&lt;/code&gt;目录中，执行以下命令看一下安装的程序：
-
-[TABLE]
-
-你会注意到除了&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;和&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;subkey&lt;/code&gt;，还有&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate-node-new&lt;/code&gt;和&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate-module-new&lt;/code&gt;这两个程序，接下来我们将使用这些程序来创建新的私有节点。
-
-&lt;blockquote&gt;
-  由于完全安装的方式消耗时间很长，我们可以选择快速安装，需要的程序可以在使用到的时候在手动编译安装
-&lt;/blockquote&gt;
-
-&lt;h2 id=&quot;安装node-template&quot;&gt;安装node-template&lt;/h2&gt;
-
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;作为一个标准的区块链开发框架，不仅提供了必备的底层公共组件（如数据库、共识、&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;P2P&lt;/code&gt;、交易池）和通用的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;runtime&lt;/code&gt;模块（如资产相关的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;balances&lt;/code&gt;，治理相关的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;democracy&lt;/code&gt;等），还提供了将各个功能组件连接起来的节点模板程序（&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;node-template&lt;/code&gt;）。
-
-从&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;github&lt;/code&gt;上下载节点模板代码&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Substrate Node Template (version v2.0.0-rc4)&lt;/code&gt;
-
-[TABLE]
-
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;采用最新稳定版&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rust&lt;/code&gt;进行编译。为保证&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rust&lt;/code&gt;编译器是最新的，运行如下命令：
-
-[TABLE]
-
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;会使用到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;WebAssembly(Wasm)&lt;/code&gt;，需要配置&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rust&lt;/code&gt;编译器使用&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;nightly&lt;/code&gt;版本进行编译，命令如下：
-
-[TABLE]
-
-接下来就可以进行编译了：
-
-[TABLE]
-
-编译过程大概需要15到30分钟，具体视网络和机器性能而定。
-
-编译过程中需要从&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;cartes.io&lt;/code&gt;中下载一些依赖包，如果&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;crates&lt;/code&gt;里面包下载过慢，可更改为国内源，修改&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;~/.cargo/config&lt;/code&gt;文件，文件内容：
-
-[TABLE]
-
-其中&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;http&lt;/code&gt;下&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;check-revoke=false&lt;/code&gt;的设置是为了解决有些包无法下载的问题。
-
-&lt;h2 id=&quot;单节点启动&quot;&gt;单节点启动&lt;/h2&gt;
-
-编译完成后，接下来开始启动一个单节点，首先执行以下命令清除数据：
-
-[TABLE]
-
-然后通过以下命令运行节点，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--dev&lt;/code&gt;表示启动一个本地开发链：
-
-[TABLE]
-
-看到高度一直在增加，说明链已经在生产新的区块了，启动成功。从浏览器中打开&lt;a href=&quot;https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944&quot;&gt;https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944&lt;/a&gt;链接，其中&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rpc=ws://127.0.0.1:9944&lt;/code&gt;表示通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;websocket&lt;/code&gt;方式连接你本地节点
-
-&lt;img src=&quot;/assets/2020-07-25/28473.png&quot; alt=&quot;&quot; /&gt;
-
-打开Accounts选项卡，你会看到已经有几个内置账号，并且账号有&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Token&lt;/code&gt;：
-
-&lt;img src=&quot;/assets/2020-07-25/28456.png&quot; alt=&quot;&quot; /&gt;
-
-点击”添加账号”按钮创建一个自己的账号:
-
-&lt;img src=&quot;/assets/2020-07-25/28480.png&quot; alt=&quot;&quot; /&gt;
-
-创建完成后点击右边导航”交易”菜单向你的账号转账，转账从&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;转给&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;gcc2ge&lt;/code&gt;
-
-&lt;img src=&quot;/assets/2020-07-25/28484.png&quot; alt=&quot;&quot; /&gt;
-
-转账成功后会收到转账成功的通知
-
-&lt;img src=&quot;/assets/2020-07-25/28490.png&quot; alt=&quot;&quot; /&gt;
-
-至此你的第一个Substrate链就算创建完成了。
-
-&lt;h2 id=&quot;多节点启动&quot;&gt;多节点启动&lt;/h2&gt;
-
-接下来演示使用两个内置的账户&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;与&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Bob&lt;/code&gt;作为出块节点组成区块链网络。
-
-在启动&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;节点之前先清空数据：
-
-[TABLE]
-
-启动&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;节点：
-
-[TABLE]
-
-命令行参数的解释如下：
-
-&lt;ul&gt;
-  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--base-path /tmp/alice&lt;/code&gt;：节点数据存储的位置&lt;/li&gt;
-  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--chain=local&lt;/code&gt;：指定了节点所处的网络类型，这里&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;local&lt;/code&gt;表示本地测试网络，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;dev&lt;/code&gt;表示本地开发，&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;staging&lt;/code&gt;表示公开测试网络&lt;/li&gt;
-  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--alice&lt;/code&gt;：模块节点程序启动时需要私钥，这里我们用了预置的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;用户私钥&lt;/li&gt;
-  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--port 30333&lt;/code&gt;：指定&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;p2p&lt;/code&gt;协议的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;TCP&lt;/code&gt;端口&lt;/li&gt;
-  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--ws-port 9944&lt;/code&gt;：指定&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;websocket&lt;/code&gt;接听端口&lt;/li&gt;
-  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--rpc-port 9933&lt;/code&gt;：指定&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rpc&lt;/code&gt;监听端口&lt;/li&gt;
-  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--telemetry-url &apos;ws://telemetry.polkadot.io:1024 0&apos;&lt;/code&gt;：将节点的监控数据发送到指定的监控服务器&lt;/li&gt;
-  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--validator&lt;/code&gt;：启用&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;validator&lt;/code&gt;模式，参与区块生产&lt;/li&gt;
-&lt;/ul&gt;
-
-启动完成后，输出如下：
-
-[TABLE]
-
-&lt;blockquote&gt;
-  &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;2020-07-20 11:39:46 🔨 Initializing Genesis block/state (state: 0x4a9b…7ece, header-hash: 0x2d08…1087)&lt;/code&gt;，表示当前节点正在使用的创世块信息，当启动另一个节点的时候可以验证两个节点使用的创世块是否一致。
-
-  &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;2020-07-20 11:39:46 🏷 Local node identity is: 12D3KooWSXvKQoxGzG7vwpuLNTP4uf7Z2aLroqEf2VJGZA5dXc8W (legacy representation: QmXkF8Q7g4gGSAgSRhqGrPKiNpcjeRAD8wcS7hUH5umjEe)&lt;/code&gt;表示当前节点&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;peer id&lt;/code&gt;信息，当另一个节点需要加入网络的时候需要得到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;peer id&lt;/code&gt;
-
-  &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;2020-07-20 11:49:38 💤 Idle (0 peers), best: #0 (0x2d08…1087), finalized #0 (0x2d08…1087), ⬇ 0 ⬆ 0&lt;/code&gt;，当前节点处于空闲状态，并没有产生区块，需要另一个节点加入到网络中时候才开始产生区块
-&lt;/blockquote&gt;
-
-打开一个新的命令行窗口，启动&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Bob&lt;/code&gt;节点，同样在启动之前先清空数据：
-
-[TABLE]
-
-启动&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Bob&lt;/code&gt;节点：
-
-[TABLE]
-
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Bob&lt;/code&gt;的启动参数中大多数与&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;是相同的，下面对一些不同点做解释： -
-由于&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;与&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Bob&lt;/code&gt;运行在同一台机器上，所以为Bob节点指定了不同的数据存储路径、p2p端口等。 -
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--bootnodes&lt;/code&gt;指明了依赖的启动节点信息，这里使用了&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;节点作为启动节点 -
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;&amp;lt;Alices IP Address&amp;gt;&lt;/code&gt;：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;IP&lt;/code&gt;地址，127.0.0.1 -
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;&amp;lt;Alices Port&amp;gt;&lt;/code&gt;：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;的端口&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;30333&lt;/code&gt; -
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;&amp;lt;Alices Peer ID&amp;gt;&lt;/code&gt;：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;的节点&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ID&lt;/code&gt;为&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;12D3KooWSXvKQoxGzG7vwpuLNTP4uf7Z2aLroqEf2VJGZA5dXc8W&lt;/code&gt;
-
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Bob&lt;/code&gt;完整的启动命令如下：
-
-[TABLE]
-
-如果一切正常，你应该能够看到：
-
-[TABLE]
-
-&lt;blockquote&gt;
-  &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;2020-07-20 12:03:08 🔍 Discovered new external address for our node: /ip4/127.0.0.1/tcp/30334/p2p/12D3KooWFXtZhw1D1Abx7kEPwcMKopKg47VgbvLCv6PaRr8zd98d&lt;/code&gt;表示&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Bob&lt;/code&gt;已经连接上了&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;的节点
-
-  &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;2020-07-20 12:03:11 💤 Idle (1 peers), best: #0 (0x2d08…1087), finalized #0 (0x2d08…1087), ⬇ 1.3kiB/s ⬆ 1.3kiB/s&lt;/code&gt;表示&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Bob&lt;/code&gt;已经同步了&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;的创世块，可以与上面&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;的创世块信息做对比看是否两个创世块的信息是否一致。
-&lt;/blockquote&gt;
-
-同样可以在浏览器中打开&lt;a href=&quot;https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944&quot;&gt;https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944&lt;/a&gt;链接，查看区块状态。
-
-&lt;h2 id=&quot;私钥生成&quot;&gt;私钥生成&lt;/h2&gt;
-
-目前我们使用的是内置的账户作为区块生产者，现在我们将生成自己的账户，并且将账户作为区块生产者加入到区块链网络中。
-
-&lt;h3 id=&quot;方法一subkey&quot;&gt;方法一：subkey&lt;/h3&gt;
-
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;subkey&lt;/code&gt;是一个生成私钥的工具，首先需要编译生成&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;subkey&lt;/code&gt;，这个过程需要大概15分钟。
-
-[TABLE]
-
-接下来将生成两种类型地址，分别用于区块生产，区块最终确认。
-
-&lt;h4 id=&quot;sr25519&quot;&gt;sr25519&lt;/h4&gt;
-
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;sr25519&lt;/code&gt;用于&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Aura&lt;/code&gt;共识算法区块生成，执行下面命令将生产一个助记符，并且生成&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;sr25519&lt;/code&gt;相关的公钥以及地址
-
-[TABLE]
-
-#### Ed25519
-
-&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ed25519&lt;/code&gt;用于&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;GRANDPA&lt;/code&gt;算法做区块最终确认，使用上面的助记符生成&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ed25519&lt;/code&gt;相关的公钥以及地址。
-
-&lt;blockquote&gt;
-  sr25519与ed25519使用的都是同一条椭圆曲线curve25519。
-&lt;/blockquote&gt;
-
-[TABLE]
-
-&lt;h3 id=&quot;方法二polkadot-js-页面&quot;&gt;方法二：Polkadot-JS 页面&lt;/h3&gt;
-
-由于&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;subkey&lt;/code&gt;编译生成时间较长，为了快速生成相关私钥可以在浏览器中打开&lt;a href=&quot;https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944&quot;&gt;https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944&lt;/a&gt;链接。点击左侧账户，生成相关私钥。
-
-&lt;img src=&quot;/assets/2020-07-25/28521.png&quot; alt=&quot;&quot; /&gt;
-
-&lt;h3 id=&quot;方法三预生成地址&quot;&gt;方法三：预生成地址&lt;/h3&gt;
-
-如果以上两种方法生成地址失败，可以暂时使用下面预生成的地址，用于继续学习下面的内容
-
-&lt;strong&gt;地址一&lt;/strong&gt;
-
-&lt;table&gt;
-  &lt;thead&gt;
-    &lt;tr&gt;
-      &lt;th&gt;Key&lt;/th&gt;
-      &lt;th&gt;Value&lt;/th&gt;
-    &lt;/tr&gt;
-  &lt;/thead&gt;
-  &lt;tbody&gt;
-    &lt;tr&gt;
-      &lt;td&gt;Secret phrase&lt;/td&gt;
-      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;clip organ olive upper oak void inject side suit toilet stick narrow&lt;/code&gt;&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;Secret seed&lt;/td&gt;
-      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;0x4bd2b2c1dad3dbe3fa37dc6ad5a4e32ddd8ad84b938179ac905b0622880e86e7&lt;/code&gt;&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;&lt;strong&gt;SR25519&lt;/strong&gt;&lt;/td&gt;
-      &lt;td&gt; &lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;Public key&lt;/td&gt;
-      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;0x9effc1668ca381c242885516ec9fa2b19c67b6684c02a8a3237b6862e5c8cd7e&lt;/code&gt;&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;SS58 Address&lt;/td&gt;
-      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;5FfBQ3kwXrbdyoqLPvcXRp7ikWydXawpNs2Ceu3WwFdhZ8W4&lt;/code&gt;&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;&lt;strong&gt;ED25519&lt;/strong&gt;&lt;/td&gt;
-      &lt;td&gt; &lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;Public key&lt;/td&gt;
-      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;0xb48004c6e1625282313b07d1c9950935e86894a2e4f21fb1ffee9854d180c781&lt;/code&gt;&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;SS58 Address&lt;/td&gt;
-      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;5G9NWJ5P9uk7am24yCKeLZJqXWW6hjuMyRJDmw4ofqxG8Js2&lt;/code&gt;&lt;/td&gt;
-    &lt;/tr&gt;
-  &lt;/tbody&gt;
-&lt;/table&gt;
-
-&lt;strong&gt;地址二&lt;/strong&gt;
-
-&lt;table&gt;
-  &lt;thead&gt;
-    &lt;tr&gt;
-      &lt;th&gt;Key&lt;/th&gt;
-      &lt;th&gt;Value&lt;/th&gt;
-    &lt;/tr&gt;
-  &lt;/thead&gt;
-  &lt;tbody&gt;
-    &lt;tr&gt;
-      &lt;td&gt;Secret phrase&lt;/td&gt;
-      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;paper next author index wedding frost voice mention fetch waste march tilt&lt;/code&gt;&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;Secret seed&lt;/td&gt;
-      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;0x4846fedafeed0cf307da3e2b5dfa61415009b239119242006fc8c0972dde64b0&lt;/code&gt;&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;&lt;strong&gt;SR25519&lt;/strong&gt;&lt;/td&gt;
-      &lt;td&gt; &lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;Public key&lt;/td&gt;
-      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;0x74cca68a32156615a5923c67024db70da5e7ed36e70c8cd5bcf3556df152bb6d&lt;/code&gt;&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;SS58 Address&lt;/td&gt;
-      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;5EhrCtDaQRYjVbLi7BafbGpFqcMhjZJdu8eW8gy6VRXh6HDp&lt;/code&gt;&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;&lt;strong&gt;ED25519&lt;/strong&gt;&lt;/td&gt;
-      &lt;td&gt; &lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;Public key&lt;/td&gt;
-      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;0x0fe9065f6450c5501df3efa6b13958949cb4b81a2147d68c14ad25366be1ccb4&lt;/code&gt;&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;SS58 Address&lt;/td&gt;
-      &lt;td&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;5CRZoFgJs4zLzCCAGoCUUs2MRmuD5BKAh17pWtb62LMoCi9h&lt;/code&gt;&lt;/td&gt;
-    &lt;/tr&gt;
-  &lt;/tbody&gt;
-&lt;/table&gt;
-
-&lt;h2 id=&quot;自定义创世块&quot;&gt;自定义创世块&lt;/h2&gt;
-
-之前启动节点的时候用到了&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--chain local&lt;/code&gt;，这是一个预定义的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;chain spec&lt;/code&gt;，在这个创世块文件中将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Alice&lt;/code&gt;与&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Bob&lt;/code&gt;作为验证着，现在我们可以基于这个创世块模板做修改，创建我们自己的创世块文件，首先将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;local&lt;/code&gt;内置的创世块文件导出：
-
-[TABLE]
-
-执行&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;cat customSpec.json&lt;/code&gt;命令，打开&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;customSpec.json&lt;/code&gt;文件：
-
-[TABLE]
-
-接下来我们将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;customSpec.json&lt;/code&gt;文件中的&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;aura&lt;/code&gt;与&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;grandpa&lt;/code&gt;字段里面的地址改成我们的，修改完成后将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;customSpec.json&lt;/code&gt;做格式转化：
-
-[TABLE]
-
-接下来向其他节点分发&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;customSpecRaw.json&lt;/code&gt;文件，其他节点启动的时候需要指定&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;customSpecRaw.json&lt;/code&gt;作为创世文件。
-
-[TABLE]
-
-&lt;ul&gt;
-  &lt;li&gt;&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--chain&lt;/code&gt;指定&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;customSpecRaw.json&lt;/code&gt;作为创世文件&lt;/li&gt;
-&lt;/ul&gt;
-
-启动成功后，输出如下：
-
-[TABLE]
-
-&lt;h2 id=&quot;keystore&quot;&gt;Keystore&lt;/h2&gt;
-
-由于&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;substrate&lt;/code&gt;共识算法的特性，在生成区块的时候&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;aura&lt;/code&gt;需要节点的私钥来签名区块，在对区块做最终确认的时候&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;GRANDPA&lt;/code&gt;也需要节点的私钥对区块进行签名，所以我们需要将两个私钥分别上传到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;keystore&lt;/code&gt;目录中。
-
-&lt;h3 id=&quot;方法一polkadot-js-apps-ui&quot;&gt;方法一：Polkadot-JS Apps UI&lt;/h3&gt;
-
-同样在浏览器中打开&lt;a href=&quot;https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944&quot;&gt;https://polkadot.js.org/apps/#/settings?rpc=ws://127.0.0.1:9944&lt;/a&gt;链接，点击左侧“工具箱”，在右侧页面中分别选择&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;auther&lt;/code&gt;与&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;insertkey&lt;/code&gt;，在表格中分别填写相关信息，首先填写&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;sr25519&lt;/code&gt;
-
-&lt;img src=&quot;/assets/2020-07-25/28528.png&quot; alt=&quot;&quot; /&gt;
-
-接下来用同样的方法填写&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ed25519&lt;/code&gt;
-
-&lt;img src=&quot;/assets/2020-07-25/28526.png&quot; alt=&quot;&quot; /&gt;
-
-填写完成后，在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Keystore&lt;/code&gt;目录中可以看到上传的私钥信息
-
-[TABLE]
-
-&lt;h3 id=&quot;方法二curl&quot;&gt;方法二：CURL&lt;/h3&gt;
-
-通过&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;curl&lt;/code&gt;方式提交私钥到&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;keystore&lt;/code&gt;
-
-[TABLE]
-
-接下来通过同样的方式启动第二个节点：
-
-[TABLE]
-
-到这一步我们已经完成了自定义私有区块链网络。
-
-相关文章推荐
-
-&lt;ul&gt;
-  &lt;li&gt;
-    &lt;a href=&quot;/posts/e5605cc7.html&quot;&gt;什么是Substrate&lt;/a&gt;
-  &lt;/li&gt;
-  &lt;li&gt;
-    &lt;a href=&quot;/posts/d126a292.html&quot;&gt;在substrate上添加contract runtime&lt;/a&gt;
-  &lt;/li&gt;
-&lt;/ul&gt;
-</description>
-        <pubDate>Sat, 25 Jul 2020 17:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2020/07/25/%E8%BF%90%E8%A1%8Csubstrate%E7%A7%81%E9%93%BE/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2020/07/25/%E8%BF%90%E8%A1%8Csubstrate%E7%A7%81%E9%93%BE/</guid>
-        
-        <category>Substrate</category>
-        
-        <category>私链</category>
-        
-        <category>运行</category>
-        
-        
-        <category>Substrate</category>
-        
-      </item>
-    
-      <item>
-        <title>Roulette Dapps</title>
-        <description>&lt;ul id=&quot;markdown-toc&quot;&gt;
-  &lt;li&gt;&lt;a href=&quot;#合约&quot; id=&quot;markdown-toc-合约&quot;&gt;合约&lt;/a&gt;    &lt;ul&gt;
-      &lt;li&gt;&lt;a href=&quot;#roulette-合约&quot; id=&quot;markdown-toc-roulette-合约&quot;&gt;Roulette 合约&lt;/a&gt;        &lt;ul&gt;
-          &lt;li&gt;&lt;a href=&quot;#1000-次后&quot; id=&quot;markdown-toc-1000-次后&quot;&gt;1000 次后&lt;/a&gt;&lt;/li&gt;
-          &lt;li&gt;&lt;a href=&quot;#10000-次后&quot; id=&quot;markdown-toc-10000-次后&quot;&gt;10000 次后&lt;/a&gt;&lt;/li&gt;
-        &lt;/ul&gt;
-      &lt;/li&gt;
-      &lt;li&gt;&lt;a href=&quot;#roscoin-合约&quot; id=&quot;markdown-toc-roscoin-合约&quot;&gt;Roscoin 合约&lt;/a&gt;&lt;/li&gt;
-    &lt;/ul&gt;
-  &lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;#实战&quot; id=&quot;markdown-toc-实战&quot;&gt;实战&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;
-
-今天介绍一个位于以太坊上的完全分散和自治的赌场Dapps &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Eth Roulette&lt;/code&gt;。
-
-在一般的赌场里，只有一个老板经营赌场并获取所有利润。&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Eth Roulette&lt;/code&gt;允许任何人参与投资运作赌场合约，同时玩家也可以使用这个赌场合同玩轮盘赌。
-
-&lt;h2 id=&quot;合约&quot;&gt;合约&lt;/h2&gt;
-
-&lt;img src=&quot;/assets/2020-07-24/24791.png&quot; alt=&quot;img&quot; /&gt;
-
-Roulette Dapps一个分为两个合约： - Roulette - Roscoin
-
-&lt;h3 id=&quot;roulette-合约&quot;&gt;Roulette 合约&lt;/h3&gt;
-
-如上图所示&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;Roulette&lt;/code&gt;合约是轮盘赌合约，是用于给玩家提供的娱乐合约，先介绍一下轮盘赌的游戏规则：轮盘赌合约允许玩家在0到36之间的数字上押注一定数量的ETH，如果中奖了，那么奖金是投注金额的36倍。轮盘赌的随机数生成是通过与Oraclize完成的，Oraclize是在以太坊上提供预言机的服务。
-
-关于oraclize的详细介绍可以参考这个链接：https://provable.xyz/
-
-Roulette 中有一个players变量保存了player的押注信息
-
-[TABLE]
-
-同时Roulette中还有三个事件，用于对外通知Roulette合约中发生的状况
-
-[TABLE]
-
-在上图中还有一个&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;maxBet&lt;/code&gt;返回当前可下注的最大金额，为了保障赌场的利润，需要限制玩家下注的的最大金额，为了确定最优的最大赌注大小是什么，以及平衡利润、存活率和可用性。为此，我模拟了轮盘赌游戏中的1000/10000次赌注，并重复此10000次。平均生存率和期末利润如下。
-
-&lt;h4 id=&quot;1000-次后&quot;&gt;1000 次后&lt;/h4&gt;
-
-&lt;table&gt;
-  &lt;thead&gt;
-    &lt;tr&gt;
-      &lt;th&gt;Bet size percentage&lt;/th&gt;
-      &lt;th style=&quot;text-align: right&quot;&gt;Survival rate&lt;/th&gt;
-      &lt;th style=&quot;text-align: right&quot;&gt;Average ending profit&lt;/th&gt;
-    &lt;/tr&gt;
-  &lt;/thead&gt;
-  &lt;tbody&gt;
-    &lt;tr&gt;
-      &lt;td&gt;0.1%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;100.00%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;2.73%&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;0.2%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;100.00%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;5.35%&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;0.3%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;100.00%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;7.12%&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;0.4%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;99.99%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;11.46%&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;0.5%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;98.81%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;14.44%&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;0.6%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;95.49%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;19.65%&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;0.7%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;87.82%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;21.10%&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;0.8%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;79.68%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;29.54%&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;0.9%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;68.16%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;33.32%&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;1.0%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;56.18%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;30.30%&lt;/td&gt;
-    &lt;/tr&gt;
-  &lt;/tbody&gt;
-&lt;/table&gt;
-
-&lt;h4 id=&quot;10000-次后&quot;&gt;10000 次后&lt;/h4&gt;
-
-&lt;table&gt;
-  &lt;thead&gt;
-    &lt;tr&gt;
-      &lt;th&gt;Bet size percentage&lt;/th&gt;
-      &lt;th style=&quot;text-align: right&quot;&gt;Survival rate&lt;/th&gt;
-      &lt;th style=&quot;text-align: right&quot;&gt;Average ending profit&lt;/th&gt;
-    &lt;/tr&gt;
-  &lt;/thead&gt;
-  &lt;tbody&gt;
-    &lt;tr&gt;
-      &lt;td&gt;0.1%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;100.00%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;32.27%&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;0.2%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;98.01%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;72.74%&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;0.3%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;80.06%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;120.22%&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;0.4%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;51.91%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;151.74%&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;0.5%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;29.04%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;306.58%&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;0.6%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;13.74%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;153.93%&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;0.7%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;5.93%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;121.54%&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;0.8%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;2.11%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;-28.23%&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;0.9%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;0.71%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;-48.60%&lt;/td&gt;
-    &lt;/tr&gt;
-    &lt;tr&gt;
-      &lt;td&gt;1.0%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;0.27%&lt;/td&gt;
-      &lt;td style=&quot;text-align: right&quot;&gt;-92.31%&lt;/td&gt;
-    &lt;/tr&gt;
-  &lt;/tbody&gt;
-&lt;/table&gt;
-
-Bet size percentage 表示赌注的比例，以赌场中的资金总额为参考
-
-Survival rate：
-表示实验过程中，赌场未破产次数除以总实验次数，表示赌场的生存率
-
-Average ending profit： 表示实验过程中，赌场盈利情况
-
-对于轮盘赌合同，我们把最大赌注设置为赌场总余额的0.5%，因为这可以在保持长期利润较高的情况下，同时也可以保证较高的生存率，也就是赌场破产率较低。当然也可以选择0.1%
-，这样可以保证赌场具有最高生存率，但长期利润不高。
-
-&lt;h3 id=&quot;roscoin-合约&quot;&gt;Roscoin 合约&lt;/h3&gt;
-
-Roscoin是一个ERC20
-Token，玩家可以自由买卖，Roscoin是作为投资连接轮盘赌智能合约的一种手段。Roscoin的价值是根据轮盘赌合约的余额和Roscoins的总供应量计算的。
-
-[TABLE]
-
-由于token的价格来自轮盘赌合约的余额，所以这是一种跟踪赌场业绩并对其进行投资的方法。
-
-&lt;h2 id=&quot;实战&quot;&gt;实战&lt;/h2&gt;
-
-使用Dapps之前需要先安装网页钱包MetaMask，安装完MetaMask钱包后，在网页中打开&lt;a href=&quot;https://ethroulette.kalis.me/&quot;&gt;Roulette
-Dapps&lt;/a&gt;，页面会弹出以下界面，Dapps会与安装好的Metamask钱包连接以便于通过MetaMask钱包与以太坊交互，比如：通过Metamask钱包签名交易，向以太坊网络发送交易，查询当前Dapps事件等。
-
-&lt;img src=&quot;/assets/2020-07-24/24855.png&quot; alt=&quot;&quot; /&gt;
-
-点击连接后就可以使用Dapps了，在主界面中包含两个模块：1. 轮盘赌界面，2.
-投资赌场界面。
-
-&lt;img src=&quot;/assets/2020-07-24/24888.png&quot; alt=&quot;&quot; /&gt;
-
-现在我们看一下轮盘赌游戏怎么玩，首先在页面中填写BetNumber（押注数字），BetAmount（押注金额），填写完毕后点击Bet按钮。
-
-&lt;img src=&quot;/assets/2020-07-24/24859.png&quot; alt=&quot;&quot; /&gt;
-
-点击Bet后Dapps会调用MetaMask钱包开始签名，Metamask会弹出页面展示Dapps请求签名的信息，用户确认没有问题后，点击确认，之后Metamask会向以太坊发送签名后的交易。
-
-&lt;img src=&quot;/assets/2020-07-24/24861.png&quot; alt=&quot;&quot; /&gt;
-
-交易发送后，会等待以太坊网络处理，可以在Metamask中看到交易处理状态。
-
-&lt;img src=&quot;/assets/2020-07-24/24863.png&quot; alt=&quot;&quot; /&gt;
-
-同时也可以在以太坊浏览器Etherscan中查看交易的状态
-
-&lt;img src=&quot;/assets/2020-07-24/24904.png&quot; alt=&quot;&quot; /&gt;
-
-正如前文所说，Dapps中的随机数是通过oraclize服务提供的，当Dapps中发出一个交易后，oraclize会调用合约中的callback函数，在callback函数中，oraclize会将随机数提供给Dapps
-
-&lt;img src=&quot;/assets/2020-07-24/24912.png&quot; alt=&quot;&quot; /&gt;
-
-当oraclize返回随机数后，就可以判断这局游戏的结果了，可以通过交易中的事件可以看到，我们押注的数字是18，oraclize返回的数字是0。从事件可以看到这局游戏我们输了。
-&lt;img src=&quot;/assets/2020-07-24/24925.png&quot; alt=&quot;&quot; /&gt;
-
-相关文章推荐
-
-&lt;ul&gt;
-  &lt;li&gt;
-    &lt;a href=&quot;/posts/7664e5f1.html&quot;&gt;暂停交易？ERC20合约整数溢出安全漏洞案例技术分析（一）&lt;/a&gt;
-  &lt;/li&gt;
-  &lt;li&gt;
-    &lt;a href=&quot;/posts/c052872a.html&quot;&gt;理解以太坊中智能合约中的存储&lt;/a&gt;
-  &lt;/li&gt;
-  &lt;li&gt;
-    &lt;a href=&quot;/posts/3e17fcd9.html&quot;&gt;科普：什么是以太坊&lt;/a&gt;
-  &lt;/li&gt;
-  &lt;li&gt;
-    &lt;a href=&quot;/posts/318c223a.html&quot;&gt;zkRollup介绍 原理篇&lt;/a&gt;
-  &lt;/li&gt;
-  &lt;li&gt;
-    &lt;a href=&quot;/posts/58cf1c1b.html&quot;&gt;零知识证明介绍&lt;/a&gt;
-  &lt;/li&gt;
-&lt;/ul&gt;
-</description>
-        <pubDate>Fri, 24 Jul 2020 17:00:00 +0800</pubDate>
-        <link>https://gcc2ge.github.io/2020/07/24/Roulette-Dapps/</link>
-        <guid isPermaLink="true">https://gcc2ge.github.io/2020/07/24/Roulette-Dapps/</guid>
-        
-        <category>Dapp</category>
-        
-        <category>以太坊</category>
-        
-        <category>游戏</category>
-        
-        
-        <category>Dapp</category>
         
       </item>
     

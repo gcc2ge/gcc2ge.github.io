@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>EVM 和 Solana 没有一维是相同的，业务层怎么只写一套代码</title>
+    <meta name="description" content="  抽象层只需要四个动词  设计点一：send 的返回值刻意不等于”已提交”  设计点二：parse_receipt 统一成”用户资产净变化”  权衡：抽象的边界在哪里  一句诚实的边界做多链交易系统，迟早撞上这个问题：业务层想说的是”发一笔交易、查它的状态、算它让用户的资产变了多少”。但 EVM、Solana、...">
+
+    <link rel="shortcut icon" href="/favicon.ico?111" type="image/x-icon">
+    <link rel="icon" href="/favicon.ico?" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdn.bootcss.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://at.alicdn.com/t/font_8v3czwksspqlg14i.css">
+    <link rel="stylesheet" href="/css/main.css ">
+    <link rel="canonical" href="https://gcc2ge.github.io/2025/10/20/%E5%A4%9A%E9%93%BE%E4%BA%A4%E6%98%93%E6%8A%BD%E8%B1%A1%E5%B1%82/">
+    <link rel="alternate" type="application/rss+xml" title="gcc2ge" href="https://gcc2ge.github.io/feed.xml ">
+
+
+    <script>
+    // 百度统计代码
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "//hm.baidu.com/hm.js?9af0452214522472f44968f5a652e2f0";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+
+
+    <script>
+    // google analytics
+      (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+      (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+      m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+      })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+      ga('create', 'UA-145440251-1', 'auto');
+      ga('send', 'pageview');
+
+    </script>
+
+
+
+</head>
+
+
+  <body>
+
+    <header id="top">
+    <div class="wrapper">
+        <a href="/" class="brand">gcc2ge</a>
+        <small>区块链 · 后端系统 · AI 工程实践</small>
+        <button id="headerMenu" class="menu"><i class="fa fa-bars"></i></button>
+        <nav id="headerNav">
+            <ul>
+                <li>
+                    
+                    <a href="/">
+                    
+                        <i class="fa fa-home"></i>Home
+                    </a>
+                </li>
+
+                
+                    
+                    <li>
+                        
+                        <a href="/archive/">
+                        
+                            <i class="fa fa-archive"></i>Archives
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/category/">
+                        
+                            <i class="fa fa-th-list"></i>Categories
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/tag/">
+                        
+                            <i class="fa fa-tags"></i>Tags
+                        </a>
+                    </li>
+                    
+                
+                    
+                    <li>
+                        
+                        <a href="/about/">
+                        
+                            <i class="fa fa-heart"></i>About
+                        </a>
+                    </li>
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            </ul>
+        </nav>
+    </div>
+</header>
+
+
+        <div class="page clearfix" post>
+    <div class="left">
+        <h1>EVM 和 Solana 没有一维是相同的，业务层怎么只写一套代码</h1>
+        <div class="label">
+
+            <div class="label-card">
+                <i class="fa fa-calendar"></i>2025-10-20
+            </div>
+
+            <div class="label-card">
+                <i class="fa fa-user"></i>吴寿鹤
+                
+            </div>
+
+            <div class="label-card">
+                
+            </div>
+
+            <div class="label-card">
+            
+
+
+<!-- <span class="point">•</span> -->
+<span class="categories">
+  <i class="fa fa-th-list"></i>
+  
+    
+        <a href="/category/#链上交易" title="Category: 链上交易" rel="category">链上交易</a>
+    
+  
+
+  <!-- <span class="point">•</span> -->
+</span>
+
+
+            </div>
+
+            <div class="label-card">
+            
+<!-- <span class="point">•</span> -->
+<span class="pageTag">
+  <i class="fa fa-tags"></i>
+  
+    
+        <!--a href="/tag/#%E5%A4%9A%E9%93%BE" title="Tag: 多链" rel="tag">多链</a-->
+        <a href="/tag/#多链" title="Tag: 多链" rel="tag">多链</a>&nbsp;
+    
+        <!--a href="/tag/#%E6%9E%B6%E6%9E%84" title="Tag: 架构" rel="tag">架构</a-->
+        <a href="/tag/#架构" title="Tag: 架构" rel="tag">架构</a>&nbsp;
+    
+        <!--a href="/tag/#%E6%8A%BD%E8%B1%A1%E5%B1%82" title="Tag: 抽象层" rel="tag">抽象层</a-->
+        <a href="/tag/#抽象层" title="Tag: 抽象层" rel="tag">抽象层</a>&nbsp;
+    
+        <!--a href="/tag/#Solana" title="Tag: Solana" rel="tag">Solana</a-->
+        <a href="/tag/#Solana" title="Tag: Solana" rel="tag">Solana</a>&nbsp;
+    
+        <!--a href="/tag/#EVM" title="Tag: EVM" rel="tag">EVM</a-->
+        <a href="/tag/#EVM" title="Tag: EVM" rel="tag">EVM</a>
+    
+  
+
+</span>
+
+            </div>
+
+        </div>
+        <hr>
+        <article itemscope itemtype="http://schema.org/BlogPosting">
+        <ul id="markdown-toc">
+  <li><a href="#抽象层只需要四个动词" id="markdown-toc-抽象层只需要四个动词">抽象层只需要四个动词</a></li>
+  <li><a href="#设计点一send-的返回值刻意不等于已提交" id="markdown-toc-设计点一send-的返回值刻意不等于已提交">设计点一：send 的返回值刻意不等于”已提交”</a></li>
+  <li><a href="#设计点二parse_receipt-统一成用户资产净变化" id="markdown-toc-设计点二parse_receipt-统一成用户资产净变化">设计点二：parse_receipt 统一成”用户资产净变化”</a></li>
+  <li><a href="#权衡抽象的边界在哪里" id="markdown-toc-权衡抽象的边界在哪里">权衡：抽象的边界在哪里</a></li>
+  <li><a href="#一句诚实的边界" id="markdown-toc-一句诚实的边界">一句诚实的边界</a></li>
+</ul>
+
+<p>做多链交易系统，迟早撞上这个问题：业务层想说的是”发一笔交易、查它的状态、算它让用户的资产变了多少”。但 EVM、Solana、Tron 三条链，从签名到回执<strong>没有任何一个维度是相同的</strong>：</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>维度</th>
+      <th>EVM</th>
+      <th>Solana</th>
+      <th>Tron</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>签名</td>
+      <td>secp256k1 + EIP-155 chainId</td>
+      <td>ed25519</td>
+      <td>secp256k1</td>
+    </tr>
+    <tr>
+      <td>nonce</td>
+      <td>严格连续整数，卡一单堵一串</td>
+      <td>没有 nonce，靠 blockhash 时效窗口</td>
+      <td>没有 nonce，txID 天然幂等</td>
+    </tr>
+    <tr>
+      <td>费用</td>
+      <td>EIP-1559（base + priority）</td>
+      <td>按 CU 计费 + 优先费</td>
+      <td>Energy / Bandwidth 冻结消耗</td>
+    </tr>
+    <tr>
+      <td>最终性</td>
+      <td>概率性，深度越大越稳</td>
+      <td>confirmed / finalized 双档</td>
+      <td>约 19 块</td>
+    </tr>
+    <tr>
+      <td>回执</td>
+      <td>receipt + logs</td>
+      <td>执行结果 + 日志 + 前后余额差</td>
+      <td>TransactionInfo</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>不做抽象的后果很实际：每接一条链，订单状态机、对账逻辑、重试策略全部重写一遍——而这些逻辑里最值钱的部分（幂等、竞态处理、状态收敛）本来跟链毫无关系。</p>
+
+<h2 id="抽象层只需要四个动词">抽象层只需要四个动词</h2>
+
+<p>业务层唯一应该面对的接口，就四个方法：</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">ChainAdapter</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
+    <span class="k">async</span> <span class="k">def</span> <span class="nf">estimate_fee</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tx</span><span class="p">:</span> <span class="n">UnsignedTx</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FeeEstimate</span><span class="p">:</span> <span class="p">...</span>
+    <span class="k">async</span> <span class="k">def</span> <span class="nf">send_transaction</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">signed_tx</span><span class="p">:</span> <span class="n">SignedTx</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TxRef</span><span class="p">:</span> <span class="p">...</span>
+    <span class="k">async</span> <span class="k">def</span> <span class="nf">get_status</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">TxRef</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TxStatus</span><span class="p">:</span> <span class="p">...</span>
+    <span class="k">async</span> <span class="k">def</span> <span class="nf">parse_receipt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ref</span><span class="p">:</span> <span class="n">TxRef</span><span class="p">,</span> <span class="n">user</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ReceiptDelta</span><span class="p">:</span> <span class="p">...</span>
+</code></pre></div></div>
+
+<p>估算费用、发送、查状态、解析回执。链的所有差异沉到 per-chain adapter 内部：EVM adapter 管 nonce 池和 gas 策略，Solana adapter 管 blockhash 过期和 CU 估算，Tron adapter 管 Energy 冻结。签名也在 adapter 内完成，私钥逻辑和业务层物理隔离。</p>
+
+<p>四个动词里，有两个的设计值得展开。</p>
+
+<h2 id="设计点一send-的返回值刻意不等于已提交">设计点一：send 的返回值刻意不等于”已提交”</h2>
+
+<p><code class="language-plaintext highlighter-rouge">send_transaction</code> 返回一个 <code class="language-plaintext highlighter-rouge">TxRef</code>（链 + 本地订单号 + 链上哈希），但它的语义被刻意收窄成”广播请求已发出”——<strong>不保证进池</strong>。</p>
+
+<p>这不是偷懒，是把真相摆到接口上。广播成功、节点进池、打包确认是三个独立事件（做过发单系统的人都见过 RPC 静默吞包），如果接口假装它们是一回事，业务层就会写出”发送成功即认为订单存活”的错误状态机。把”到底到哪一步了”全部收敛到 <code class="language-plaintext highlighter-rouge">get_status</code>，让状态查询成为唯一的真相来源，订单状态机才能在三条链上共用同一张转移表。</p>
+
+<h2 id="设计点二parse_receipt-统一成用户资产净变化">设计点二：parse_receipt 统一成”用户资产净变化”</h2>
+
+<p>回执解析是多链差异最大的地方——三条链给的数据结构完全不同。但业务要的其实只有一个东西：<strong>这笔交易让用户的每种资产各变化了多少</strong>。</p>
+
+<p>所以统一返回 <code class="language-plaintext highlighter-rouge">ReceiptDelta</code>（token → 净变化量），链内自己想办法：EVM 用 Transfer 事件累加用户地址的 delta；Solana 用交易前后余额差；Tron 取 TransactionInfo 的转账列表。业务层拿到的永远是同一种形状，对账、滑点计算、仓位更新全部链无关。</p>
+
+<h2 id="权衡抽象的边界在哪里">权衡：抽象的边界在哪里</h2>
+
+<p>抽象层不是免费的。核心权衡是：<strong>业务语义统一 vs 把每条链的特性吃满。</strong></p>
+
+<p>过度抽象的代价很具体：Solana 的双 commitment（confirmed 用于高频交互、finalized 用于资金结算）如果统一压成一个”已确认”布尔值，你就丢掉了这条链最有用的信息；EVM 的 replace-by-fee 救济在”没有 nonce”的链上根本不存在，硬塞进统一重试策略就是错的。</p>
+
+<p>我的划线方法：<strong>状态机、幂等、对账这些”业务不变量”必须统一；费用策略、最终性语义、失败救济这些”链原生行为”必须留在 adapter 里透传。</strong> 统一接口给业务层一个最小公共语义，同时保留一个 <code class="language-plaintext highlighter-rouge">chain_status</code> 原始载荷字段——需要吃链特性的高级调用方拿得到全部细节，不至于被抽象层锁死在 80 分。</p>
+
+<h2 id="一句诚实的边界">一句诚实的边界</h2>
+
+<p>这套抽象里，EVM 侧的发单、nonce 管理、状态收敛是生产验证过的；Solana / Tron adapter 的语义映射目前是设计口径，链上差异表逐条核对过，但没跑过生产规模。写出来供同样要做多链发单的人少走弯路——真到落地时，每条链都会教你一个它独有的坑。</p>
+
+        </article>
+        <hr>
+
+        <!-- 
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+            
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+                    
+                
+            
+        
+         -->
+
+        <div class="post-recent">
+    <div class="pre">
+        
+        <p><strong>上一篇</strong> <a href="/2025/08/14/TransferDelta%E6%8B%86%E5%8D%95%E8%A7%A3%E6%9E%90/">聚合器把一单拆成八条路，你怎么算清用户到底拿到多少</a></p>
+        
+    </div>
+    <div class="nex">
+
+        
+        <p><strong>下一篇</strong> <a href="/2026/10/19/AI%E7%A7%9F%E9%87%91%E6%B5%81%E5%90%91/">AI 火成这样，钱到底会流向谁？</a></p>
+        
+    </div>
+</div>
+
+
+        <h2 id="comments">Comments</h2>
+        
+
+
+
+
+
+
+
+
+
+<div id="gitmentContainer"></div>
+<link rel="stylesheet" href="https://imsun.github.io/gitment/style/default.css">
+<script src="https://imsun.github.io/gitment/dist/gitment.browser.js"></script>
+<script>
+    var gitment = new Gitment({
+        id: '2025-10-20 17:00:00 +0800',
+        owner: 'shouhewu',
+        repo: 'gcc2ge_blog_comments',
+        oauth: {
+            client_id: '95558d24dce9ae0d619d',
+            client_secret: '3de0efd0cdbc2227c860d6b711a43410bb8d922d',
+        },
+    });
+    gitment.render('gitmentContainer')
+</script>
+
+
+
+
+
+    </div>
+    <button class="anchor"><i class="fa fa-anchor"></i></button>
+    <div class="right">
+        <div class="wrap">
+
+            <!-- Content -->
+            <div class="side content">
+                <div>
+                    Content
+                </div>
+                <ul id="content-side" class="content-ul">
+                    <!--  -->
+                    <li><a href="#comments">评论</a></li>
+                </ul>
+            </div>
+            <!-- 其他div框放到这里 -->
+            <!-- <div class="side">bbbb</div> -->
+            <!-- <div class="side">
+                <div>
+                    <i class="fa fa-user"></i>
+                    公众号
+                </div>
+                <img width="100%" height="100%" src="/assets/qrcode.jpg">
+            </div> -->
+        </div>
+    </div>
+</div>
+<script>
+/**
+ * target _blank
+ */
+(function() {
+    var aTags = document.querySelectorAll('article a:not([id])')
+    for (var i = 0; i < aTags.length; i++) {
+        aTags[i].setAttribute('target', '_blank')
+    }
+}());
+</script>
+<script src="/js/pageContent.js " charset="utf-8"></script>
+
+
+    <footer class="site-footer">
+
+
+    <div class="wrapper">
+
+        <p class="description">
+             本站记录我区块链之旅的沿途风景！ 
+        </p>
+        <p class="contact">
+            Contact me at: 
+            <a href="https://github.com/gcc2ge" title="GitHub"><i class="fa fa-github" aria-hidden="true"></i></a>  
+            <a href="mailto:1414786333@qq.com" title="email"><i class="fa fa-envelope-o" aria-hidden="true"></i></a>  
+            <a href="http://weibo.com/1735192155" title="Weibo"><i class="fa fa-weibo" aria-hidden="true"></i></a>  
+            <a href="https://www.zhihu.com/people/wu-shou-he" title="Zhihu"><i class="iconfont icon-daoruzhihu"></i></a>  
+            <a href="https://twitter.com/gcc2ge" title="Twitter"><i class="fa fa-twitter" aria-hidden="true"></i></a>  
+            <a href="https://www.facebook.com/wushouhe" title="Facebook"><i class="fa fa-facebook-official" aria-hidden="true"></i></a>   
+            <a href="https://www.linkedin.com/in/gcc2ge" title="LinkedIn"><i class="fa fa-linkedin" aria-hidden="true"></i></a>  
+        </p>
+        <p>
+            本站总访问量<span id="busuanzi_value_site_pv"></span>次，本站访客数<span id="busuanzi_value_site_uv"></span>人次，本文总阅读量<span id="busuanzi_value_page_pv"></span>次
+        </p>
+        <p class="power">
+            <span>
+                Site powered by <a href="https://jekyllrb.com/">Jekyll</a> & <a href="https://pages.github.com/">Github Pages</a>.
+            </span>
+            <span>
+                Theme designed by <a href="https://github.com/gcc2ge">gcc2ge</a>.
+            </span>
+        </p>
+    </div>
+</footer>
+<script async src="https://dn-lbstatics.qbox.me/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+    <div class="back-to-top">
+    <a href="#top" data-scroll>
+        <i class="fa fa-arrow-up" aria-hidden="true"></i>
+    </a>
+</div>
+
+    <script src=" /js/main.js " charset="utf-8"></script>
+    <script src=" /js/smooth-scroll.min.js " charset="utf-8"></script>
+    <!-- <script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script> -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]}});
+    </script>
+    <script type="text/javascript" async src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS_CHTML">
+    </script>
+
+
+    <script type="text/javascript">
+      smoothScroll.init({
+        speed: 500, // Integer. How fast to complete the scroll in milliseconds
+        easing: 'easeInOutCubic', // Easing pattern to use
+        offset: 20, // Integer. How far to offset the scrolling anchor location in pixels
+      });
+    </script>
+    <!-- <script src=" /js/scroll.min.js " charset="utf-8"></script> -->
+  </body>
+
+</html>
